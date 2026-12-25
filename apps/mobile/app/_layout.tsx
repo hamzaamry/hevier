@@ -20,6 +20,9 @@ import { refreshHomeWidgets } from '@/lib/refreshHomeWidgets';
 import { quietSync } from '@/lib/sync/client';
 import { expoIO } from '@/lib/sync/expoIO';
 import { DataWaiting } from '@/components/sync/DataWaiting';
+import { UpdateDialogs } from '@/components/updates/UpdateDialogs';
+import { UpdateProgressBar } from '@/components/updates/UpdateProgressBar';
+import { useAutoUpdateCheck } from '@/hooks/useAutoUpdateCheck';
 import { useDataWaiting } from '@/hooks/useDataWaiting';
 import { useWorkoutNotification } from '@/hooks/useWorkoutNotification';
 import { STARTUP_DELAYS } from '@/constants/motion';
@@ -69,6 +72,13 @@ function QuietSync() {
       sub.remove();
     };
   }, []);
+  return null;
+}
+
+// Looks for a newer version once a day (hooks/useAutoUpdateCheck.ts). Its own component,
+// so nothing else redraws with it.
+function UpdateCheck() {
+  useAutoUpdateCheck();
   return null;
 }
 
@@ -124,6 +134,7 @@ export default function RootLayout() {
       <WorkoutNotification />
       <QuietSync />
       <HomeWidgets />
+      <UpdateCheck />
       <GestureHandlerRootView style={{ flex: 1 }}>
         <ThemeProvider value={NAVIGATION_THEME}>
           <StatusBar style="light" />
@@ -134,6 +145,8 @@ export default function RootLayout() {
             </Stack>
           </Profiler>
         </ThemeProvider>
+        <UpdateProgressBar />
+        <UpdateDialogs />
       </GestureHandlerRootView>
     </>
   );

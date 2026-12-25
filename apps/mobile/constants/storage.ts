@@ -16,6 +16,8 @@ export const STORAGE_KEYS = {
   profilePhoto: 'profile.photo', // file name in documents/profile (stores/profilePhoto.ts)
   profileDrawings: 'profile.drawings', // 'male' or 'female' exercise pictures (stores/drawings.ts)
   onboardingDone: 'onboarding.done', // the first-launch questions were answered or skipped (db/onboarding)
+  updateAuto: 'update.auto', // '0' when the daily update check is off (db/updatePrefs.ts)
+  updateLastCheck: 'update.lastCheck', // time of the last good update check, in ms (db/updatePrefs.ts)
   routinesUnfiledCollapsed: 'routines.unfiledCollapsed', // the routines list's unfiled section folded
 };
 

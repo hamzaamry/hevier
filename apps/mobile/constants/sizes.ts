@@ -479,6 +479,11 @@ export const TOGGLE_SIZES = {
   knobHeight: 23,
 };
 
+// components/updates/UpdateProgressBar.tsx
+export const UPDATE_PROGRESS_SIZES = {
+  lineHeight: 3, // the thin line under the status bar while an update downloads
+};
+
 // components/ui/WheelPicker.tsx
 export const WHEEL_PICKER_SIZES = {
   wheelRow: 48,

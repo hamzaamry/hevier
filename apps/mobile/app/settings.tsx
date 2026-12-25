@@ -1,8 +1,12 @@
-import { useCallback, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text } from 'react-native';
+import { useCallback, useEffect, useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import * as Application from 'expo-application';
 import { Stack, useFocusEffect, useRouter } from 'expo-router';
+import { ArrowsClockwise } from 'phosphor-react-native/src/icons/ArrowsClockwise';
 import { CaretRight } from 'phosphor-react-native/src/icons/CaretRight';
+import { Clock } from 'phosphor-react-native/src/icons/Clock';
 import { Desktop } from 'phosphor-react-native/src/icons/Desktop';
+import { Info } from 'phosphor-react-native/src/icons/Info';
 import { MapPin } from 'phosphor-react-native/src/icons/MapPin';
 import { PersonSimple } from 'phosphor-react-native/src/icons/PersonSimple';
 
@@ -11,13 +15,20 @@ import { COLORS, TYPE } from '@/constants/theme';
 import { LAYOUT, SPACE } from '@/constants/layout';
 import { ICON_SIZES, SETTINGS_SIZES, SIZES } from '@/constants/sizes';
 import { Screen } from '@/components/ui/Screen';
+import { Toggle } from '@/components/ui/Toggle';
 import { GYM_LABELS } from '@/constants/labels';
 import { getGymTimeline } from '@/db/gym/gym';
+import { getAutoCheck, setAutoCheck } from '@/db/updatePrefs';
 import { currentGym } from '@/lib/gym/timeline';
 import { setDrawings, useDrawings } from '@/stores/drawings';
+import { checkForUpdate, reopenPrompt, useUpdate } from '@/stores/updateStore';
+
+// What the Check for updates row says after a tap that found nothing to offer.
+const CHECK_RESULT = { checking: 'Checking…', current: 'Up to date', failed: "Couldn't check" };
 
 // Settings, opened from the gear on Profile: which figure the exercise
-// pictures show (a tap switches it), and Sync with PC.
+// pictures show (a tap switches it), Sync with PC, and About (the version and
+// the check for a newer one).
 export default function SettingsScreen() {
   const router = useRouter();
   const drawings = useDrawings();
@@ -30,6 +41,28 @@ export default function SettingsScreen() {
         .catch((e) => console.warn('[settings] gym load failed', e));
     }, [])
   );
+  const update = useUpdate();
+  const [autoCheck, setAuto] = useState(true);
+  const [checkResult, setCheckResult] = useState<keyof typeof CHECK_RESULT | null>(null);
+  useEffect(() => {
+    getAutoCheck()
+      .then(setAuto)
+      .catch((e) => console.warn('[settings] update switch load failed', e));
+  }, []);
+  const toggleAutoCheck = (on: boolean) => {
+    setAuto(on);
+    setAutoCheck(on).catch((e) => console.warn('[settings] update switch save failed', e));
+  };
+  // A finished download offers its install again; an offered update opens its prompt.
+  const checkNow = async () => {
+    if (checkResult === 'checking' || update.phase === 'downloading') return;
+    if (update.phase === 'ready') return reopenPrompt();
+    setCheckResult('checking');
+    const result = await checkForUpdate();
+    setCheckResult(result === 'new' ? null : result);
+  };
+  const checkText =
+    update.phase === 'downloading' ? 'Downloading…' : update.phase === 'ready' ? 'Ready to install' : checkResult && CHECK_RESULT[checkResult];
   return (
     <Screen>
       <Stack.Screen options={{ headerShown: false }} />
@@ -57,6 +90,22 @@ export default function SettingsScreen() {
           <Text style={styles.title}>Sync with PC</Text>
           <CaretRight size={ICON_SIZES.md} color={COLORS.textSecondary} />
         </Pressable>
+        <Text style={styles.section}>About</Text>
+        <View style={styles.row}>
+          <Info size={ICON_SIZES.xxl} color={COLORS.text} />
+          <Text style={styles.title}>Version</Text>
+          <Text style={styles.value}>{Application.nativeApplicationVersion}</Text>
+        </View>
+        <Pressable style={({ pressed }) => [styles.row, pressed && styles.pressed]} onPress={checkNow}>
+          <ArrowsClockwise size={ICON_SIZES.xxl} color={COLORS.text} />
+          <Text style={styles.title}>Check for updates</Text>
+          {checkText ? <Text style={styles.value}>{checkText}</Text> : <CaretRight size={ICON_SIZES.md} color={COLORS.textSecondary} />}
+        </Pressable>
+        <View style={styles.row}>
+          <Clock size={ICON_SIZES.xxl} color={COLORS.text} />
+          <Text style={styles.title}>Check automatically</Text>
+          <Toggle value={autoCheck} onChange={toggleAutoCheck} />
+        </View>
       </ScrollView>
     </Screen>
   );
