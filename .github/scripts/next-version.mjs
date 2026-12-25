@@ -12,9 +12,13 @@ import { execFileSync } from 'node:child_process';
 import { appendFileSync } from 'node:fs';
 
 const STABLE_TAG = /^v(\d+)\.(\d+)\.(\d+)$/;
-const SUBJECT = /^(feat|fix|perf|revert|refactor|docs|test|build|ci|chore|style)(\([^)]+\))?(!)?: (.+)$/;
+const SUBJECT = /^(feat|fix|improve|perf|revert|refactor|docs|test|build|ci|chore|style)(\([^)]+\))?(!)?: (.+)$/;
 
-const PATCH_TYPES = new Set(['fix', 'perf', 'revert']);
+const PATCH_TYPES = new Set(['fix', 'improve', 'perf', 'revert']);
+
+// Releasable changes a push to main must pile up before it releases by itself.
+// The manual button ignores it and releases even one change.
+const AUTO_RELEASE_MIN = 4;
 const FEATURE_TYPES = new Set(['feat']);
 
 // An absolute path, so a writable PATH entry cannot swap in another `git`.
@@ -96,7 +100,19 @@ else if (commits.some((commit) => PATCH_TYPES.has(commit.type))) level = 'patch'
 
 if (!level) {
   set('released', 'false');
-  summary(`### No release: no feat, fix, perf or revert since ${latest}`);
+  summary(`### No release: no feat, fix, improve, perf or revert since ${latest}`);
+  process.exit(0);
+}
+
+// Automatic runs (a push to main) wait for a batch; the button, and a local run,
+// need only one change.
+const releasable = commits.filter(
+  (commit) => commit.breaking || FEATURE_TYPES.has(commit.type) || PATCH_TYPES.has(commit.type),
+).length;
+const minimum = process.env.GITHUB_EVENT_NAME === 'push' ? AUTO_RELEASE_MIN : 1;
+if (releasable < minimum) {
+  set('released', 'false');
+  summary(`### Not yet: ${releasable} of ${minimum} releasable changes since ${latest}`);
   process.exit(0);
 }
 
@@ -116,7 +132,7 @@ function notesFor(list, version, previous) {
   const groups = [
     ['Breaking changes', (commit) => commit.breaking],
     ['Features', (commit) => !commit.breaking && FEATURE_TYPES.has(commit.type)],
-    ['Fixes', (commit) => !commit.breaking && PATCH_TYPES.has(commit.type)],
+    ['Fixes and improvements', (commit) => !commit.breaking && PATCH_TYPES.has(commit.type)],
     [
       'Other changes',
       (commit) => !commit.breaking && !FEATURE_TYPES.has(commit.type) && !PATCH_TYPES.has(commit.type),

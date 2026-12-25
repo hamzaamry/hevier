@@ -52,14 +52,25 @@ messages that say what changed, in plain words, with the prefix the
 
 ## Releases
 
-Nobody picks a version and nobody pushes a tag. Every push to `main` runs
-[`release.yml`](.github/workflows/release.yml), which reads the commits
-since the last release, decides the next version with
+Nobody picks a version and nobody pushes a tag. A release starts one of two ways:
+
+- **By itself:** a push to `main` releases once 4 releasable changes (`feat`,
+  `fix`, `improve`, `perf`, `revert`) have merged since the last release.
+  `chore`, `ci`, `docs` and the like do not count.
+- **By hand:** **Actions -> Release -> Run workflow** on `main` (or
+  `gh workflow run release.yml --ref main`) releases whatever is pending, even a
+  single change. Use it for an urgent fix or whenever you want to ship.
+
+[`release.yml`](.github/workflows/release.yml) then reads the commits since the
+last release, decides the next version with
 [`.github/scripts/next-version.mjs`](.github/scripts/next-version.mjs) and, when the commits
 warrant one, pushes the tag, opens the GitHub Release and builds the signed APK
 with [`release-apk.yml`](.github/workflows/release-apk.yml). If the keystore
 secrets are missing the release stays a draft, so an unsigned build is never
 published.
+
+Everything merged since the last release ships as one version. The batch size
+is `AUTO_RELEASE_MIN` in `.github/scripts/next-version.mjs`.
 
 The tag is the version. `apps/mobile/app.json` is stamped during the build, so
 the number committed there is not the last release; a local build reports what
@@ -74,7 +85,7 @@ title is what sets the version. Write it as:
 type(scope): what changed
 ```
 
-- `type` is one of `feat`, `fix`, `perf`, `revert`, `refactor`, `docs`, `test`,
+- `type` is one of `feat`, `fix`, `improve`, `perf`, `revert`, `refactor`, `docs`, `test`,
   `build`, `ci`, `chore`, `style`, in lower case.
 - `(scope)` is optional: the screen or area, like `(workout)` or `(sync)`.
 - `!` before the colon marks a major release (see below). Use it rarely.
@@ -93,8 +104,9 @@ re-runs by itself.
 
 | Prefix | Version | Use it for |
 | --- | --- | --- |
-| `feat:` | minor, `1.1.0` | something a person can see: a screen, a flow, a setting, the Hevy import, file backup, starter plans, pounds |
+| `feat:` | minor, `1.1.0` | something a person would notice right away: a new screen, a flow, a big capability (the Hevy import, file backup) |
 | `fix:` | patch, `1.0.1` | a bug, wording, styling |
+| `improve:` | patch | a small feature, tweak or polish on something that already exists |
 | `perf:` | patch | faster with the same screens |
 | `revert:` | patch | undoing a change |
 | `docs:`, `test:`, `build:`, `ci:`, `chore:`, `style:`, `refactor:` | no release | nothing a user installs changes |
@@ -102,7 +114,7 @@ re-runs by itself.
 The highest bump in the batch wins: one `feat:` among five `fix:` commits makes
 a minor. The first release is `1.0.0`.
 
-When you are not sure between patch and minor, choose minor.
+`feat:` is rare on purpose. When you are not sure between patch and minor, choose patch.
 
 ### When it is a major
 
@@ -137,7 +149,7 @@ Rebuild a tag without changing the version (a failed build, a fixed workflow):
 gh workflow run release-apk.yml --ref v1.0.1
 ```
 
-To republish after a failed build, re-run the `Release` workflow for that commit
+To republish after a failed build, re-run the `Release` run for that commit
 (`gh run rerun <run-id>`): it finds the tag at `HEAD` and keeps the same
 version.
 

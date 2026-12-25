@@ -25,7 +25,7 @@ jobs:
         env:
           SUBJECT: ${{ github.event.pull_request.title }}
         run: |
-          pattern='^(feat|fix|perf|revert|refactor|docs|test|build|ci|chore|style)(\([^)]+\))?!?: .+'
+          pattern='^(feat|fix|improve|perf|revert|refactor|docs|test|build|ci|chore|style)(\([^)]+\))?!?: .+'
           if [[ "$SUBJECT" =~ $pattern ]] || [[ "$SUBJECT" == Revert\ \"*\" ]]; then
             echo "$SUBJECT" >> "$GITHUB_STEP_SUMMARY"
             exit 0
@@ -34,7 +34,7 @@ jobs:
           {
             echo "### The title sets the release"
             echo
-            echo "Types: feat, fix, perf, revert, refactor, docs, test, build, ci, chore, style."
+            echo "Types: feat, fix, improve, perf, revert, refactor, docs, test, build, ci, chore, style."
             echo "A '!' before the colon, or a BREAKING CHANGE line, makes it a major release."
             echo "See CONTRIBUTING.md -> Releases."
           } >> "$GITHUB_STEP_SUMMARY"
@@ -45,7 +45,7 @@ jobs:
         env:
           COMMITS: ${{ toJSON(github.event.commits) }}
         run: |
-          pattern='^(feat|fix|perf|revert|refactor|docs|test|build|ci|chore|style)(\([^)]+\))?!?: .+'
+          pattern='^(feat|fix|improve|perf|revert|refactor|docs|test|build|ci|chore|style)(\([^)]+\))?!?: .+'
           failed=0
           while IFS= read -r subject; do
             [ -z "$subject" ] && continue
