@@ -11,7 +11,7 @@ export type ImportPreview = {
 };
 
 export function buildPreview(file: HevyFile, match: ExerciseMatch): ImportPreview {
-  const starts = file.workouts.map((workout) => workout.startTime).sort();
+  const starts = file.workouts.map((workout) => workout.startTime).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0)); // ISO times, so text order is time order
   return {
     workouts: file.workouts.length,
     from: starts[0] ?? null,
