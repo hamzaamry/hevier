@@ -11,16 +11,16 @@ import { SET_FIELD_LABELS } from '@/constants/labels';
 import { SPACE } from '@/constants/layout';
 import { ICON_SIZES, ROUTINE_PAGE_SIZES, SIZES } from '@/constants/sizes';
 import { clock, restLabel } from '@/lib/format/duration';
-import { plannedNumber } from '@/lib/stats/routineMetrics';
+import { plannedNumber, plannedWeight } from '@/lib/stats/routineMetrics';
 import type { ExerciseType } from '@/types/exercise';
 import type { PlannedColumn, RoutineExerciseBlockProps } from './types';
 import { useWeightUnit } from '@/stores/weightUnits';
-import { shownWeight, weightColumnLabel } from '@/lib/format/weightUnit';
+import { weightColumnLabel } from '@/lib/format/weightUnit';
+import { usePerHand } from '@/stores/perHand';
 
-// Which columns each kind of exercise shows.
+// Which columns each kind of exercise shows (the weight column is added per exercise).
 const COLUMNS: Record<ExerciseType, PlannedColumn[]> = {
   weight_reps: [
-    { label: SET_FIELD_LABELS.weight, value: (s) => plannedNumber(s.weightKg) },
     { label: SET_FIELD_LABELS.reps, value: (s) => plannedNumber(s.reps) },
   ],
   reps_only: [{ label: SET_FIELD_LABELS.reps, value: (s) => plannedNumber(s.reps) }],
@@ -41,12 +41,10 @@ const COLUMN_STYLES = [
 // the rest timer, then the planned sets.
 export const RoutineExerciseBlock = memo(function RoutineExerciseBlock({ exercise, onOpen, hideRest }: RoutineExerciseBlockProps) {
   const unit = useWeightUnit(exercise.exerciseId);
+  const perHand = !!usePerHand(exercise.exerciseId);
   const columns: PlannedColumn[] =
-    exercise.type === 'weight_reps' && unit === 'lb'
-      ? [
-          { label: weightColumnLabel(false, unit), value: (s) => plannedNumber(s.weightKg === null ? null : shownWeight(s.weightKg, false, unit)) },
-          COLUMNS.weight_reps[1],
-        ]
+    exercise.type === 'weight_reps'
+      ? [{ label: weightColumnLabel(perHand, unit), value: (s) => plannedWeight(s.weightKg, perHand, unit) }, COLUMNS.weight_reps[0]]
       : COLUMNS[exercise.type];
   const badges = setBadges(exercise.sets.map((s) => s.setType));
   const showRest = !!exercise.restSeconds && !hideRest;

@@ -1,5 +1,6 @@
 import { volumeLabel } from '@/lib/format/weight';
 import type { RoutineMetric, RoutineSession } from '@/types/routine';
+import { shownWeight, type WeightUnit } from '@/lib/format/weightUnit';
 
 // The routine page's chart: what each metric plots, its headline and its axis ticks.
 
@@ -28,4 +29,9 @@ export function tick(v: number, metric: RoutineMetric): string {
 // A planned set's number, or "-" when left empty.
 export function plannedNumber(v: number | null): string {
   return v === null ? '-' : String(v);
+}
+
+// A planned weight as the exercise's set table shows it (per hand, kg or lb).
+export function plannedWeight(kg: number | null, perHand: boolean, unit: WeightUnit): string {
+  return plannedNumber(kg === null ? null : shownWeight(kg, perHand, unit));
 }
