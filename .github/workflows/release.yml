@@ -1,8 +1,12 @@
 name: Release
 
-# Every push to main decides the next version from the commit messages and,
-# when there is one, publishes it: tag, GitHub Release, signed APK. The rules
-# are in CONTRIBUTING.md -> Releases; the decision is .github/scripts/next-version.mjs.
+# Two triggers. A push to main releases by itself once enough releasable
+# changes (feat, fix, improve, perf, revert) have piled up since the last tag;
+# the number is AUTO_RELEASE_MIN in next-version.mjs. The
+# button (Actions -> Release -> Run workflow) releases whatever is pending, even
+# one change. Either way it decides the next version from the commits since the
+# last tag and publishes it: tag, GitHub Release, signed APK. The rules are in CONTRIBUTING.md -> Releases; the
+# decision is .github/scripts/next-version.mjs.
 #
 # The tag is pushed with the workflow token, which does not start another
 # workflow, so this file calls release-apk.yml itself. Pushing a vX.Y.Z tag by
@@ -11,6 +15,7 @@ name: Release
 on:
   push:
     branches: [main]
+  workflow_dispatch:
 
 concurrency:
   group: release-main
@@ -22,6 +27,7 @@ permissions:
 jobs:
   version:
     name: Next version
+    if: github.ref == 'refs/heads/main' # a release is always cut from main
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
