@@ -5,18 +5,20 @@ import { SPACE } from '@/constants/layout';
 import { LOG_WORKOUT_SIZES } from '@/constants/sizes';
 import { elapsedLabel } from '@/lib/format/duration';
 import { volumeLabel } from '@/lib/format/weight';
+import { useAppUnit } from '@/stores/weightUnits';
 import { elapsedSeconds, workoutStats } from '@/lib/workout/activeWorkout';
 import { useBodyWeight } from '@/hooks/useBodyWeight';
 import type { DurationStatProps, WorkoutStatsRowProps } from './types';
 
 // Duration · Volume · Sets above the exercises.
 export function WorkoutStatsRow({ workout, onDuration }: WorkoutStatsRowProps) {
+  const unit = useAppUnit();
   const { bodyWeight } = useBodyWeight();
   const stats = workoutStats(workout, bodyWeight);
   return (
     <View style={styles.row}>
       <DurationStat workout={workout} onPress={onDuration} />
-      <Stat label="Volume" value={volumeLabel(stats.volumeKg)} style={styles.stat} />
+      <Stat label="Volume" value={volumeLabel(stats.volumeKg, unit)} style={styles.stat} />
       <Stat label="Sets" value={String(stats.sets)} style={styles.stat} />
     </View>
   );

@@ -8,6 +8,7 @@ import { SPACE } from '@/constants/layout';
 import { Medal } from '@/components/workout/PrToast';
 import { ShareCard } from './ShareCard';
 import { recordValue } from './shareCardMaths';
+import { useWeightUnit } from '@/stores/weightUnits';
 import type { PrCardProps, StreakCardProps } from './types';
 
 // "You've kept up your workouts for 20 weeks running!"
@@ -28,11 +29,12 @@ export const StreakCard = memo(function StreakCard({ size, username, weeks }: St
 
 // "148.15 kg · Iso-Lateral Low Row · Best One Rep Max"
 export const PrCard = memo(function PrCard({ size, username, record }: PrCardProps) {
+  const unit = useWeightUnit(record.exerciseId);
   return (
     <ShareCard size={size} username={username} stripes="pr">
       <Medal size={size * 0.17} label="PR" />
       <Text style={[styles.huge, styles.prValue]} numberOfLines={1} adjustsFontSizeToFit>
-        {recordValue(record.kind, record.value)}
+        {recordValue(record.kind, record.value, unit)}
       </Text>
       <Text style={styles.headline} numberOfLines={2}>
         {record.name}

@@ -13,7 +13,9 @@ import { addBodyWeight, deleteBodyWeight, getBodyWeights } from '@/db/bodyWeight
 import { bodyWeightChange, changeLabel, parseBodyWeight } from '@/lib/domain/bodyWeight';
 import { fullDate, monthDay, shortDate } from '@/lib/format/date';
 import { inPeriod, periodIndex } from '@/lib/training/periods';
-import { round2 } from '@/lib/format/weight';
+import { round2, weightLabel } from '@/lib/format/weight';
+import { kgIn } from '@/lib/format/weightUnit';
+import { useAppUnit } from '@/stores/weightUnits';
 import { COLORS, TYPE } from '@/constants/theme';
 import { LAYOUT, SPACE } from '@/constants/layout';
 import { CHART_DEFAULTS } from '@/constants/defaults';
@@ -29,7 +31,8 @@ import type { BodyWeightEntry } from '@/types/bodyWeight';
 export default function BodyWeight() {
   const [entries, setEntries] = useState<BodyWeightEntry[]>([]);
   const [text, setText] = useState('');
-  const kg = parseBodyWeight(text);
+  const unit = useAppUnit();
+  const kg = parseBodyWeight(text, unit);
   const [range, setRange] = useState(() => periodIndex(CHART_DEFAULTS.bodyWeightPeriod));
   const [selected, setSelected] = useState<number | null>(null);
   const pickRange = useCallback((i: number) => {
@@ -42,8 +45,8 @@ export default function BodyWeight() {
     () => inPeriod(entries.map((e) => ({ ...e, startTime: e.loggedAt })), PERIODS[range].days).reverse(),
     [entries, range]
   );
-  const chart = useMemo(() => shownEntries.map((e) => ({ label: monthDay(new Date(e.loggedAt)), value: e.weightKg })), [shownEntries]);
-  const tick = useCallback((v: number) => `${round2(v)} kg`, []);
+  const chart = useMemo(() => shownEntries.map((e) => ({ label: monthDay(new Date(e.loggedAt)), value: kgIn(e.weightKg, unit) })), [shownEntries, unit]);
+  const tick = useCallback((v: number) => `${round2(v)} ${unit}`, [unit]);
   const shown = selected !== null && selected < shownEntries.length ? selected : shownEntries.length - 1;
   const change = bodyWeightChange(shownEntries);
 
@@ -75,7 +78,7 @@ export default function BodyWeight() {
         <ChartHeader ranges={PERIODS} range={range} onRange={pickRange}>
           {shown >= 0 ? (
             <>
-              <Text style={SESSION_SUMMARY_STYLES.value}>{round2(shownEntries[shown].weightKg)} kg </Text>
+              <Text style={SESSION_SUMMARY_STYLES.value}>{weightLabel(shownEntries[shown].weightKg, unit)} </Text>
               <Text style={SESSION_SUMMARY_STYLES.date}>{shortDate(new Date(shownEntries[shown].loggedAt))}</Text>
             </>
           ) : (
@@ -87,7 +90,7 @@ export default function BodyWeight() {
         </View>
         {change && (
           <Text style={styles.change}>
-            {changeLabel(change.deltaKg)} since {fullDate(new Date(change.since))}
+            {changeLabel(change.deltaKg, unit)} since {fullDate(new Date(change.since))}
           </Text>
         )}
 
@@ -97,7 +100,7 @@ export default function BodyWeight() {
             style={styles.input}
             value={text}
             onChangeText={setText}
-            placeholder={entries[0] ? round2(entries[0].weightKg) : '80'}
+            placeholder={entries[0] ? round2(kgIn(entries[0].weightKg, unit)) : unit === 'lb' ? '175' : '80'}
             placeholderTextColor={COLORS.textSecondary}
             selectionColor={COLORS.primary}
             cursorColor={COLORS.primary}
@@ -105,7 +108,7 @@ export default function BodyWeight() {
             returnKeyType="done"
             onSubmitEditing={save}
           />
-          <Text style={styles.unit}>kg</Text>
+          <Text style={styles.unit}>{unit}</Text>
         </View>
         <Divider />
         <Text style={styles.help}>Pull-ups, dips and other body weight exercises count your body weight as weight lifted.</Text>
@@ -116,7 +119,7 @@ export default function BodyWeight() {
           <View key={e.id}>
             <SwipeToDelete rowStyle={styles.row} onDelete={() => remove(e.id)}>
               <Text style={styles.date}>{fullDate(new Date(e.loggedAt))}</Text>
-              <Text style={styles.value}>{round2(e.weightKg)} kg</Text>
+              <Text style={styles.value}>{weightLabel(e.weightKg, unit)}</Text>
             </SwipeToDelete>
             <Divider />
           </View>

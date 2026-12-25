@@ -13,6 +13,7 @@ import { durationLabel } from '@/lib/format/feed';
 import { getStatSets } from '@/db/stats/statSets';
 import { change, monthReport } from '@/lib/stats/stats';
 import { volumeLabel } from '@/lib/format/weight';
+import { useAppUnit } from '@/stores/weightUnits';
 import { RADIUS, SPACE } from '@/constants/layout';
 import { STATISTICS_MONTHLY_SIZES } from '@/constants/sizes';
 import { monthYear } from '@/lib/format/date';
@@ -25,6 +26,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 // time; its numbers against the month before, the days trained, the top
 // exercises and the sets per muscle.
 export default function MonthlyReportScreen() {
+  const unit = useAppUnit();
   const router = useRouter();
   const [sets, setSets] = useState<StatSet[] | null>(null);
   // Fixed while the screen is open, so the memoized reports below hold.
@@ -66,7 +68,7 @@ export default function MonthlyReportScreen() {
   const tiles = [
     { label: 'Workouts', value: String(report.workouts), delta: change(report.workouts, before.workouts) },
     { label: 'Duration', value: durationLabel(report.durationSeconds), delta: change(report.durationSeconds, before.durationSeconds) },
-    { label: 'Volume', value: volumeLabel(report.volumeKg), delta: change(report.volumeKg, before.volumeKg) },
+    { label: 'Volume', value: volumeLabel(report.volumeKg, unit), delta: change(report.volumeKg, before.volumeKg) },
     { label: 'Sets', value: String(report.sets), delta: change(report.sets, before.sets) },
   ];
 

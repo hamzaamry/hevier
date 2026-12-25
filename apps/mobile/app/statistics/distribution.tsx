@@ -25,6 +25,7 @@ import { balanceWarning, pushPull } from '@/lib/training/pushPull';
 import { periods } from '@/lib/stats/stats';
 import { durationLabel } from '@/lib/format/feed';
 import { shortVolumeLabel } from '@/lib/format/weight';
+import { useAppUnit } from '@/stores/weightUnits';
 import type { RadarMuscle } from '@/types/muscles';
 import type { Period, StatSet } from '@/types/stats';
 
@@ -38,6 +39,7 @@ import type { Period, StatSet } from '@/types/stats';
 const RANGES = PERIODS.filter((p): p is Extract<Period, { days: number }> => p.days !== null);
 
 export default function DistributionScreen() {
+  const unit = useAppUnit();
   const { width } = useWindowDimensions();
   const [sets, setSets] = useState<StatSet[] | null>(null);
   const [range, setRange] = useState(() => RANGES.findIndex((p) => p.label === CHART_DEFAULTS.distributionPeriod));
@@ -110,9 +112,9 @@ export default function DistributionScreen() {
             />
             <StatCard
               title="Volume"
-              value={shortVolumeLabel(summary.volumeKg)}
+              value={shortVolumeLabel(summary.volumeKg, unit)}
               change={summary.volumeKg - summaryBefore.volumeKg}
-              format={shortVolumeLabel}
+              format={(kg) => shortVolumeLabel(kg, unit)}
             />
             {/* Every logged set, warm-ups included, unlike the radar's hard sets. */}
             <StatCard title="Sets (all)" value={String(summary.sets)} change={summary.sets - summaryBefore.sets} format={String} />

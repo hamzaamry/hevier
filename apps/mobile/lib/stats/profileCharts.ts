@@ -4,7 +4,8 @@ import { SHORT_VOLUME_FROM_KG } from '@/constants/weight';
 import { startOfDay, startOfMonth, startOfWeek } from '@/lib/date';
 import { monthDay, monthName, shortDate, shortMonth } from '@/lib/format/date';
 import { plural } from '@/lib/format/text';
-import { shortVolumeLabel, thousandsLabel, volumeLabel } from '@/lib/format/weight';
+import { amountLabel, shortAmountLabel, thousandsLabel } from '@/lib/format/weight';
+import type { WeightUnit } from '@/lib/format/weightUnit';
 import type { Bar, BarUnit, ProfileMetric, ProfileRange, ProfileSession } from '@/types/profile';
 
 // The Profile tab's maths:
@@ -75,21 +76,21 @@ export function totalHours(sessions: ProfileSession[]): number {
   return Math.round(sessions.reduce((sum, s) => sum + s.durationSeconds, 0) / SECONDS_PER_HOUR);
 }
 
-// "2 hours", "19k kg", "270 Reps": the line above the chart.
-export function headline(value: number, metric: ProfileMetric): string {
+// "2 hours", "19k kg", "270 Reps": the line above the chart (volume already in the unit).
+export function headline(value: number, metric: ProfileMetric, unit: WeightUnit = 'kg'): string {
   if (metric === 'duration') {
     if (value > 0 && value < 1) return `${Math.round(value * 60)} min`;
     const hours = Math.round(value);
     return `${hours} ${plural(hours, 'hour')}`;
   }
-  if (metric === 'volume') return shortVolumeLabel(value);
+  if (metric === 'volume') return shortAmountLabel(value, unit);
   return `${Math.round(value)} Reps`;
 }
 
 // Y labels: "4 hrs", "20k kg" ("0k kg" too), "300 reps".
-export function tickLabel(value: number, step: number, metric: ProfileMetric): string {
+export function tickLabel(value: number, step: number, metric: ProfileMetric, unit: WeightUnit = 'kg'): string {
   if (metric === 'duration') return `${value} hrs`;
-  if (metric === 'volume') return step >= SHORT_VOLUME_FROM_KG ? thousandsLabel(value) : volumeLabel(value);
+  if (metric === 'volume') return step >= SHORT_VOLUME_FROM_KG ? thousandsLabel(value, unit) : amountLabel(value, unit);
   return `${value} reps`;
 }
 

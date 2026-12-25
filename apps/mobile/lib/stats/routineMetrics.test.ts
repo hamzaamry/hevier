@@ -32,4 +32,12 @@ describe('routine metrics', () => {
     expect(plannedWeight(136.077711, false, 'lb')).toBe('300');
     expect(plannedWeight(null, true, 'lb')).toBe('-');
   });
+
+  it('plots and labels volume in lb', () => {
+    expect(metricValue(s, 'volume', 'lb')).toBeCloseTo(17692.1, 1);
+    expect(headline(s, 'volume', 'lb')).toBe('17,692 lb');
+    expect(tick(5000, 'volume', 'lb')).toBe('5,000 lb');
+    expect(headline(s, 'volume')).toBe('8,025 kg');
+  });
 });
+

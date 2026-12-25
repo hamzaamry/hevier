@@ -7,6 +7,7 @@ import { ICON_SIZES } from '@/constants/sizes';
 import { SHARE_CARDS_LIMITS } from '@/constants/limits';
 import { durationLabel } from '@/lib/format/feed';
 import { volumeLabel } from '@/lib/format/weight';
+import { useAppUnit } from '@/stores/weightUnits';
 import { plural } from '@/lib/format/text';
 import { Medal } from '@/components/workout/PrToast';
 import { ShareCard, Wordmark } from './ShareCard';
@@ -42,6 +43,7 @@ function BigStat({ value, label, medal }: CardStatProps) {
 
 // Title, Duration / Volume / Records, then "1x Warm Up" … "…and 2 more exercises".
 export const SummaryCard = memo(function SummaryCard({ size, username, workout }: WorkoutCardProps) {
+  const unit = useAppUnit();
   const { shown, more } = exerciseLines(workout.exercises, SHARE_CARDS_LIMITS.summaryExercises);
   return (
     <ShareCard size={size} username={username}>
@@ -50,7 +52,7 @@ export const SummaryCard = memo(function SummaryCard({ size, username, workout }
       </Text>
       <View style={styles.statsRow}>
         <Stat label="Duration" value={durationLabel(workout.durationSeconds)} />
-        <Stat label="Volume" value={volumeLabel(workout.volumeKg)} />
+        <Stat label="Volume" value={volumeLabel(workout.volumeKg, unit)} />
         <Stat label="Records" value={String(workout.records)} medal={workout.records > 0} />
       </View>
       <View style={styles.list}>
@@ -72,6 +74,7 @@ export const SummaryCard = memo(function SummaryCard({ size, username, workout }
 
 // Big numbers: Duration, Volume, Exercises, Records.
 export const StatsCard = memo(function StatsCard({ size, username, workout }: WorkoutCardProps) {
+  const unit = useAppUnit();
   return (
     <ShareCard size={size} username={username}>
       <Text style={styles.title} numberOfLines={1}>
@@ -82,7 +85,7 @@ export const StatsCard = memo(function StatsCard({ size, username, workout }: Wo
           <BigStat value={durationLabel(workout.durationSeconds)} label="Duration" />
         </View>
         <View style={styles.cell}>
-          <BigStat value={volumeLabel(workout.volumeKg)} label="Volume" />
+          <BigStat value={volumeLabel(workout.volumeKg, unit)} label="Volume" />
         </View>
         <View style={styles.cell}>
           <BigStat value={String(workout.exercises.length)} label="Exercises" />
@@ -97,11 +100,12 @@ export const StatsCard = memo(function StatsCard({ size, username, workout }: Wo
 
 // Centred: Duration, Volume, Records, then the wordmark and @name.
 export const MinimalCard = memo(function MinimalCard({ size, username, workout }: WorkoutCardProps) {
+  const unit = useAppUnit();
   return (
     <ShareCard size={size} username={username} centered>
       <Text style={styles.minimalValue}>{durationLabel(workout.durationSeconds)}</Text>
       <Text style={styles.minimalLabel}>Duration</Text>
-      <Text style={styles.minimalValue}>{volumeLabel(workout.volumeKg)}</Text>
+      <Text style={styles.minimalValue}>{volumeLabel(workout.volumeKg, unit)}</Text>
       <Text style={styles.minimalLabel}>Volume</Text>
       <View style={shared.statRow}>
         <Text style={styles.minimalValue}>{workout.records}</Text>
