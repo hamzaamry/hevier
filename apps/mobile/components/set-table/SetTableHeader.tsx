@@ -8,9 +8,10 @@ import { ICON_SIZES, SIZES } from '@/constants/sizes';
 import { SET_COLUMNS, valueColumn } from './columns';
 import { slotsOf } from './fields';
 import type { SetTableHeaderProps } from './types';
+import { weightColumnLabel } from '@/lib/format/weightUnit';
 
 // SET  PREVIOUS  KG  REPS  (✓ in Log Workout), above an exercise's sets.
-export const SetTableHeader = memo(function SetTableHeader({ fields, perHand, layout, style }: SetTableHeaderProps) {
+export const SetTableHeader = memo(function SetTableHeader({ fields, perHand, unit = 'kg', layout, style }: SetTableHeaderProps) {
   const c = SET_COLUMNS[layout];
   return (
     <View style={[styles.header, style]}>
@@ -19,7 +20,7 @@ export const SetTableHeader = memo(function SetTableHeader({ fields, perHand, la
       {slotsOf(fields).map((f, i) => (
         <View key={i} style={[valueColumn(layout, i, fields.length), styles.label]}>
           {f?.field === 'weight' && <Barbell size={ICON_SIZES.xs} color={COLORS.textSecondary} style={styles.unitIcon} />}
-          <Text style={styles.cell}>{f?.field === 'weight' && perHand ? 'KG/HAND' : f?.label}</Text>
+          <Text style={styles.cell}>{f?.field === 'weight' ? weightColumnLabel(perHand, unit) : f?.label}</Text>
         </View>
       ))}
       {layout === 'log' && (

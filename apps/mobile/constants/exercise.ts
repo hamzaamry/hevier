@@ -4,7 +4,7 @@ export const EXERCISE_TYPES = ['weight_reps', 'reps_only', 'duration', 'distance
 
 // The units of the exercise page's chart and records (lib/stats/exerciseMetrics.ts).
 // The Unit type (types/exercise.ts) is built from this list.
-export const CHART_UNITS = ['kg', 'reps', 'seconds', 'km'] as const;
+export const CHART_UNITS = ['kg', 'lb', 'reps', 'seconds', 'km'] as const;
 
 // The exercise page's tabs (app/exercises/[id].tsx), in order.
 export const EXERCISE_PAGE_TABS = ['summary', 'history', 'howto'] as const;

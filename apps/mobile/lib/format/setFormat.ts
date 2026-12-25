@@ -1,3 +1,4 @@
+import { kgPerBoxUnit, shownWeight, unitSuffix, type WeightUnit } from './weightUnit';
 import { clock } from '@/lib/format/duration';
 import type { ExerciseType } from '@/types/exercise';
 import type { SetText, SetType, SetValues } from '@/types/workout';
@@ -57,21 +58,30 @@ export function totalText(perHand: string): string {
   return n === null ? '' : String(Math.round(n * 200) / 100);
 }
 
-// What the KG box shows for the total `value`. Per hand, the text being typed
-// (`typed`) is kept while it still gives that total, so "12." or "0" stays on
-// screen until the next key; otherwise one dumbbell's weight.
-export function weightBoxText(value: string, typed: string | null, perHand: boolean): string {
-  if (!perHand) return value;
-  return typed !== null && totalText(typed) === value ? typed : perHandText(value);
+// 6 decimals from lb so 420 lb reads back as 420.
+export function kgTextFromBox(text: string, perHand: boolean, unit: WeightUnit = 'kg'): string {
+  const factor = kgPerBoxUnit(perHand, unit);
+  if (factor === 1) return text;
+  const n = parseNumber(text);
+  if (n === null) return '';
+  return unit === 'lb' ? String(Number((n * factor).toFixed(6))) : String(Math.round(n * factor * 100) / 100);
+}
+
+// Keeps the typed text ("12.") while it still gives `value`.
+export function weightBoxText(value: string, typed: string | null, perHand: boolean, unit: WeightUnit = 'kg'): string {
+  if (typed !== null && kgTextFromBox(typed, perHand, unit) === value) return typed;
+  if (kgPerBoxUnit(perHand, unit) === 1) return /\.\d{3,}$/.test(value.trim()) ? String(shownWeight(Number(value), false, 'kg')) : value;
+  const n = parseNumber(value);
+  return n === null ? '' : String(shownWeight(n, perHand, unit));
 }
 
 // Grey PREVIOUS column: "120kg x 10", "x 12", "07:50", "2.5km 15:00".
-// Per hand: the one dumbbell, like the KG box next to it.
-export function previousLabel(type: ExerciseType, s: SetValues | undefined, perHand = false): string {
+// Per hand: one dumbbell.
+export function previousLabel(type: ExerciseType, s: SetValues | undefined, perHand = false, unit: WeightUnit = 'kg'): string {
   if (!s) return '-';
   switch (type) {
     case 'weight_reps':
-      return `${perHand ? perHandKg(s.weightKg ?? 0) : (s.weightKg ?? 0)}kg x ${s.reps ?? 0}`;
+      return `${shownWeight(s.weightKg ?? 0, perHand, unit)}${unitSuffix(unit)} x ${s.reps ?? 0}`;
     case 'reps_only':
       return `x ${s.reps ?? 0}`;
     case 'duration':
@@ -83,10 +93,11 @@ export function previousLabel(type: ExerciseType, s: SetValues | undefined, perH
 
 // A saved set on the workout page: "80kg x 10", "12 reps", "06:23",
 // "2.5km - 12:00"; per hand "15kg each x 10".
-export function setValue(type: ExerciseType, s: SetValues, perHand = false): string {
+export function setValue(type: ExerciseType, s: SetValues, perHand = false, unit: WeightUnit = 'kg'): string {
   if (type === 'weight_reps') {
     if (!s.weightKg) return `${s.reps ?? 0} reps`;
-    return perHand ? `${perHandKg(s.weightKg)}kg each x ${s.reps ?? 0}` : `${s.weightKg}kg x ${s.reps ?? 0}`;
+    const weight = `${shownWeight(s.weightKg, perHand, unit)}${unitSuffix(unit)}`;
+    return perHand ? `${weight} each x ${s.reps ?? 0}` : `${weight} x ${s.reps ?? 0}`;
   }
   if (type === 'reps_only') return `${s.reps ?? 0} reps`;
   if (type === 'duration') return clock(s.durationSeconds) || '-';

@@ -53,6 +53,8 @@ vi.mock('@/lib/prFeedback', () => ({
   },
 }));
 vi.mock('@/lib/workoutMedia', () => ({ deleteMediaFiles: () => {} }));
+// The PR toast asks for the exercise's weight unit (stores/weightUnits.ts): kg here.
+vi.mock('@/stores/weightUnits', () => ({ weightUnitOf: () => 'kg' }));
 
 function workout(over: Partial<ActiveWorkout> = {}): ActiveWorkout {
   return {

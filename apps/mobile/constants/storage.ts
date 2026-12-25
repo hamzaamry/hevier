@@ -10,6 +10,7 @@ export const STORAGE_KEYS = {
   rotation: 'rotation', // routine ids of the cycle, in order (db/rotation/cycle.ts)
   rotationSkip: 'rotationSkip', // a skipped step of the cycle (db/rotation/cycle.ts)
   perHand: 'perHand', // exercises logged per hand (db/perHand/perHand.ts)
+  lbExercises: 'weightUnit.lb', // exercise ids shown in pounds
   workoutSettings: 'workoutSettings', // the Workout Settings screen (db/workoutSettings.ts)
   profileName: 'profile.name',
   profileUsername: 'profile.username',

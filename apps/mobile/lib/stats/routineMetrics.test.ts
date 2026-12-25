@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { RoutineSession } from '@/types/routine';
-import { headline, metricValue, plannedNumber, tick } from './routineMetrics';
+import { headline, metricValue, plannedNumber, plannedWeight, tick } from './routineMetrics';
 
 const s: RoutineSession = { startTime: '2026-10-23T21:42:05Z', volumeKg: 8025, reps: 96, durationSeconds: 4320 };
 
@@ -23,5 +23,13 @@ describe('routine metrics', () => {
 
   it('shows an empty planned value as a dash', () => {
     expect([plannedNumber(null), plannedNumber(0), plannedNumber(12.5)]).toEqual(['-', '0', '12.5']);
+  });
+
+  it('shows a planned weight as the set table does: per hand, in the exercise unit', () => {
+    expect(plannedWeight(100, false, 'kg')).toBe('100');
+    expect(plannedWeight(22.6796185, true, 'lb')).toBe('25'); // 25 lb per hand, saved as the kg total
+    expect(plannedWeight(30, true, 'kg')).toBe('15');
+    expect(plannedWeight(136.077711, false, 'lb')).toBe('300');
+    expect(plannedWeight(null, true, 'lb')).toBe('-');
   });
 });

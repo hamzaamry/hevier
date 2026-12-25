@@ -1,3 +1,4 @@
+import { unitSwitchFor } from '@/stores/weightUnits';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, TextInput } from 'react-native';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
@@ -260,6 +261,7 @@ export default function RoutineEditor() {
       <EditorExerciseMenu
         exerciseKey={exerciseMenu}
         exercises={exercises}
+        unitSwitch={unitSwitchFor(exercises.find((e) => e.key === exerciseMenu))}
         onDismiss={() => setExerciseMenu(null)}
         onReplace={replaceExercise}
         onRemove={removeExercise}

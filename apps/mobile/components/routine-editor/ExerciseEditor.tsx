@@ -18,6 +18,7 @@ import { ICON_SIZES, SIZES } from '@/constants/sizes';
 import { SET_FIELDS } from '@/constants/setFields';
 import { restLabel } from '@/lib/format/duration';
 import type { ExerciseEditorProps } from './types';
+import { useWeightUnit } from '@/stores/weightUnits';
 
 // One exercise in the routine editor: header, rest and per-hand rows, its sets.
 // memo, and every callback takes keys: typing in a set redraws only this exercise.
@@ -36,6 +37,7 @@ export const ExerciseEditor = memo(function ExerciseEditor({
   const badges = setBadges(exercise.sets.map((s) => s.setType));
   // Dumbbell weight per hand (db/perHand/perHand.ts): its own row switches it; null = no switch.
   const perHand = usePerHand(exercise.exerciseId);
+  const unit = useWeightUnit(exercise.exerciseId);
   return (
     <View style={styles.exercise}>
       <ExerciseBlockHeader
@@ -63,18 +65,19 @@ export const ExerciseEditor = memo(function ExerciseEditor({
         />
       )}
 
-      <SetTableHeader fields={fields} perHand={!!perHand} layout="editor" />
+      <SetTableHeader fields={fields} perHand={!!perHand} unit={unit} layout="editor" />
 
       {exercise.sets.map((set, index) => (
         <View key={set.key} style={styles.setRow}>
           <Pressable style={[styles.setBox, SET_COLUMNS.editor.set]} onPress={() => onSetMenu(key, set.key)}>
             <SetBadge setType={set.setType} label={badges[index]} />
           </Pressable>
-          <PreviousCell type={exercise.type} previous={exercise.previous[index]} perHand={!!perHand} layout="editor" />
+          <PreviousCell type={exercise.type} previous={exercise.previous[index]} perHand={!!perHand} unit={unit} layout="editor" />
           <SetInputs
             type={exercise.type}
             set={set}
             perHand={!!perHand}
+            unit={unit}
             layout="editor"
             onChange={(change) => onSetChange(key, set.key, change)}
           />

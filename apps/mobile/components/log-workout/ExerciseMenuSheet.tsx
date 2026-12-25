@@ -2,6 +2,7 @@ import { ArrowsClockwise } from 'phosphor-react-native/src/icons/ArrowsClockwise
 import { ArrowsDownUp } from 'phosphor-react-native/src/icons/ArrowsDownUp';
 import { X } from 'phosphor-react-native/src/icons/X';
 import { SupersetMenuItem } from '@/components/set-table/SupersetMenu';
+import { UnitMenuItem } from '@/components/set-table/UnitMenuItem';
 import { BottomSheet, SheetItem, sheetIcon } from '@/components/ui/BottomSheet';
 import { COLORS } from '@/constants/theme';
 import { ICON_SIZES } from '@/constants/sizes';
@@ -19,6 +20,7 @@ export function ExerciseMenuSheet({
   onReplace,
   onAddToSuperset,
   onRemoveFromSuperset,
+  unitSwitch,
 }: ExerciseMenuSheetProps) {
   const after = useAfterSheetClose();
   return (
@@ -48,6 +50,7 @@ export function ExerciseMenuSheet({
         onAdd={onAddToSuperset}
         onRemove={onRemoveFromSuperset}
       />
+      <UnitMenuItem unitSwitch={unitSwitch} onDismiss={onDismiss} />
       <SheetItem
         icon={<X {...sheetIcon} size={ICON_SIZES.lg} color={COLORS.danger} />}
         label="Remove Exercise"

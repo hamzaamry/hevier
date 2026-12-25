@@ -5,6 +5,7 @@ import type { SetText, SetType } from '@/types/workout';
 import type { SetInputField } from '@/types/setFields';
 import type { ExerciseType } from '@/types/exercise';
 import type { SET_TABLE_LAYOUTS } from '@/constants/ui';
+import type { WeightUnit } from '@/lib/format/weightUnit';
 
 // Props of the set table pieces in components/set-table/.
 
@@ -51,6 +52,7 @@ export interface SetTableHeaderProps {
   fields: SetInputField[];
   // KG/HAND instead of KG.
   perHand: boolean;
+  unit?: WeightUnit;
   layout: SetTableLayout;
   style?: StyleProp<ViewStyle>;
 }
@@ -59,6 +61,7 @@ export interface SetInputsProps {
   type: ExerciseType;
   set: SetText;
   perHand: boolean;
+  unit?: WeightUnit;
   layout: SetTableLayout;
   // A ticked set's boxes have no border.
   done?: boolean;
@@ -83,5 +86,6 @@ export interface PreviousCellProps {
   type: ExerciseType;
   previous: EditorSet | undefined;
   perHand: boolean;
+  unit?: WeightUnit;
   layout: SetTableLayout;
 }

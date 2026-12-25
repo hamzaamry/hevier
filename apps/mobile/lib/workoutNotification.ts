@@ -1,10 +1,10 @@
-import { parseClock, parseNumber, perHandKg } from '@/lib/format/setFormat';
+import { parseClock, parseNumber } from '@/lib/format/setFormat';
+import { shownWeight, unitSuffix, type WeightUnit } from '@/lib/format/weightUnit';
 import type { ActiveExercise, ActiveSet, ActiveWorkout } from '@/types/workout';
 import type { NotificationContent } from '@/types/notification';
 
 // What the workout notification says. Between sets it shows the
 // next set to do; while resting, the same set as "Next: ..." under a countdown.
-
 
 // The set after the last ticked one, so a set skipped earlier doesn't take
 // over; when nothing is left after it, the first set still open.
@@ -19,14 +19,14 @@ export function nextSet(workout: ActiveWorkout): { exercise: ActiveExercise; set
 
 // "80 kg x 11 reps", "11 reps", "01:30", "2 km - 15:00"; '' when nothing is typed.
 // Dumbbells per hand (db/perHand/perHand.ts): "15 kg each x 11 reps".
-function setValues(exercise: ActiveExercise, set: ActiveSet, perHand = false): string {
+function setValues(exercise: ActiveExercise, set: ActiveSet, perHand = false, unit: WeightUnit = 'kg'): string {
   const weight = parseNumber(set.weight);
   const reps = parseNumber(set.reps);
   const km = parseNumber(set.km);
   const time = parseClock(set.time) === null ? '' : set.time.trim();
   const parts =
     exercise.type === 'weight_reps'
-      ? [weight !== null && (perHand ? `${perHandKg(weight)} kg each` : `${weight} kg`), reps !== null && `${reps} reps`]
+      ? [weight !== null && `${shownWeight(weight, perHand, unit)} ${unitSuffix(unit)}${perHand ? ' each' : ''}`, reps !== null && `${reps} reps`]
       : exercise.type === 'reps_only'
         ? [reps !== null && `${reps} reps`]
         : exercise.type === 'duration'
@@ -38,7 +38,8 @@ function setValues(exercise: ActiveExercise, set: ActiveSet, perHand = false): s
 
 export function notificationContent(
   workout: ActiveWorkout,
-  perHand: (exerciseId: string) => boolean = () => false
+  perHand: (exerciseId: string) => boolean = () => false,
+  unitOf: (exerciseId: string) => WeightUnit = () => 'kg'
 ): NotificationContent {
   const next = nextSet(workout);
   const rest = { restEndsAt: workout.restEndsAt, restTotal: workout.restTotal };
@@ -48,7 +49,7 @@ export function notificationContent(
   const { exercise, set } = next;
   const number = exercise.sets.indexOf(set) + 1;
   const count = exercise.sets.length;
-  const values = setValues(exercise, set, perHand(exercise.exerciseId));
+  const values = setValues(exercise, set, perHand(exercise.exerciseId), unitOf(exercise.exerciseId));
   return {
     title: exercise.name,
     setText: `Set ${number}/${count}` + (values ? ` - ${values}` : ''),

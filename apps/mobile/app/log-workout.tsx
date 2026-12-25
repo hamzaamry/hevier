@@ -1,3 +1,4 @@
+import { unitSwitchFor } from '@/stores/weightUnits';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { Stack, useFocusEffect, useRouter } from 'expo-router';
@@ -229,6 +230,7 @@ export default function LogWorkout() {
       <ExerciseMenuSheet
         exerciseKey={exerciseMenu}
         exercises={workout.exercises}
+        unitSwitch={unitSwitchFor(workout.exercises.find((e) => e.key === exerciseMenu))}
         onDismiss={() => setExerciseMenu(null)}
         onReorder={() => setReordering(true)}
         onReplace={(key) => router.push({ pathname: '/add-exercise', params: { replace: key } })}

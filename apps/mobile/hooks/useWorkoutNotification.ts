@@ -16,6 +16,7 @@ import { currentDrawings } from '@/stores/drawings';
 import { perHandOn } from '@/stores/perHand';
 import { nextSet, notificationContent, sameNotification } from '@/lib/workoutNotification';
 import type { ActiveWorkout } from '@/types/workout';
+import { weightUnitOf } from '@/stores/weightUnits';
 
 // The notification while a workout is in progress: the next set, and the
 // rest countdown with its bar. Shown from the app's root so it follows the
@@ -53,7 +54,7 @@ async function completeNextSet() {
 // doesn't redraw it.
 // None for a workout logged afterwards for a past day: nothing is happening now.
 function shownContent(workout: ActiveWorkout | null) {
-  return workout && !workout.backdated ? notificationContent(workout, perHandOn) : null;
+  return workout && !workout.backdated ? notificationContent(workout, perHandOn, weightUnitOf) : null;
 }
 
 let askedPermission = false;

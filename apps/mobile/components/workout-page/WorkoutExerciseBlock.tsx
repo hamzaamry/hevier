@@ -11,6 +11,7 @@ import { EXERCISE_MENU_LABELS, WORKOUT_COLUMN_LABELS } from '@/constants/labels'
 import { BORDER_WIDTHS, LAYOUT, RADIUS, SPACE } from '@/constants/layout';
 import { ICON_SIZES, SIZES, WORKOUT_PAGE_SIZES } from '@/constants/sizes';
 import type { WorkoutExerciseBlockProps } from './types';
+import { useWeightUnit } from '@/stores/weightUnits';
 
 // One exercise of a saved workout, as on the routine page, with its sets in a
 // striped table; sets that beat a record get a medal.
@@ -18,6 +19,7 @@ import type { WorkoutExerciseBlockProps } from './types';
 export const WorkoutExerciseBlock = memo(function WorkoutExerciseBlock({ exercise, onOpen }: WorkoutExerciseBlockProps) {
   const badges = setBadges(exercise.sets.map((s) => s.setType));
   const perHand = !!usePerHand(exercise.exerciseId);
+  const unit = useWeightUnit(exercise.exerciseId);
   return (
     <View style={styles.exercise}>
       <Pressable style={styles.exerciseTitle} onPress={() => onOpen(exercise.exerciseId)}>
@@ -36,7 +38,7 @@ export const WorkoutExerciseBlock = memo(function WorkoutExerciseBlock({ exercis
       {exercise.sets.map((set, i) => (
         <View key={i} style={[styles.setRow, i % 2 === 0 && styles.striped]}>
           <SetBadge setType={set.setType} label={badges[i]} style={styles.setCell} />
-          <Text style={styles.value}>{setValue(exercise.type, set, perHand)}</Text>
+          <Text style={styles.value}>{setValue(exercise.type, set, perHand, unit)}</Text>
           {set.record && <Medal size={ICON_SIZES.md} />}
         </View>
       ))}
