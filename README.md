@@ -15,6 +15,10 @@
   Lifting and cardio. On your phone only. No account, no ads, no subscription.
 </p>
 
+<p align="center">
+  <a href="#install-on-your-phone"><b>Install it on your phone</b></a> · no computer needed
+</p>
+
 <table align="center">
   <tr>
     <td align="center"><b>All features free</b><br><sub>no paywall, no lock icons</sub></td>
@@ -23,7 +27,7 @@
   </tr>
   <tr>
     <td align="center"><b>Recovery map</b><br><sub>lifting <i>and</i> cardio</sub></td>
-    <td align="center"><b>5,600+ exercises</b><br><sub>from openGym</sub></td>
+    <td align="center"><b>5,400+ exercises</b><br><sub>from openGym</sub></td>
     <td align="center"><b>Works when closed</b><br><sub>notification timer, 4 widgets</sub></td>
   </tr>
 </table>
@@ -39,6 +43,49 @@
 > **Unofficial.** Hevier is a hobby project inspired by the Hevy app. It is not
 > affiliated with, endorsed by or connected to Hevy or its makers. "Hevy" is
 > their trademark. Hevier contains no Hevy code or assets.
+
+## Install on your phone
+
+No computer needed.
+
+1. On your phone, open [the latest release](https://github.com/hamzaamry/hevier/releases/latest)
+   and download the file named `hevier-x.y.z.apk`. The other files there are not
+   for you (`SHA256SUMS` lets you check the download).
+2. Open the downloaded file. The first time, Android says your phone isn't
+   allowed to install apps from this source. Tap **Settings**, turn on **Allow
+   from this source** for your browser (or the Files app), go back, and tap
+   **Install**.
+3. Open Hevier. It asks your name, which figure to show on the exercise
+   pictures, your body weight, and whether you are coming from Hevy. Every
+   question can be skipped.
+
+The exercise library (5,400+ exercises) is in the app from the first launch.
+The public APK has no exercise pictures: their licence does not allow shipping
+them here, so the app shows a placeholder.
+
+### Updates
+
+Hevier looks for a new version once a day, when you open it. When there is
+one, it asks:
+
+- **Update** downloads it in the background. A thin blue line under the status
+  bar shows the progress, and you can keep using the app (even during a
+  workout).
+- When the download is done, **Install** hands it to Android, which asks you
+  to confirm. (In the middle of a workout, this prompt waits until you finish:
+  installing closes the app.) The first time, Android also asks you to allow
+  Hevier itself to install apps: the same **Allow from this source** switch,
+  this time for Hevier. Hevier closes while it installs; open it again if it
+  doesn't come back by itself.
+- Your workouts are kept: every release is signed with the same key, which is
+  what lets Android install over the old app.
+
+**Settings → About** shows your version, lets you check right now, and has a
+switch to turn the daily check off. Hevier asks GitHub's public releases page
+and sends nothing about you (see [Your data](#your-data)).
+
+Want to build it yourself instead? See [Build from source](#build-from-source).
+New versions are published by the maintainer: [how](CONTRIBUTING.md#releases).
 
 ## Features
 
@@ -105,7 +152,7 @@ The cardio numbers are estimates, not study results: [`recovery.md`](docs/scienc
 <tr>
 <td valign="top">
 
-### 5,600+ exercises
+### 5,400+ exercises
 - Barbell, dumbbell, cable, machine, band and bodyweight versions.
 - Muscles and step-by-step instructions ([openGym](#credits)).
 - Search by name; filter by equipment or muscle.
@@ -126,31 +173,43 @@ The cardio numbers are estimates, not study results: [`recovery.md`](docs/scienc
 </table>
 
 ### Your data
-- **Import** your history from a Hevy CSV export
+- **Import** your history from Hevy: Settings → Data → Import from Hevy
 - **Hevier Sync**: a small PC program that keeps a backup of the phone over
   Wi-Fi or a USB cable, and can restore it
-- Everything lives on the phone: no account, no server, no tracking
+- Everything lives on the phone: no account, no server, no tracking. The only
+  thing the app does over the internet by itself is the daily look for a new
+  version (it asks GitHub's public releases page and sends nothing about
+  you); turn it off in Settings → About
+
+<details>
+<summary>Importing from Hevy</summary>
+
+In Hevy, open Settings → Export & Import Data → Export workouts and save the
+CSV on your phone. In Hevier, choose Settings → Data → Import from Hevy, pick
+the file, check the preview, and tap Import.
+
+- **It only adds.** Your Hevier history stays as it is. A workout already
+  there (same title and start time) is skipped, so importing the same file
+  twice does nothing.
+- **Preview first.** Nothing is saved until you tap Import. The preview shows
+  the number of workouts, the dates, the exercises, and the ones that are not
+  in the catalogue (they are added as your own exercises).
+- **All or nothing.** If anything fails, nothing is added.
+- **Names.** Exercises are named as in your file, unless Hevier already has
+  workouts under another name for the same exercise.
+- **Units and time zone.** Pounds and miles are converted to kg and km.
+  Hevy's dates have no time zone, so they are read in your phone's.
+- **No numbers, bad rows.** An exercise logged without weight, reps, time or
+  distance (like Stretching) is left out. Unreadable rows are skipped; if more
+  than 1 row in 10 can't be read, or the file isn't a Hevy export, you get a
+  message and nothing is imported.
+- Hevy's export has workouts only, so make your routines in the app.
+
+</details>
 
 <sub>Screenshots use demo data. Exercise pictures aren't part of this repository
 (see [Exercise pictures](#exercise-pictures)), so the app shows a placeholder
 instead.</sub>
-
-## Install on your phone
-
-Open [the latest release](https://github.com/hamzaamry/hevier/releases/latest)
-on the phone and download the `.apk` (the file named `hevier-x.y.z.apk`).
-
-1. If Android asks, allow this browser to install unknown apps, once.
-2. Open the file and install.
-3. The next release installs over this one and keeps your workouts. That only
-   works when every release is signed with the same key.
-
-The public APK has no exercise pictures. Their licence does not allow shipping
-them here, so the app shows a placeholder.
-
-Releases are cut once enough changes have landed on `main`, or by hand with the
-Release workflow button: the PR title sets the version (see [Releases](CONTRIBUTING.md#releases)). Until the
-first one is published, build from source, below, to install the app.
 
 ## Build from source
 
@@ -175,31 +234,25 @@ pnpm check
 They also run before every commit: `pnpm install` turns on the git hook in
 `.githooks/pre-commit`.
 
-### Import your Hevy history (optional)
+### Load a Hevy history from your computer (optional)
 
-In Hevy, export your workouts as CSV, then with the device connected:
+Most people import in the app (see [Your data](#your-data)). This script is for
+development: it builds a fresh database from the CSV on your computer and puts
+it on a connected phone, with the whole exercise library already in it.
 
 ```bash
 apps/mobile/scripts/load-device.sh path/to/workouts.csv
 ```
 
-This **replaces** the app's data on the device. Hevy's export has workouts
-only, so make your routines in the app.
+It **replaces** the app's data on the device, and needs a build made with
+`HEVIER_DEBUGGABLE=1` (see [Release build on your phone](#release-build-on-your-phone)).
 
-<details>
-<summary>Import details</summary>
-
-- **Units:** pounds and miles are converted to kg and km.
-- **Time zone:** Hevy's dates have no time zone, so they're read in this
-  computer's zone (printed when the import runs). If you trained elsewhere:
+- **Time zone:** the dates are read in this computer's zone (printed when the
+  script runs). If you trained elsewhere:
   `HEVIER_TIMEZONE=Europe/Paris scripts/load-device.sh path/to/workouts.csv`
-- **No numbers:** an exercise logged without weight, reps, time or distance
-  (like Stretching) is left out, and the import says so.
-- **Bad rows:** skipped and listed.
-- **Safety:** if nothing can be read, or more than 1 row in 10 is skipped,
-  the import stops and your app's data is left alone.
-
-</details>
+- **Safety:** if nothing can be read, or more than 1 row in 10 is skipped, it
+  stops and your app's data is left alone.
+- Units, exercises without numbers and bad rows are handled as in the app.
 
 ### Exercise pictures
 
