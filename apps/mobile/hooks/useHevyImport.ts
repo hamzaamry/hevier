@@ -3,6 +3,7 @@ import { useCallback, useRef, useState } from 'react';
 
 import { HEVY_MIME_TYPES } from '@/constants/hevyCsv';
 import { importHevy, loadExistingExercises, type ImportSummary } from '@/db/hevyImport/hevyImport';
+import { libraryReady } from '@/db/library/seedLibrary';
 import { matchExercises, type ExerciseMatch } from '@/lib/import/matchExercises';
 import { phoneTimeZone } from '@/lib/import/parseHevyDate';
 import { buildPreview, type ImportPreview } from '@/lib/import/preview';
@@ -45,6 +46,7 @@ export function useHevyImport() {
       setStep('reading');
       await nextPaint();
       const file = readHevyCsv(await picked.result.text(), { timeZone: phoneTimeZone() });
+      await libraryReady().catch(() => undefined); // the file's exercises are matched against the whole library (if seeding failed, the import creates what it needs)
       const match = matchExercises(file.exerciseTypes, await loadExistingExercises());
       loaded.current = { file, match };
       setPreview(buildPreview(file, match));

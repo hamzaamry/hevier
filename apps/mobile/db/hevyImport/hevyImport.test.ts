@@ -92,6 +92,8 @@ describe('importHevy', () => {
       ids: new Map<string, string>(),
       create: [{ name: 'Ghost Lift', type: 'weight_reps' as const, catalogueId: '0000-missing', info: null }],
       unmatched: [],
+      retype: [],
+      rename: [],
     };
     await importHevy(file, match);
     const ghost = rows<{ catalogue_id: string | null; is_custom: number }>('SELECT catalogue_id, is_custom FROM exercises WHERE name = ?', [
@@ -129,6 +131,73 @@ describe('importHevy', () => {
       "SELECT e.name FROM workout_exercises we JOIN exercises e ON e.id = we.exercise_id WHERE we.id = 'we-old'"
     );
     expect(old.map((r) => r.name)).toEqual(['Sprints']);
+  });
+
+  const PULL_UP = [
+    HEADER,
+    '"P","Oct 9, 2026, 6:00 PM","Oct 9, 2026, 7:00 PM","","Pull Up",,"",0,"normal",10,8,,,',
+  ].join('\n');
+  const typeOf = (id: string) => rows<{ type: string }>('SELECT type FROM exercises WHERE id = ?', [id])[0].type;
+
+  it('gives an unused exercise the type the file logs it with', async () => {
+    raw.exec("INSERT INTO exercises (id, name, type) VALUES ('pu', 'Pull Up', 'reps_only')");
+    const { file, match } = await prepare(PULL_UP);
+    await importHevy(file, match);
+    expect(typeOf('pu')).toBe('weight_reps');
+  });
+
+  it('keeps the type of an exercise something already uses', async () => {
+    raw.exec(`
+      INSERT INTO exercises (id, name, type) VALUES ('pu', 'Pull Up', 'reps_only');
+      INSERT INTO workouts (id, title, start_time) VALUES ('w-old', 'Old', '2026-01-01T10:00:00.000Z');
+      INSERT INTO workout_exercises (id, workout_id, exercise_id, order_index) VALUES ('we-old', 'w-old', 'pu', 0);`);
+    const { file, match } = await prepare(PULL_UP);
+    await importHevy(file, match);
+    expect(typeOf('pu')).toBe('reps_only');
+  });
+
+  it('puts the type back when the import fails', async () => {
+    raw.exec("INSERT INTO exercises (id, name, type) VALUES ('sq', 'Squat (Machine)', 'reps_only')");
+    const { file, match } = await prepare(SAMPLE);
+    const broken: HevyFile = structuredClone(file);
+    broken.workouts[2].exercises[0].exerciseName = 'Not In The Match';
+    await expect(importHevy(broken, match)).rejects.toThrow();
+    expect(typeOf('sq')).toBe('reps_only');
+  });
+
+  const SQUAT = [
+    HEADER,
+    '"S","Oct 9, 2026, 6:00 PM","Oct 9, 2026, 7:00 PM","","Squat (Machine)",,"",0,"normal",100,8,,,',
+  ].join('\n');
+  const nameOf = (id: string) => rows<{ name: string }>('SELECT name FROM exercises WHERE id = ?', [id])[0].name;
+  const libraryRow = () =>
+    raw.exec("INSERT INTO exercises (id, name, type, catalogue_id, is_custom) VALUES ('sq', 'Squat - Plate Loaded (Machine)', 'weight_reps', '1875', 0)");
+
+  it("names an unused library exercise as the file does", async () => {
+    libraryRow();
+    const { file, match } = await prepare(SQUAT);
+    await importHevy(file, match);
+    expect(nameOf('sq')).toBe('Squat (Machine)');
+    expect(count('exercises')).toBe(4); // the three of a fresh database, and that one: nothing duplicated
+  });
+
+  it('keeps the name of a library exercise something already uses', async () => {
+    libraryRow();
+    raw.exec(`
+      INSERT INTO workouts (id, title, start_time) VALUES ('w-old', 'Old', '2026-01-01T10:00:00.000Z');
+      INSERT INTO workout_exercises (id, workout_id, exercise_id, order_index) VALUES ('we-old', 'w-old', 'sq', 0);`);
+    const { file, match } = await prepare(SQUAT);
+    await importHevy(file, match);
+    expect(nameOf('sq')).toBe('Squat - Plate Loaded (Machine)');
+  });
+
+  it('puts the name back when the import fails', async () => {
+    libraryRow();
+    const { file, match } = await prepare(SAMPLE);
+    const broken: HevyFile = structuredClone(file);
+    broken.workouts[2].exercises[0].exerciseName = 'Not In The Match';
+    await expect(importHevy(broken, match)).rejects.toThrow();
+    expect(nameOf('sq')).toBe('Squat - Plate Loaded (Machine)');
   });
 
   it('moves a football game logged as Sprints onto Football', async () => {

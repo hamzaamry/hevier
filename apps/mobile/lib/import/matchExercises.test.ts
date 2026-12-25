@@ -4,7 +4,12 @@ import type { ExerciseType } from '@/types/exercise';
 import { keyOf, matchExercises, type ExistingExercise } from './matchExercises';
 
 const types = (...titles: string[]) => new Map<string, ExerciseType>(titles.map((t) => [t, 'weight_reps']));
-const existing = (name: string, id: string, catalogueId: string | null = null): ExistingExercise => ({ id, name, catalogueId });
+const existing = (name: string, id: string, catalogueId: string | null = null, type: ExerciseType = 'weight_reps'): ExistingExercise => ({
+  id,
+  name,
+  catalogueId,
+  type,
+});
 
 describe('matchExercises', () => {
   it('uses the exercise with the same name, whatever the case', () => {
@@ -53,6 +58,46 @@ describe('matchExercises', () => {
       ['constructor', null, null],
       ['toString', null, null],
     ]);
+  });
+
+  it('lists a matched exercise whose type is not the one the file implies', () => {
+    const byName = matchExercises(types('Pull Up'), [existing('Pull Up', 'e1', null, 'reps_only')]);
+    expect(byName.retype).toEqual([{ id: 'e1', type: 'weight_reps' }]);
+    const byCatalogue = matchExercises(types('Bench Press (Dumbbell)'), [existing('Dumbbell Bench', 'e2', '0289', 'reps_only')]);
+    expect(byCatalogue.retype).toEqual([{ id: 'e2', type: 'weight_reps' }]);
+  });
+
+  it('lists no retype when the types agree, or for a new exercise', () => {
+    expect(matchExercises(types('Pull Up'), [existing('Pull Up', 'e1')]).retype).toEqual([]);
+    expect(matchExercises(types('Pull Up'), []).retype).toEqual([]);
+  });
+
+  it("renames the library exercise a title maps to, so the user's own name wins", () => {
+    const match = matchExercises(types('Squat (Machine)'), [existing('Squat - Plate Loaded (Machine)', 'e3', '1875')]);
+    expect(match.ids.get(keyOf('Squat (Machine)'))).toBe('e3');
+    expect(match.rename).toEqual([{ id: 'e3', name: 'Squat (Machine)' }]);
+    expect(match.create).toEqual([]);
+  });
+
+  it('does not rename an exercise that already has the title as its name', () => {
+    const match = matchExercises(types('Bench Press (Dumbbell)'), [existing('Bench Press (Dumbbell)', 'e1', '0289')]);
+    expect(match.rename).toEqual([]);
+  });
+
+  it('gives a second title that maps to the same catalogue entry its own exercise', () => {
+    const match = matchExercises(types('Decline Crunch', 'Decline Crunch (Weighted)'), [existing('Crunch - Decline', 'e4', '0277')]);
+    expect(match.ids.get(keyOf('Decline Crunch'))).toBe('e4');
+    expect(match.rename).toEqual([{ id: 'e4', name: 'Decline Crunch' }]);
+    expect(match.create).toEqual([{ name: 'Decline Crunch (Weighted)', type: 'weight_reps', catalogueId: '0277', info: null }]);
+  });
+
+  it('lets a title that is an exercise name keep it, ahead of a title that maps to its catalogue entry', () => {
+    const match = matchExercises(types('Decline Crunch', 'Decline Crunch (Weighted)'), [
+      existing('Decline Crunch (Weighted)', 'e5', '0277'),
+    ]);
+    expect(match.ids.get(keyOf('Decline Crunch (Weighted)'))).toBe('e5');
+    expect(match.rename).toEqual([]);
+    expect(match.create.map((e) => [e.name, e.catalogueId])).toEqual([['Decline Crunch', '0277']]);
   });
 
   it('keeps the type the file implies', () => {

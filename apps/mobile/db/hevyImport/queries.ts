@@ -1,7 +1,7 @@
 // SQL for Import from Hevy (db/hevyImport/hevyImport.ts).
 
 // Every exercise, to match Hevy's titles against.
-export const SELECT_EXERCISES_TO_MATCH = 'SELECT id, name, catalogue_id FROM exercises';
+export const SELECT_EXERCISES_TO_MATCH = 'SELECT id, name, catalogue_id, type FROM exercises';
 
 // The workouts already in the app: the import skips a Hevy workout with the same title and start time.
 export const SELECT_WORKOUT_KEYS = 'SELECT title, start_time FROM workouts';
@@ -19,3 +19,9 @@ export const INSERT_CUSTOM_EXERCISE = `
 
 // Football (lib/training/football.ts) is made by migration 006: games logged in Hevy as a single "Sprints" set.
 export const SELECT_FOOTBALL_ID = "SELECT id FROM exercises WHERE name = 'Football'";
+
+// An exercise nothing uses yet takes the type the Hevy file logs it with.
+export const UPDATE_EXERCISE_TYPE = 'UPDATE exercises SET type = ? WHERE id = ?';
+
+// An exercise nothing uses yet is named as the Hevy file names it.
+export const UPDATE_EXERCISE_NAME = 'UPDATE exercises SET name = ? WHERE id = ?';

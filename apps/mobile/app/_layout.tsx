@@ -20,6 +20,7 @@ import { refreshHomeWidgets } from '@/lib/refreshHomeWidgets';
 import { quietSync } from '@/lib/sync/client';
 import { expoIO } from '@/lib/sync/expoIO';
 import { DataWaiting } from '@/components/sync/DataWaiting';
+import { libraryReady } from '@/db/library/seedLibrary';
 import { UpdateDialogs } from '@/components/updates/UpdateDialogs';
 import { UpdateProgressBar } from '@/components/updates/UpdateProgressBar';
 import { useAutoUpdateCheck } from '@/hooks/useAutoUpdateCheck';
@@ -71,6 +72,15 @@ function QuietSync() {
       clearTimeout(timer);
       sub.remove();
     };
+  }, []);
+  return null;
+}
+
+// The exercise library goes into the database at launch (db/library/seedLibrary.ts): a fresh
+// install holds none. Not awaited here; the picker and the Hevy import wait for it.
+function LibrarySeed() {
+  useEffect(() => {
+    libraryReady().catch((e) => console.warn('[library] seeding failed', e));
   }, []);
   return null;
 }
@@ -135,6 +145,7 @@ export default function RootLayout() {
       <QuietSync />
       <HomeWidgets />
       <UpdateCheck />
+      <LibrarySeed />
       <GestureHandlerRootView style={{ flex: 1 }}>
         <ThemeProvider value={NAVIGATION_THEME}>
           <StatusBar style="light" />

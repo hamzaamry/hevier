@@ -8,9 +8,9 @@ import { TIME_ZONE_ENV } from '@/constants/hevyCsv';
 import { describeNoNumbers, describeSkipped } from '@/lib/import/describe';
 import { readHevyCsv } from '@/lib/import/readHevyCsv';
 import { checkTimeZone, machineTimeZone } from '@/lib/import/parseHevyDate';
-import { catalogueExerciseType, toHevyName } from './import/catalogue';
+import { catalogueExerciseType, toHevyName } from '@/lib/library/catalogue';
 import { HEVY_CATALOGUE_MAP } from '@/lib/import/hevyCatalogueMap';
-import { HEVY_OFFICIAL_NAMES } from './import/hevyOfficialNames';
+import { HEVY_OFFICIAL_NAMES } from '@/lib/library/hevyOfficialNames';
 import catalogueJson from '@hevier/catalogue/exercises.json';
 import type { CatalogueEntry, ImportResult, TransformOptions } from '@/types/import';
 

@@ -20,6 +20,7 @@ import { ADD_EXERCISE_SIZES } from '@/constants/sizes';
 import { LIST_RENDERING } from '@/constants/limits';
 import { newActiveExercise } from '@/db/activeWorkout/start';
 import { getPickerExercises } from '@/db/exercisePicker/pickerExercises';
+import { libraryReady } from '@/db/library/seedLibrary';
 import { pickerCount, pickerSections } from '@/lib/domain/exerciseSearch';
 import { plural } from '@/lib/format/text';
 import type { EquipmentGroup } from '@/types/equipment';
@@ -56,7 +57,12 @@ export default function AddExercise({ browse = false }: AddExerciseProps) {
   useFocusEffect(
     useCallback(() => {
       let active = true;
-      getPickerExercises()
+      // The library is put in the database at launch (db/library); on a first launch this can
+      // still be running, and the list has to be the whole one.
+      // (A failed seeding is logged at launch; the list then shows what the database holds.)
+      libraryReady()
+        .catch(() => undefined)
+        .then(getPickerExercises)
         .then((list) => {
           if (!active) return;
           setAll(list);

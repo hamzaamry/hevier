@@ -4,9 +4,11 @@ import { getDb } from '@/db/client';
 import { invalidateHistory } from '@/db/historyCache';
 import { runInTransaction } from '@/db/transaction';
 import { INSERT_SET, INSERT_WORKOUT, INSERT_WORKOUT_EXERCISE } from '@/db/workouts/queries';
+import { SELECT_EXERCISE_USED } from '@/db/exercises/queries';
 import { catalogueEntries } from '@/lib/import/catalogueEntries';
 import { keyOf, type ExerciseMatch, type ExistingExercise, type NewExercise } from '@/lib/import/matchExercises';
 import type { HevyFile } from '@/lib/import/readHevyCsv';
+import type { ExerciseType } from '@/types/exercise';
 import type { CatalogueEntry } from '@/types/import';
 import {
   INSERT_CATALOGUE_EXERCISE,
@@ -14,6 +16,8 @@ import {
   SELECT_EXERCISES_TO_MATCH,
   SELECT_FOOTBALL_ID,
   SELECT_WORKOUT_KEYS,
+  UPDATE_EXERCISE_NAME,
+  UPDATE_EXERCISE_TYPE,
 } from './queries';
 
 // Import from Hevy: merges a Hevy file into the history, in one transaction. A workout
@@ -28,8 +32,10 @@ const workoutKey = (title: string, startTime: string) => `${title}\u0000${startT
 
 export async function loadExistingExercises(): Promise<ExistingExercise[]> {
   const db = await getDb();
-  const found = await db.getAllAsync<{ id: string; name: string; catalogue_id: string | null }>(SELECT_EXERCISES_TO_MATCH);
-  return found.map((row) => ({ id: row.id, name: row.name, catalogueId: row.catalogue_id }));
+  const found = await db.getAllAsync<{ id: string; name: string; catalogue_id: string | null; type: ExerciseType }>(
+    SELECT_EXERCISES_TO_MATCH
+  );
+  return found.map((row) => ({ id: row.id, name: row.name, catalogueId: row.catalogue_id, type: row.type }));
 }
 
 function catalogueValues(entry: CatalogueEntry) {
@@ -67,6 +73,11 @@ export async function importHevy(
       exerciseIds.set(keyOf(e.name), id);
     };
     for (const e of match.create) await makeExercise(e);
+    // The file logs an exercise another way than the app has it (its type, its name): if
+    // nothing uses it yet (the app's own rule for changing a type), it takes the file's.
+    const unused = async (id: string) => !(await db.getFirstAsync(SELECT_EXERCISE_USED, [id, id, id]));
+    for (const { id, type } of match.retype) if (await unused(id)) await db.runAsync(UPDATE_EXERCISE_TYPE, [type, id]);
+    for (const { id, name } of match.rename) if (await unused(id)) await db.runAsync(UPDATE_EXERCISE_NAME, [name, id]);
 
     const present = new Set(
       (await db.getAllAsync<{ title: string; start_time: string }>(SELECT_WORKOUT_KEYS)).map((w) => workoutKey(w.title, w.start_time))
