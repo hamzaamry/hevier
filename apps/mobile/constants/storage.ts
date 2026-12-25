@@ -11,6 +11,8 @@ export const STORAGE_KEYS = {
   rotationSkip: 'rotationSkip', // a skipped step of the cycle (db/rotation/cycle.ts)
   perHand: 'perHand', // exercises logged per hand (db/perHand/perHand.ts)
   lbExercises: 'weightUnit.lb', // exercise ids shown in pounds
+  kgExercises: 'weightUnit.kg', // exercise ids shown in kg in an lb app
+  appWeightUnit: 'weightUnit.app', // 'kg' or 'lb'; absent means kg
   workoutSettings: 'workoutSettings', // the Workout Settings screen (db/workoutSettings.ts)
   profileName: 'profile.name',
   profileUsername: 'profile.username',

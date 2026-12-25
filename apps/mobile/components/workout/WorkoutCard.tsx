@@ -10,6 +10,7 @@ import { Medal } from './PrToast';
 import { COLORS, LINE_HEIGHTS, TYPE, withAlpha } from '@/constants/theme';
 import { durationLabel } from '@/lib/format/feed';
 import { volumeLabel } from '@/lib/format/weight';
+import { useAppUnit } from '@/stores/weightUnits';
 import { HIT_SLOPS, LAYOUT, RADIUS, SPACE } from '@/constants/layout';
 import { ICON_SIZES, WORKOUT_CARD_SIZES } from '@/constants/sizes';
 import { WORKOUT_CARD_LIMITS } from '@/constants/limits';
@@ -98,6 +99,7 @@ export function WorkoutSummary({
   when,
   onMenu,
 }: WorkoutSummaryProps) {
+  const unit = useAppUnit();
   return (
     <>
       <View style={styles.top}>
@@ -121,7 +123,7 @@ export function WorkoutSummary({
 
       <View style={styles.stats}>
         <Stat label="Time" value={durationLabel(workout.durationSeconds)} style={styles.timeStat} />
-        <Stat label="Volume" value={volumeLabel(workout.volumeKg)} style={styles.stat} />
+        <Stat label="Volume" value={volumeLabel(workout.volumeKg, unit)} style={styles.stat} />
         {workout.records > 0 && (
           <Stat label="Records" value={String(workout.records)} icon={<Medal size={ICON_SIZES.md} />} style={styles.stat} />
         )}

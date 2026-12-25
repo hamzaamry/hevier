@@ -28,6 +28,7 @@ import { gymName, workoutGym } from '@/lib/gym/timeline';
 import { openGymPicker } from '@/stores/gymPickRequest';
 import type { GymTimeline } from '@/types/gym';
 import { volumeLabel } from '@/lib/format/weight';
+import { useAppUnit } from '@/stores/weightUnits';
 import { Screen } from '@/components/ui/Screen';
 import { Divider } from '@/components/ui/Divider';
 import { SCREEN_STYLES } from '@/components/ui/screenStyles';
@@ -41,6 +42,7 @@ import { useSaveGuard } from '@/hooks/useSaveGuard';
 // is saved before Save. With a body weight exercise done and no body weight
 // logged yet, Save asks for it first (Skip saves without).
 export default function SaveWorkout() {
+  const unit = useAppUnit();
   const router = useRouter();
   const workout = useActiveWorkout();
   const now = useNow(false);
@@ -98,7 +100,7 @@ export default function SaveWorkout() {
             onPress={() => setTimeOpen(true)}
             style={styles.stat}
           />
-          <Stat label="Volume" value={volumeLabel(stats.volumeKg)} size="large" style={styles.stat} />
+          <Stat label="Volume" value={volumeLabel(stats.volumeKg, unit)} size="large" style={styles.stat} />
           <Stat label="Sets" value={String(stats.sets)} size="large" style={styles.stat} />
         </View>
         <Divider />
@@ -164,14 +166,14 @@ export default function SaveWorkout() {
       <UpdateRoutineSheet update={update} onUpdate={(routine) => finish(routine)} onKeep={() => finish()} onDismiss={closeUpdate} />
       <NameDialog
         visible={askingBodyWeight}
-        title="Your body weight (kg)"
+        title={`Your body weight (${unit})`}
         message="Pull-ups, dips and other body weight exercises count it as weight lifted."
-        placeholder="e.g. 80"
+        placeholder={unit === 'lb' ? 'e.g. 175' : 'e.g. 80'}
         keyboardType="decimal-pad"
-        isValid={(text) => parseBodyWeight(text) !== null}
+        isValid={(text) => parseBodyWeight(text, unit) !== null}
         cancelLabel="Skip"
         onSave={async (text) => {
-          const kg = parseBodyWeight(text);
+          const kg = parseBodyWeight(text, unit);
           setAskingBodyWeight(false);
           try {
             if (kg !== null) await addBodyWeight(kg);

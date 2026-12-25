@@ -10,6 +10,8 @@ import { FileArrowDown } from 'phosphor-react-native/src/icons/FileArrowDown';
 import { Info } from 'phosphor-react-native/src/icons/Info';
 import { MapPin } from 'phosphor-react-native/src/icons/MapPin';
 import { PersonSimple } from 'phosphor-react-native/src/icons/PersonSimple';
+import { Scales } from 'phosphor-react-native/src/icons/Scales';
+import { setAppUnit, useAppUnit } from '@/stores/weightUnits';
 
 import { InnerHeader } from '@/components/ui/InnerHeader';
 import { COLORS, TYPE } from '@/constants/theme';
@@ -32,6 +34,7 @@ const CHECK_RESULT = { checking: 'Checking…', current: 'Up to date', failed: "
 // the check for a newer one).
 export default function SettingsScreen() {
   const router = useRouter();
+  const unit = useAppUnit();
   const drawings = useDrawings();
   // The gym you train at now (a change made on the Gym screen shows on return).
   const [gym, setGym] = useState<string | null>(null);
@@ -76,6 +79,11 @@ export default function SettingsScreen() {
           <PersonSimple size={ICON_SIZES.xxl} color={COLORS.text} />
           <Text style={styles.title}>Exercise pictures</Text>
           <Text style={styles.value}>{drawings === 'male' ? 'Male' : 'Female'}</Text>
+        </Pressable>
+        <Pressable style={({ pressed }) => [styles.row, pressed && styles.pressed]} onPress={() => setAppUnit(unit === 'lb' ? 'kg' : 'lb')}>
+          <Scales size={ICON_SIZES.xxl} color={COLORS.text} />
+          <Text style={styles.title}>Weight unit</Text>
+          <Text style={styles.value}>{unit === 'lb' ? 'lbs' : 'kg'}</Text>
         </Pressable>
         <Pressable style={({ pressed }) => [styles.row, pressed && styles.pressed]} onPress={() => router.push('/gym')}>
           <MapPin size={ICON_SIZES.xxl} color={COLORS.text} />

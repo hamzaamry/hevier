@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useState } from 'react';
+import { useAppUnit } from '@/stores/weightUnits';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { ProgressChart } from '@/components/charts/ProgressChart';
@@ -22,6 +23,7 @@ const METRIC_OPTIONS = ROUTINE_METRICS.map((key) => ({ key, label: CHART_METRIC_
 // chart, a range button and Volume / Reps / Duration pills.
 export function RoutineChart({ sessions: all }: RoutineChartProps) {
   const [range, setRange] = useState(() => periodIndex(CHART_DEFAULTS.routinePeriod));
+  const unit = useAppUnit();
   const [metric, setMetric] = useState<RoutineMetric>(CHART_DEFAULTS.routineMetric);
   const [selected, setSelected] = useState<number | null>(null);
   // A new range starts with no bar picked.
@@ -33,10 +35,10 @@ export function RoutineChart({ sessions: all }: RoutineChartProps) {
   // Memoized: a tap on the chart only moves the selection.
   const sessions = useMemo(() => inPeriod(all, PERIODS[range].days), [all, range]);
   const points = useMemo(
-    () => sessions.map((s) => ({ label: monthDay(new Date(s.startTime)), value: metricValue(s, metric) })),
-    [sessions, metric]
+    () => sessions.map((s) => ({ label: monthDay(new Date(s.startTime)), value: metricValue(s, metric, unit) })),
+    [sessions, metric, unit]
   );
-  const formatTick = useCallback((v: number) => tick(v, metric), [metric]);
+  const formatTick = useCallback((v: number) => tick(v, metric, unit), [metric, unit]);
   const shown = selected !== null && selected < sessions.length ? selected : sessions.length - 1;
 
   return (
@@ -44,7 +46,7 @@ export function RoutineChart({ sessions: all }: RoutineChartProps) {
       <ChartHeader ranges={PERIODS} range={range} onRange={pickRange}>
         {shown >= 0 ? (
           <>
-            <Text style={SESSION_SUMMARY_STYLES.value}>{headline(sessions[shown], metric)} </Text>
+            <Text style={SESSION_SUMMARY_STYLES.value}>{headline(sessions[shown], metric, unit)} </Text>
             <Text style={SESSION_SUMMARY_STYLES.date}>{shortDate(new Date(sessions[shown].startTime))}</Text>
           </>
         ) : (

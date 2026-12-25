@@ -8,6 +8,7 @@ import { ICON_SIZES, SHARE_CARDS_SIZES } from '@/constants/sizes';
 import { BODY_PARTS } from '@/constants/muscles';
 import { durationLabel } from '@/lib/format/feed';
 import { volumeLabel } from '@/lib/format/weight';
+import { useAppUnit } from '@/stores/weightUnits';
 import { Medal } from '@/components/workout/PrToast';
 import { ShareCard } from './ShareCard';
 import { radarPoint, wedgePath } from './shareCardMaths';
@@ -29,6 +30,7 @@ function RadarStat({ label, value, medal }: CardStatProps) {
 // The radar card: Duration / Volume / Records, then a wedge per body part
 // (clockwise from Chest on the right), its length = its sets against the most.
 export const RadarCard = memo(function RadarCard({ size, username, workout, parts }: RadarCardProps) {
+  const unit = useAppUnit();
   const chart = size * 0.58;
   const c = chart / 2;
   const axis = size * 0.21;
@@ -37,7 +39,7 @@ export const RadarCard = memo(function RadarCard({ size, username, workout, part
     <ShareCard size={size} username={username}>
       <View style={styles.radarStats}>
         <RadarStat label="Duration" value={durationLabel(workout.durationSeconds)} />
-        <RadarStat label="Volume" value={volumeLabel(workout.volumeKg)} />
+        <RadarStat label="Volume" value={volumeLabel(workout.volumeKg, unit)} />
         <RadarStat label="Records" value={String(workout.records)} medal={workout.records > 0} />
       </View>
       <View style={[styles.radar, { width: chart, height: chart }]}>

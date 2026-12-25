@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { StyleSheet, Text, TextInput, View } from 'react-native';
 import { Stack, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -10,6 +10,7 @@ import { StepHeader } from '@/components/onboarding/StepHeader';
 import { finishOnboarding } from '@/db/onboarding/onboarding';
 import { useKeyboardHeight } from '@/hooks/useKeyboardHeight';
 import { parseBodyWeight } from '@/lib/domain/bodyWeight';
+import { startUnitFromRegion, useAppUnit } from '@/stores/weightUnits';
 import { COLORS, TYPE } from '@/constants/theme';
 import { LAYOUT, RADIUS, SPACE } from '@/constants/layout';
 import { ONBOARDING_SIZES } from '@/constants/sizes';
@@ -45,9 +46,11 @@ export default function Onboarding() {
   const [drawings, setDrawings] = useState<Drawings | null>(null);
   const [weight, setWeight] = useState('');
   const [busy, setBusy] = useState(false);
+  const unit = useAppUnit();
+  useEffect(() => startUnitFromRegion(), []);
 
   const last = step === STEPS.length - 1;
-  const weightKg = parseBodyWeight(weight);
+  const weightKg = parseBodyWeight(weight, unit);
   const answered = [name.trim() !== '', drawings !== null, weightKg !== null, true][step];
 
   // Saves the answers, then leaves: back to Home (it reloads the name), or on to the Hevy
@@ -106,7 +109,7 @@ export default function Onboarding() {
               keyboardType="decimal-pad"
               autoFocus
             />
-            <Text style={styles.unit}>kg</Text>
+            <Text style={styles.unit}>{unit}</Text>
           </View>
         )}
       </View>

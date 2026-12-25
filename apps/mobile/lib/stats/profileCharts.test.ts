@@ -121,3 +121,13 @@ describe('profile', () => {
     expect(periodLabel(new Date(2025, 8, 1), 'month', now)).toBe('Sep 2025');
   });
 });
+
+describe('profile chart in lb', () => {
+  it('labels amounts already in lb', () => {
+    expect(headline(2205, 'volume', 'lb')).toBe('2k lb');
+    expect(tickLabel(20000, 10000, 'volume', 'lb')).toBe('20k lb');
+    expect(tickLabel(500, 250, 'volume', 'lb')).toBe('500 lb');
+    expect(headline(19200, 'volume')).toBe('19k kg');
+  });
+});
+

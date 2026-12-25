@@ -5,6 +5,7 @@ describe('share card maths', () => {
   it('writes a record with its unit', () => {
     expect(recordValue('reps', 12)).toBe('12 reps');
     expect(recordValue('weight', 148.15)).toBe('148.15 kg');
+    expect(recordValue('weight', 136.077711, 'lb')).toBe('300 lb');
     expect(recordValue('distance', 5.2)).toBe('5.2 km');
     expect(recordValue('duration', 90)).toBe('01:30');
   });

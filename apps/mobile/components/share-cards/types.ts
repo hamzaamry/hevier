@@ -39,6 +39,7 @@ export interface StreakCardProps extends CardBaseProps {
 }
 
 export interface ShareRecord {
+  exerciseId: string;
   kind: RecordKind;
   value: number;
   name: string;

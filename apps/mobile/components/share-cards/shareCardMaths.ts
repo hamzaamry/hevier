@@ -1,14 +1,15 @@
 import { clock } from '@/lib/format/duration';
-import { round2 } from '@/lib/format/weight';
+import { weightLabel, round2 } from '@/lib/format/weight';
+import type { WeightUnit } from '@/lib/format/weightUnit';
 import type { RecordKind } from '@/types/records';
 import type { ExerciseLines } from './types';
 
-// "148.15 kg", "12 reps", "01:30", "5.2 km".
-export function recordValue(kind: RecordKind, value: number): string {
+// "148.15 kg", "300 lb", "12 reps", "01:30", "5.2 km".
+export function recordValue(kind: RecordKind, value: number, unit: WeightUnit = 'kg'): string {
   if (kind === 'reps') return `${value} reps`;
   if (kind === 'duration') return clock(value);
   if (kind === 'distance') return `${round2(value)} km`;
-  return `${round2(value)} kg`;
+  return weightLabel(value, unit);
 }
 
 // The first `max` exercises, and how many more ("...and 2 more exercises").
