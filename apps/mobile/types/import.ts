@@ -51,7 +51,7 @@ export type CsvRow = Record<CsvColumn, string> & {
   rowNumber: number; // counted from 1 in the file, header not included
 };
 
-// The CSV's rows, and the lines left out (scripts/import/parseCsv.ts).
+// The CSV's rows, and the lines left out (lib/import/parseCsv.ts).
 export interface ParsedCsv {
   rows: CsvRow[];
   skipped: SkippedRow[];
@@ -72,7 +72,7 @@ export interface TransformOptions {
   timeZone?: string;
 }
 
-// A date's pieces, month counted from 0 (scripts/import/parseHevyDate.ts).
+// A date's pieces, month counted from 0 (lib/import/parseHevyDate.ts).
 export interface DateParts {
   year: number;
   month: number;
@@ -82,7 +82,7 @@ export interface DateParts {
   second: number;
 }
 
-// One CSV row, read in full (scripts/import/parseCsv.ts).
+// One CSV row, read in full (lib/import/parseCsv.ts).
 export interface ParsedRow {
   rowNumber: number;
   title: string;
@@ -108,7 +108,7 @@ export interface ImportResult {
   noNumbers: NoNumbersRow[];
 }
 
-// A Hevy CSV workout, turned into ours (scripts/import/parseCsv.ts).
+// A Hevy CSV workout, turned into ours (lib/import/parseCsv.ts).
 export interface TransformedSet {
   setIndex: number;
   setType: SetType;

@@ -1,4 +1,4 @@
-// What the Hevy CSV import (scripts/import/) expects.
+// What the Hevy CSV import (lib/import/) expects.
 
 import { MONTH_NAMES } from './time';
 
@@ -46,3 +46,7 @@ export const SHOWN_SKIPPED_ROWS = 10;
 // The import stops when more than this share of the rows can't be read, so a
 // CSV in the wrong format never replaces the app's data with a near-empty one.
 export const MAX_SKIPPED_SHARE = 0.1;
+
+// What the system file picker offers when choosing the Hevy export: Android labels a CSV
+// text/csv, text/comma-separated-values, or (from some apps) application/vnd.ms-excel or text/plain.
+export const HEVY_MIME_TYPES = ['text/csv', 'text/comma-separated-values', 'application/vnd.ms-excel', 'text/plain'];

@@ -4,6 +4,7 @@
   "version": "1.0.0",
   "dependencies": {
     "@expo-google-fonts/figtree": "^0.4.1",
+    "@hevier/catalogue": "workspace:*",
     "@hevier/shared": "workspace:*",
     "@musclemap/assets": "1.1.0",
     "@react-native-async-storage/async-storage": "2.2.0",
@@ -43,7 +44,6 @@
     "react-native-worklets": "0.10.1"
   },
   "devDependencies": {
-    "@hevier/catalogue": "workspace:*",
     "@hevier/config-eslint": "workspace:*",
     "@hevier/config-typescript": "workspace:*",
     "@hevier/sync": "workspace:*",
@@ -51,7 +51,6 @@
     "@types/react": "~19.2.2",
     "@types/sql.js": "^1.4.11",
     "@vitest/coverage-v8": "catalog:",
-    "csv-parse": "^7.0.3",
     "eslint": "catalog:",
     "sql.js": "^1.14.2",
     "typescript": "catalog:",

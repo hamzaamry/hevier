@@ -1,4 +1,3 @@
-import { parse } from 'csv-parse/sync';
 import { CSV_COLUMNS, DISTANCE_COLUMNS, WEIGHT_COLUMNS } from '@/constants/hevyCsv';
 import { KM_PER_MILE } from '@/constants/distance';
 import { CONVERTED_DECIMALS, KG_PER_LB } from '@/constants/weight';
@@ -19,6 +18,7 @@ import type {
   TransformedWorkoutExercise,
 } from '@/types/import';
 import { normalizeSupersets } from '@/lib/workout/supersets';
+import { parseCsvRecords } from './csv';
 import { machineTimeZone, parseHevyDate } from './parseHevyDate';
 
 // Hevy also has drop sets; Hevier doesn't, so they come in as normal sets.
@@ -46,7 +46,7 @@ function missingColumns(header: string[]): string[] {
 // A line with more or fewer fields than the header is left out, never read
 // with its fields shifted into the wrong columns.
 export function parseCsvText(text: string): ParsedCsv {
-  const lines = parse(text, { skip_empty_lines: true, bom: true, relax_column_count: true }) as string[][];
+  const lines = parseCsvRecords(text);
   if (lines.length === 0) return { rows: [], skipped: [] };
   const [header, ...records] = lines;
   if (header.length === 1 && header[0].includes(';')) {

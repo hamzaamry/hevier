@@ -1,6 +1,7 @@
 {
   "extends": ["@hevier/config-typescript/base.json", "expo/tsconfig.base"],
   "compilerOptions": {
+    "types": ["node"],
     "paths": {
       "@/*": [
         "./*"

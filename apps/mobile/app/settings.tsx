@@ -6,6 +6,7 @@ import { ArrowsClockwise } from 'phosphor-react-native/src/icons/ArrowsClockwise
 import { CaretRight } from 'phosphor-react-native/src/icons/CaretRight';
 import { Clock } from 'phosphor-react-native/src/icons/Clock';
 import { Desktop } from 'phosphor-react-native/src/icons/Desktop';
+import { FileArrowDown } from 'phosphor-react-native/src/icons/FileArrowDown';
 import { Info } from 'phosphor-react-native/src/icons/Info';
 import { MapPin } from 'phosphor-react-native/src/icons/MapPin';
 import { PersonSimple } from 'phosphor-react-native/src/icons/PersonSimple';
@@ -85,6 +86,11 @@ export default function SettingsScreen() {
           <CaretRight size={ICON_SIZES.md} color={COLORS.textSecondary} style={styles.caret} />
         </Pressable>
         <Text style={styles.section}>Data</Text>
+        <Pressable style={({ pressed }) => [styles.row, pressed && styles.pressed]} onPress={() => router.push('/import-hevy')}>
+          <FileArrowDown size={ICON_SIZES.xxl} color={COLORS.text} />
+          <Text style={styles.title}>Import from Hevy</Text>
+          <CaretRight size={ICON_SIZES.md} color={COLORS.textSecondary} />
+        </Pressable>
         <Pressable style={({ pressed }) => [styles.row, pressed && styles.pressed]} onPress={() => router.push('/sync')}>
           <Desktop size={ICON_SIZES.xxl} color={COLORS.text} />
           <Text style={styles.title}>Sync with PC</Text>

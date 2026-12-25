@@ -8,7 +8,7 @@ listed in each package under `node_modules/`.
 
 `packages/catalogue/exercises.json` is copied from [openGym](https://github.com/DuarteSantos8/openGym)
 (Copyright (C) 2026 Duarte Santos), licensed under the **GNU AGPL v3.0**.
-`apps/mobile/scripts/import/hevyCatalogueMap.ts` and `apps/mobile/scripts/import/hevyOfficialNames.ts`
+`apps/mobile/lib/import/hevyCatalogueMap.ts` and `apps/mobile/scripts/import/hevyOfficialNames.ts`
 started from openGym's Hevy id map. openGym's own notice is kept in
 [packages/catalogue/OPENGYM-NOTICE.md](packages/catalogue/OPENGYM-NOTICE.md).
 

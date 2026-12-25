@@ -479,6 +479,11 @@ export const TOGGLE_SIZES = {
   knobHeight: 23,
 };
 
+// app/import-hevy.tsx
+export const IMPORT_HEVY_SIZES = {
+  barHeight: 4, // the progress bar while a Hevy file is being imported
+};
+
 // components/updates/UpdateProgressBar.tsx
 export const UPDATE_PROGRESS_SIZES = {
   lineHeight: 3, // the thin line under the status bar while an update downloads
