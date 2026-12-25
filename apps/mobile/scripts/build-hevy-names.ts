@@ -1,4 +1,4 @@
-// Regenerates scripts/import/hevyOfficialNames.ts from openGym's Hevy map:
+// Regenerates lib/library/hevyOfficialNames.ts from openGym's Hevy map:
 //   npx tsx scripts/build-hevy-names.ts ~/openGym/frontend/src/lib/hevy-id-map.js
 //
 // openGym's map lists Hevy's built-in exercise titles (lowercased) -> catalogue
@@ -7,7 +7,7 @@
 // closest-worded one when several qualify.
 import fs from 'node:fs';
 import path from 'node:path';
-import { toHevyName } from './import/catalogue';
+import { toHevyName } from '@/lib/library/catalogue';
 import catalogueJson from '@hevier/catalogue/exercises.json';
 import type { CatalogueEntry } from '@/types/import';
 
@@ -61,7 +61,7 @@ export const HEVY_OFFICIAL_NAMES: Record<string, string> = {
 ${lines.join('\n')}
 };
 `;
-  fs.writeFileSync(path.join(root, 'scripts/import/hevyOfficialNames.ts'), out);
+  fs.writeFileSync(path.join(root, 'lib/library/hevyOfficialNames.ts'), out);
   console.log(`${lines.length} Hevy names written, ${rejected} titles rejected for equipment mismatch`);
 }
 

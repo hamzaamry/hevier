@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { PickerExercise } from '@/types/exercise';
 import catalogueJson from '@hevier/catalogue/exercises.json';
-import { HEVY_OFFICIAL_NAMES } from '@/scripts/import/hevyOfficialNames';
-import { toHevyName } from '@/scripts/import/catalogue';
+import { HEVY_OFFICIAL_NAMES } from '@/lib/library/hevyOfficialNames';
+import { toHevyName } from '@/lib/library/catalogue';
 import { filterExercises, pickerCount, pickerSections, recentExercises, searchExercises, suggestedExercises } from './exerciseSearch';
 
 const ex = (name: string, extra: Partial<PickerExercise> = {}): PickerExercise => ({

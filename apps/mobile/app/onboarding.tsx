@@ -16,8 +16,9 @@ import { ONBOARDING_SIZES } from '@/constants/sizes';
 import type { Drawings } from '@/types/profile';
 
 // First launch on a fresh install (db/onboarding): name, which figure the
-// exercise pictures show, body weight. Each can be skipped; nothing is saved
-// until the end, and it never shows again.
+// exercise pictures show, body weight, and whether to bring a Hevy history
+// over. Each can be skipped; nothing is saved until the end, and it never
+// shows again.
 
 const STEPS = [
   { title: "What's your name?", hint: 'Shown on your profile. You can change it in Edit Profile.' },
@@ -28,6 +29,10 @@ const STEPS = [
   {
     title: 'Your body weight',
     hint: 'Body weight exercises like pull-ups and dips count it in their volume. Update it in Profile → Body weight.',
+  },
+  {
+    title: 'Coming from Hevy?',
+    hint: 'In Hevy, open Settings → Export & Import Data → Export workouts. Then bring that file here: your history comes with you.',
   },
 ];
 
@@ -43,18 +48,16 @@ export default function Onboarding() {
 
   const last = step === STEPS.length - 1;
   const weightKg = parseBodyWeight(weight);
-  const answered = [name.trim() !== '', drawings !== null, weightKg !== null][step];
+  const answered = [name.trim() !== '', drawings !== null, weightKg !== null, true][step];
 
-  // A failed save keeps the screen open with Done working again, to retry.
-  async function finish(skipCurrent: boolean) {
+  // Saves the answers, then leaves: back to Home (it reloads the name), or on to the Hevy
+  // import page. A failed save keeps the screen open with its buttons working again, to retry.
+  async function finish(importHevy: boolean) {
     setBusy(true);
     try {
-      await finishOnboarding({
-        name: name.trim() || null,
-        drawings,
-        bodyWeightKg: skipCurrent ? null : weightKg,
-      });
-      router.back(); // Home reloads the name when it shows again
+      await finishOnboarding({ name: name.trim() || null, drawings, bodyWeightKg: weightKg });
+      if (importHevy) router.replace('/import-hevy');
+      else router.back();
     } catch (e) {
       console.warn('[onboarding] save failed', e);
       setBusy(false);
@@ -65,8 +68,9 @@ export default function Onboarding() {
     if (skipCurrent) {
       if (step === 0) setName('');
       if (step === 1) setDrawings(null);
+      if (step === 2) setWeight('');
     }
-    if (last) void finish(skipCurrent);
+    if (last) void finish(false);
     else setStep(step + 1);
   }
 
@@ -106,13 +110,14 @@ export default function Onboarding() {
           </View>
         )}
       </View>
-      <Button
-        label={last ? 'Done' : 'Continue'}
-        disabled={!answered}
-        busy={busy}
-        onPress={() => next()}
-        style={styles.button}
-      />
+      {last ? (
+        <View style={styles.buttons}>
+          <Button label="Import from Hevy" busy={busy} onPress={() => void finish(true)} />
+          <Button label="Start from scratch" variant="outline" size="compact" disabled={busy} onPress={() => void finish(false)} />
+        </View>
+      ) : (
+        <Button label="Continue" disabled={!answered} onPress={() => next()} style={styles.button} />
+      )}
     </Screen>
   );
 }
@@ -153,5 +158,9 @@ const styles = StyleSheet.create({
   },
   button: {
     marginHorizontal: LAYOUT.screenMargin,
+  },
+  buttons: {
+    marginHorizontal: LAYOUT.screenMargin,
+    gap: SPACE.md,
   },
 });

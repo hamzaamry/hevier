@@ -20,6 +20,15 @@ import {
 } from '@/constants/time';
 import type { DateParts } from '@/types/import';
 
+// The phone's zone for the in-app import; 'UTC' when the phone cannot tell.
+export function phoneTimeZone(): string {
+  try {
+    return machineTimeZone();
+  } catch {
+    return 'UTC';
+  }
+}
+
 const formatters = new Map<string, Intl.DateTimeFormat>();
 
 // The computer's zone, or an error that says how to name one instead (an

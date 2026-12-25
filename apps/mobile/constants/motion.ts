@@ -12,6 +12,7 @@ export const SHEET_MOTION = {
 export const STARTUP_DELAYS = {
   quietSyncMs: 3000, // copy to the PC when the app opens or comes back
   widgetsMs: 2000, // refresh the home-screen widgets
+  updateCheckMs: 5000, // ask GitHub for a newer version (hooks/useAutoUpdateCheck.ts)
 };
 
 // components/workout/ClockSheet.tsx and activeWorkoutStore.ts

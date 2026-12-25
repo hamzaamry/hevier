@@ -20,6 +20,10 @@ import { refreshHomeWidgets } from '@/lib/refreshHomeWidgets';
 import { quietSync } from '@/lib/sync/client';
 import { expoIO } from '@/lib/sync/expoIO';
 import { DataWaiting } from '@/components/sync/DataWaiting';
+import { libraryReady } from '@/db/library/seedLibrary';
+import { UpdateDialogs } from '@/components/updates/UpdateDialogs';
+import { UpdateProgressBar } from '@/components/updates/UpdateProgressBar';
+import { useAutoUpdateCheck } from '@/hooks/useAutoUpdateCheck';
 import { useDataWaiting } from '@/hooks/useDataWaiting';
 import { useWorkoutNotification } from '@/hooks/useWorkoutNotification';
 import { STARTUP_DELAYS } from '@/constants/motion';
@@ -69,6 +73,22 @@ function QuietSync() {
       sub.remove();
     };
   }, []);
+  return null;
+}
+
+// The exercise library goes into the database at launch (db/library/seedLibrary.ts): a fresh
+// install holds none. Not awaited here; the picker and the Hevy import wait for it.
+function LibrarySeed() {
+  useEffect(() => {
+    libraryReady().catch((e) => console.warn('[library] seeding failed', e));
+  }, []);
+  return null;
+}
+
+// Looks for a newer version once a day (hooks/useAutoUpdateCheck.ts). Its own component,
+// so nothing else redraws with it.
+function UpdateCheck() {
+  useAutoUpdateCheck();
   return null;
 }
 
@@ -124,6 +144,8 @@ export default function RootLayout() {
       <WorkoutNotification />
       <QuietSync />
       <HomeWidgets />
+      <UpdateCheck />
+      <LibrarySeed />
       <GestureHandlerRootView style={{ flex: 1 }}>
         <ThemeProvider value={NAVIGATION_THEME}>
           <StatusBar style="light" />
@@ -134,6 +156,8 @@ export default function RootLayout() {
             </Stack>
           </Profiler>
         </ThemeProvider>
+        <UpdateProgressBar />
+        <UpdateDialogs />
       </GestureHandlerRootView>
     </>
   );

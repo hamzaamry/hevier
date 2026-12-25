@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 vi.mock('@/db/client', () => ({ getDb: async () => null }));
 vi.mock('expo-crypto', () => ({ randomUUID: () => 'id' }));
 const { balanceLabel, balanceWarning, pushPull, pushPullSide } = await import('./pushPull');
-const { HEVY_CATALOGUE_MAP } = await import('@/scripts/import/hevyCatalogueMap');
+const { HEVY_CATALOGUE_MAP } = await import('@/lib/import/hevyCatalogueMap');
 type StatSet = import('@/types/stats').StatSet;
 
 const set = (day: number, name: string): StatSet => ({
