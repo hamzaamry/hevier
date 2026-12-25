@@ -2,6 +2,7 @@ import { parseClock, parseNumber } from '@/lib/format/setFormat';
 import { clock } from '@/lib/format/duration';
 import { RECORD_LABELS } from '@/constants/labels';
 import { round2 } from '@/lib/format/weight';
+import { shownWeight, unitSuffix, type WeightUnit } from '@/lib/format/weightUnit';
 import type { ActiveSet } from '@/types/workout';
 import type { ExerciseType } from '@/types/exercise';
 import type { Bests, HistorySet, Measures, RecordKind, SetRecord, WorkoutRecord } from '@/types/records';
@@ -69,11 +70,11 @@ const KINDS: Record<ExerciseType, RecordKind[]> = {
   distance_duration: ['distance'],
 };
 
-function valueLabel(kind: RecordKind, n: number) {
+function valueLabel(kind: RecordKind, n: number, unit: WeightUnit) {
   if (kind === 'reps') return String(n);
   if (kind === 'duration') return clock(n);
   if (kind === 'distance') return `${round2(n)} km`;
-  return `${round2(n)} kg`;
+  return `${shownWeight(n, false, unit)} ${unitSuffix(unit)}`;
 }
 
 function measureSet(s: ActiveSet): Measures {
@@ -82,7 +83,13 @@ function measureSet(s: ActiveSet): Measures {
 
 // The records set by `setKey` among an exercise's sets: compared with the history
 // and with the sets completed above it.
-export function setRecords(type: ExerciseType, history: Bests | null, sets: ActiveSet[], setKey: string): SetRecord[] {
+export function setRecords(
+  type: ExerciseType,
+  history: Bests | null,
+  sets: ActiveSet[],
+  setKey: string,
+  unit: WeightUnit = 'kg'
+): SetRecord[] {
   if (!history) return [];
   const index = sets.findIndex((s) => s.key === setKey);
   const set = sets[index];
@@ -96,7 +103,7 @@ export function setRecords(type: ExerciseType, history: Bests | null, sets: Acti
     const best = bar[FIELD[kind]];
     // A record needs something to beat: no history of this measure, no record.
     if (value === undefined || best === null || value <= best) continue;
-    records.push({ kind, label: RECORD_LABELS[kind], value: valueLabel(kind, value) });
+    records.push({ kind, label: RECORD_LABELS[kind], value: valueLabel(kind, value, unit) });
   }
   return records;
 }

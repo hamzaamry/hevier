@@ -15,11 +15,12 @@ export function PreviousCell({
   type,
   previous,
   perHand,
+  unit,
   layout,
 }: PreviousCellProps) {
   return (
     <Text style={[styles.previous, SET_COLUMNS[layout].previous]} numberOfLines={1}>
-      {previousLabel(type, previous, perHand)}
+      {previousLabel(type, previous, perHand, unit)}
     </Text>
   );
 }
@@ -32,7 +33,7 @@ function SetTextBox(props: TextInputProps & { value: string }) {
 
 // The value boxes of one set (KG and REPS, KM and TIME, …), in their columns.
 // Not memo: the set row around it is, so typing redraws only that row.
-export function SetInputs({ type, set, perHand, layout, done, timer, onChange }: SetInputsProps) {
+export function SetInputs({ type, set, perHand, unit, layout, done, timer, onChange }: SetInputsProps) {
   const fields = SET_FIELDS[type];
   return (
     <>
@@ -53,6 +54,7 @@ export function SetInputs({ type, set, perHand, layout, done, timer, onChange }:
               style={[styles.input, column, done && styles.done]}
               value={set.weight}
               perHand={perHand}
+              unit={unit}
               onChangeText={(weight) => onChange({ weight })}
               keyboardType="decimal-pad"
               placeholder="-"

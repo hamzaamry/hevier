@@ -12,7 +12,7 @@ import { CHART_DEFAULTS } from '@/constants/defaults';
 import { HIT_SLOPS, LAYOUT, SPACE } from '@/constants/layout';
 import { EXERCISE_PAGE_SIZES, ICON_SIZES } from '@/constants/sizes';
 import { PERIODS } from '@/constants/periods';
-import { METRICS, chartPoints, formatTick, formatValue, gymChartMarks, personalRecords } from '@/lib/stats/exerciseMetrics';
+import { metricsFor, chartPoints, formatTick, formatValue, gymChartMarks, personalRecords } from '@/lib/stats/exerciseMetrics';
 import { GYM_LABELS } from '@/constants/labels';
 import { inPeriod, periodIndex } from '@/lib/training/periods';
 import { monthDay, shortDate } from '@/lib/format/date';
@@ -20,11 +20,13 @@ import { ExerciseClip } from './ExerciseClip';
 import { GymRecordsInfoSheet } from './GymRecordsInfoSheet';
 import { shared } from './styles';
 import type { ExerciseTabProps } from './types';
+import { useWeightUnit } from '@/stores/weightUnits';
 
 // The clip, the muscles, a progress chart with its metric pills, then the
 // personal records.
 export function SummaryTab({ detail }: ExerciseTabProps) {
-  const metrics = METRICS[detail.type];
+  const unit = useWeightUnit(detail.id);
+  const metrics = metricsFor(detail.type, unit);
   const [metric, setMetric] = useState(0);
   const [range, setRange] = useState(() => periodIndex(CHART_DEFAULTS.exercisePeriod));
   const [selected, setSelected] = useState<number | null>(null);
@@ -53,7 +55,7 @@ export function SummaryTab({ detail }: ExerciseTabProps) {
     () => (detail.gym ? gymChartMarks(points.map((p) => p.session.gymKey), detail.gym.key) : null),
     [detail, points]
   );
-  const records = useMemo(() => personalRecords(detail.type, detail.sessions, detail.gym?.key), [detail]);
+  const records = useMemo(() => personalRecords(detail.type, detail.sessions, detail.gym?.key, unit), [detail, unit]);
   const metricOptions = useMemo(() => metrics.map((x, i) => ({ key: i, label: x.label })), [metrics]);
 
   return (

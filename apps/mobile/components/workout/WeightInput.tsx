@@ -1,24 +1,25 @@
 import { useState } from 'react';
 import { TextInput, type TextInputProps } from 'react-native';
 
-import { totalText, weightBoxText } from '@/lib/format/setFormat';
+import { kgTextFromBox, weightBoxText } from '@/lib/format/setFormat';
+import type { WeightUnit } from '@/lib/format/weightUnit';
 import { useSelectAllOnFocus } from '@/hooks/useSelectAllOnFocus';
 
-// The KG box. Per hand it shows and takes one dumbbell and hands back the
-// total; what was typed is kept while it still matches, so "12." or "12,"
-// stays on screen until the next digit.
+// Shows per hand / lb, hands back the total in kg.
 export function WeightInput({
   value,
   perHand,
+  unit = 'kg',
   onChangeText,
   ...props
 }: Omit<TextInputProps, 'value' | 'onChangeText'> & {
-  value: string; // the total
+  value: string; // the total, in kg
   perHand: boolean;
+  unit?: WeightUnit;
   onChangeText: (total: string) => void;
 }) {
   const [typed, setTyped] = useState<string | null>(null);
-  const shown = weightBoxText(value, typed, perHand);
+  const shown = weightBoxText(value, typed, perHand, unit);
   const { ref, onFocus } = useSelectAllOnFocus(shown);
   return (
     <TextInput
@@ -27,9 +28,8 @@ export function WeightInput({
       onFocus={onFocus}
       value={shown}
       onChangeText={(text) => {
-        if (!perHand) return onChangeText(text);
         setTyped(text);
-        onChangeText(totalText(text));
+        onChangeText(kgTextFromBox(text, perHand, unit));
       }}
     />
   );

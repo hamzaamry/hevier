@@ -13,6 +13,7 @@ import { secondsSince } from '@/lib/date';
 import { endsSuperset } from '@/lib/workout/supersets';
 import { clock } from '@/lib/format/duration';
 import type { ActiveWorkout, WorkoutSource, PrEvent } from '@/types/workout';
+import { weightUnitOf } from '@/stores/weightUnits';
 
 // One shared copy of the workout in progress, for the Log Workout screen and
 // the "workout in progress" bar. Every change is written to the database
@@ -202,7 +203,7 @@ async function markSet(
   const rest = current.backdated || !endsSuperset(current.exercises, exerciseKey) ? null : restOf(exercise.restSeconds, settings);
   if (next && settings.prAlert) {
     const sets = exercise.sets.map((s) => (s.key === set.key ? { ...s, done: true } : s));
-    const records = setRecords(exercise.type, exercise.bests ?? null, sets, set.key);
+    const records = setRecords(exercise.type, exercise.bests ?? null, sets, set.key, weightUnitOf(exercise.exerciseId));
     if (records.length > 0) {
       if (toast) for (const l of prListeners) l({ name: exercise.name, catalogueId: exercise.catalogueId, records, gym: exercise.recordsGym ?? null });
       celebratePr();

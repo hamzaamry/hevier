@@ -25,6 +25,7 @@ export const SetRow = memo(function SetRow({
   badge,
   previous,
   perHand,
+  unit,
   medal,
   showPlay,
   timerStartedAt,
@@ -39,7 +40,7 @@ export const SetRow = memo(function SetRow({
           onPress={() => actions.setMenu(exerciseKey, set.key)}>
           {medal ? <Medal /> : <SetBadge setType={set.setType} label={badge} />}
         </Pressable>
-        <PreviousCell type={type} previous={previous} perHand={perHand} layout="log" />
+        <PreviousCell type={type} previous={previous} perHand={perHand} unit={unit} layout="log" />
         {showPlay && (
           <Pressable
             style={styles.play}
@@ -56,6 +57,7 @@ export const SetRow = memo(function SetRow({
           type={type}
           set={set}
           perHand={perHand}
+          unit={unit}
           layout="log"
           done={set.done}
           timer={timing ? <SetTimerText startedAt={timerStartedAt} /> : undefined}

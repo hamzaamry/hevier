@@ -2,6 +2,7 @@ import type { ActiveExercise, ActiveSet, ActiveWorkout } from '@/types/workout';
 import type { EditorSet } from '@/types/routine';
 import type { ExerciseType } from '@/types/exercise';
 import type { WorkoutSettings } from '@/types/workoutSettings';
+import type { WeightUnit } from '@/lib/format/weightUnit';
 
 // Props and local types of the Log Workout pieces (components/log-workout/).
 
@@ -63,6 +64,7 @@ export interface SetRowProps {
   badge: string;
   previous: EditorSet | undefined;
   perHand: boolean;
+  unit?: WeightUnit;
   medal: boolean;
   // ▶ beside a lone TIME box.
   showPlay: boolean;
@@ -87,6 +89,7 @@ export interface ExerciseMenuSheetProps {
   // The workout's exercises: Add To Superset when there is another to pair with,
   // Remove From Superset when this one is paired.
   exercises: { key: string; supersetId: string | null }[];
+  unitSwitch?: { exerciseId: string; unit: WeightUnit } | null;
   onDismiss: () => void;
   onReorder: () => void;
   onReplace: (exerciseKey: string) => void;

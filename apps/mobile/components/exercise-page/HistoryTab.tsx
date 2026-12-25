@@ -11,12 +11,15 @@ import { epley1RM } from '@/lib/stats/records';
 import { weekdayDateTime } from '@/lib/format/date';
 import { shared } from './styles';
 import type { ExerciseTabProps } from './types';
+import { useWeightUnit } from '@/stores/weightUnits';
+import { kgPerBoxUnit } from '@/lib/format/weightUnit';
 
 // One card per workout, newest first, with its sets
 // (and each set's estimated 1RM for weighted exercises).
 export function HistoryTab({ detail }: ExerciseTabProps) {
   const sessions = [...detail.sessions].reverse();
   const perHand = !!usePerHand(detail.id);
+  const unit = useWeightUnit(detail.id);
   if (sessions.length === 0) return <EmptyState message="No workouts with this exercise yet." note style={shared.body} />;
   return (
     <View style={shared.body}>
@@ -35,10 +38,10 @@ export function HistoryTab({ detail }: ExerciseTabProps) {
                   {setBadges(all.map((x) => x.setType))[i]}
                 </Text>
                 {'   '}
-                {setLabel(detail.type, set, perHand)}
+                {setLabel(detail.type, set, perHand, unit)}
               </Text>
               {detail.type === 'weight_reps' && (set.weightKg ?? 0) > 0 && (set.reps ?? 0) > 0 && (
-                <Text style={styles.historySet}>{Math.round(epley1RM(set.weightKg!, set.reps!))}</Text>
+                <Text style={styles.historySet}>{Math.round(epley1RM(set.weightKg!, set.reps!) / kgPerBoxUnit(false, unit))}</Text>
               )}
             </View>
           ))}

@@ -14,6 +14,8 @@ import { clock, restLabel } from '@/lib/format/duration';
 import { plannedNumber } from '@/lib/stats/routineMetrics';
 import type { ExerciseType } from '@/types/exercise';
 import type { PlannedColumn, RoutineExerciseBlockProps } from './types';
+import { useWeightUnit } from '@/stores/weightUnits';
+import { shownWeight, weightColumnLabel } from '@/lib/format/weightUnit';
 
 // Which columns each kind of exercise shows.
 const COLUMNS: Record<ExerciseType, PlannedColumn[]> = {
@@ -38,7 +40,14 @@ const COLUMN_STYLES = [
 // One exercise of the routine: its picture and name (tap: the exercise page),
 // the rest timer, then the planned sets.
 export const RoutineExerciseBlock = memo(function RoutineExerciseBlock({ exercise, onOpen, hideRest }: RoutineExerciseBlockProps) {
-  const columns = COLUMNS[exercise.type];
+  const unit = useWeightUnit(exercise.exerciseId);
+  const columns: PlannedColumn[] =
+    exercise.type === 'weight_reps' && unit === 'lb'
+      ? [
+          { label: weightColumnLabel(false, unit), value: (s) => plannedNumber(s.weightKg === null ? null : shownWeight(s.weightKg, false, unit)) },
+          COLUMNS.weight_reps[1],
+        ]
+      : COLUMNS[exercise.type];
   const badges = setBadges(exercise.sets.map((s) => s.setType));
   const showRest = !!exercise.restSeconds && !hideRest;
   return (

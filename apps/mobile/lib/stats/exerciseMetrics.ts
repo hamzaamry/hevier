@@ -1,6 +1,8 @@
 import { clock, recordDurationLabel } from '@/lib/format/duration';
 import { EXERCISE_CHART_LABELS, EXERCISE_RECORD_LABELS } from '@/constants/labels';
 import { round2 } from '@/lib/format/weight';
+import { shownWeight, unitSuffix, type WeightUnit } from '@/lib/format/weightUnit';
+import { KG_PER_LB } from '@/constants/weight';
 import { epley1RM } from '@/lib/stats/records';
 import type { ExerciseSession, ExerciseType, Metric, Unit } from '@/types/exercise';
 import type { WorkoutSet } from '@/types/workout';
@@ -41,6 +43,22 @@ export const METRICS: Record<ExerciseType, Metric[]> = {
   ],
 };
 
+function inUnit(metric: Metric, unit: WeightUnit): Metric {
+  if (unit === 'kg' || metric.unit !== 'kg') return metric;
+  return {
+    ...metric,
+    unit: 'lb',
+    value: (sets) => {
+      const kg = metric.value(sets);
+      return kg === null ? null : kg / KG_PER_LB;
+    },
+  };
+}
+
+export function metricsFor(type: ExerciseType, unit: WeightUnit): Metric[] {
+  return METRICS[type].map((m) => inUnit(m, unit));
+}
+
 // Personal Records under the chart: the best of each over all sessions.
 const RECORDS: Record<ExerciseType, { label: string; metric: Metric }[]> = {
   weight_reps: [
@@ -68,11 +86,15 @@ const workingSets = (sets: WorkoutSet[]) => sets.filter((s) => s.setType !== 'wa
 export function personalRecords(
   type: ExerciseType,
   sessions: ExerciseSession[],
-  gymKey?: string
+  gymKey?: string,
+  unit: WeightUnit = 'kg'
 ): { label: string; value: string; allGyms?: string }[] {
   const best = (list: ExerciseSession[], metric: Metric) => max(list.map((s) => metric.value(workingSets(s.sets))));
   return RECORDS[type]
-    .map(({ label, metric }) => ({ label, unit: metric.unit, all: best(sessions, metric), here: best(sessions.filter((s) => s.gymKey === gymKey), metric) }))
+    .map(({ label, metric: kgMetric }) => {
+      const metric = inUnit(kgMetric, unit);
+      return { label, unit: metric.unit, all: best(sessions, metric), here: best(sessions.filter((s) => s.gymKey === gymKey), metric) };
+    })
     .filter((r) => r.all !== null)
     .map((r) => {
       if (gymKey === undefined) return { label: r.label, value: formatValue(r.all!, r.unit) };
@@ -98,7 +120,7 @@ export function chartPoints(sessions: ExerciseSession[], metric: Metric) {
 
 // "106.67 kg", "15 reps", "7min 50s", "1h 12min 38s", "5.5 km"
 export function formatValue(value: number, unit: Unit): string {
-  if (unit === 'kg') return `${round2(value)} kg`;
+  if (unit === 'kg' || unit === 'lb') return `${round2(value)} ${unit}`;
   if (unit === 'reps') return `${Math.round(value)} reps`;
   if (unit === 'km') return `${round2(value)} km`;
   return recordDurationLabel(value);
@@ -113,10 +135,10 @@ export function formatTick(value: number, unit: Unit): string {
 
 // A set as the History tab lists it: "80 kg x 10", "15 reps", "07:50", "5 km · 30:00";
 // dumbbells per hand (db/perHand/perHand.ts) "15 kg each x 10".
-export function setLabel(type: ExerciseType, s: WorkoutSet, perHand = false): string {
+export function setLabel(type: ExerciseType, s: WorkoutSet, perHand = false, unit: WeightUnit = 'kg'): string {
   if (type === 'weight_reps') {
-    const kg = s.weightKg ?? 0;
-    return perHand ? `${round2(kg / 2)} kg each x ${s.reps ?? 0}` : `${round2(kg)} kg x ${s.reps ?? 0}`;
+    const weight = `${shownWeight(s.weightKg ?? 0, perHand, unit)} ${unitSuffix(unit)}`;
+    return perHand ? `${weight} each x ${s.reps ?? 0}` : `${weight} x ${s.reps ?? 0}`;
   }
   if (type === 'reps_only') return `${s.reps ?? 0} reps`;
   if (type === 'duration') return clock(s.durationSeconds) || '-';

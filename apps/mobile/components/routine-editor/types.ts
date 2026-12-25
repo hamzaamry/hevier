@@ -1,5 +1,6 @@
 import type { EditorExercise } from '@/types/routine';
 import type { MediaItem, SetText, SetType } from '@/types/workout';
+import type { WeightUnit } from '@/lib/format/weightUnit';
 
 // Props and local types of the routine editor pieces (components/routine-editor/).
 
@@ -48,6 +49,7 @@ export interface EditorExerciseMenuProps {
   // The routine's exercises: Add To Superset when there is another to pair with,
   // Remove From Superset when this one is paired.
   exercises: { key: number; supersetId: string | null }[];
+  unitSwitch?: { exerciseId: string; unit: WeightUnit } | null;
   onDismiss: () => void;
   onReplace: (exerciseKey: number) => void;
   onRemove: (exerciseKey: number) => void;

@@ -23,6 +23,7 @@ import { setRecords } from '@/lib/stats/records';
 import { shouldAskRating, shouldAskRepsLeft } from '@/lib/workout/activeWorkout';
 import { SetRow } from './SetRow';
 import type { LogExerciseProps } from './types';
+import { useWeightUnit } from '@/stores/weightUnits';
 
 // One exercise of the live workout: header, rest and per-hand rows, the set
 // table, the reps-left / how-hard chips and Add Set.
@@ -31,6 +32,7 @@ export const LogExercise = memo(function LogExercise({ exercise, settings, timer
   const fields = SET_FIELDS[exercise.type];
   // Dumbbell weight per hand (db/perHand/perHand.ts): its own row switches it; null = no switch.
   const perHand = usePerHand(exercise.exerciseId);
+  const unit = useWeightUnit(exercise.exerciseId);
   const last = exercise.sets[exercise.sets.length - 1];
   const badges = setBadges(exercise.sets.map((s) => s.setType));
   return (
@@ -63,7 +65,7 @@ export const LogExercise = memo(function LogExercise({ exercise, settings, timer
         />
       )}
 
-      <SetTableHeader fields={fields} perHand={!!perHand} layout="log" style={styles.tableHeader} />
+      <SetTableHeader fields={fields} perHand={!!perHand} unit={unit} layout="log" style={styles.tableHeader} />
 
       {exercise.sets.map((set, index) => (
         <SetRow
@@ -74,6 +76,7 @@ export const LogExercise = memo(function LogExercise({ exercise, settings, timer
           badge={badges[index]}
           previous={exercise.previous[index]}
           perHand={!!perHand}
+          unit={unit}
           medal={set.done && setRecords(exercise.type, exercise.bests ?? null, exercise.sets, set.key).length > 0}
           showPlay={exercise.type === 'duration' && settings.inlineTimer}
           timerStartedAt={timer?.setKey === set.key ? timer.startedAt : null}
