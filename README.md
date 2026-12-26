@@ -114,6 +114,8 @@ New versions are published by the maintainer: [how](CONTRIBUTING.md#releases).
 </table>
 
 - **Body graph:** this week's sets per muscle, from below maintenance to growth
+- **Body log:** weight, tape measurements and progress photos, with an overlay to
+  match your last pose and a before/after compare
 - **Recovery map:** what's ready to train, after [lifting and cardio](#cardio-counts-too)
 - **Muscle distribution** radar and **push / pull balance**, with a warning
 - **Monthly report** and set counts per muscle group

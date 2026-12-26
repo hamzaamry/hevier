@@ -71,7 +71,7 @@ function fakePhone(opts: { truncate?: string; hold?: Promise<void>; wipeOnCleanu
   const staging = fs.mkdtempSync(path.join(os.tmpdir(), 'hevier-staging-'));
   const replaced: string[][] = [];
   const io: SyncIO = {
-    snapshot: async () => ({ deviceId: 'x', workouts: 0, lastWorkout: null, files: [] }),
+    snapshot: async () => ({ deviceId: 'x', workouts: 0, lastWorkout: null, progressPhotos: 0, files: [] }),
     upload: async () => 200,
     cleanup: async () => {
       if (opts.wipeOnCleanup) fs.rmSync(staging, { recursive: true, force: true });
@@ -158,6 +158,7 @@ describe('restoreFromPc', () => {
       deviceId: await getDeviceId(),
       workouts: 312,
       lastWorkout: '2026-11-06T15:31:57.722Z',
+      progressPhotos: 0,
       files: [{ path: 'hevier.db', size: 4 }],
     });
     phone.io.upload = async (url, _p, headers) => (await fetch(url, { method: 'PUT', headers, body: 'db-2' })).status;

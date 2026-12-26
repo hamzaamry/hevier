@@ -1,6 +1,6 @@
 import type { Manifest } from '@hevier/shared/sync-types';
 import { clock24, compactDateTime } from '@/lib/format/date';
-import type { Pairing, SyncResult } from '@/types/sync';
+import type { Pairing, SyncFailure, SyncResult } from '@/types/sync';
 
 // Words for the Sync with PC screen (app/sync.tsx).
 
@@ -34,6 +34,12 @@ export function pairMessage({ host, port }: Pairing, local: boolean, current: Pa
   return current ? `${question}\n\nThis replaces your current PC (${current.host}).` : question;
 }
 
+// Sending anyway would drop these too, so every refusal about older or fewer data says it.
+function photosNote({ phonePhotos, pc }: SyncFailure): string {
+  if (phonePhotos === undefined || pc?.progressPhotos === undefined || phonePhotos >= pc.progressPhotos) return '';
+  return ` It also has fewer progress photos (${phonePhotos} vs ${pc.progressPhotos}).`;
+}
+
 export function syncMessage(result: SyncResult, usb = false): string {
   if (result.ok) return 'Synced';
   switch (result.reason) {
@@ -46,9 +52,11 @@ export function syncMessage(result: SyncResult, usb = false): string {
     case 'wrongKey':
       return "This PC doesn't know this phone. Scan the QR again.";
     case 'fewer':
-      return `Your phone has fewer workouts than the PC copy (${result.phoneWorkouts} vs ${result.pc?.workouts}). Not sent.`;
+      return `Your phone has fewer workouts than the PC copy (${result.phoneWorkouts} vs ${result.pc?.workouts}).${photosNote(result)} Not sent.`;
+    case 'fewerPhotos':
+      return `Your phone has fewer progress photos than the PC copy (${result.phonePhotos} vs ${result.pc?.progressPhotos}). Not sent.`;
     case 'older':
-      return "This phone's last workout is older than the one in the PC copy. Not sent.";
+      return `Your phone's last workout is older than the one in the PC copy.${photosNote(result)} Not sent.`;
     case 'otherDevice':
       return 'This copy came from another phone. Replace it?';
     case 'restoreKept':

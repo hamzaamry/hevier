@@ -20,6 +20,7 @@ import { sql as migration017 } from './017_custom_exercises';
 import { sql as migration018 } from './018_catalogue_cleanup';
 import { sql as migration019 } from './019_workout_cover';
 import { sql as migration020 } from './020_supersets';
+import { sql as migration021 } from './021_body_log';
 import type { Migration, MigratableDb } from './types';
 
 export const MIGRATIONS: Migration[] = [
@@ -43,6 +44,7 @@ export const MIGRATIONS: Migration[] = [
   { version: 18, sql: migration018 },
   { version: 19, sql: migration019 },
   { version: 20, sql: migration020 },
+  { version: 21, sql: migration021 },
 ];
 
 async function applyMigration(db: MigratableDb, migration: Migration): Promise<void> {

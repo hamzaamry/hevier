@@ -280,3 +280,32 @@ export const EXERCISE_MENU_LABELS = {
     `Archive ${name}? It leaves the exercise list. Past workouts and routines keep it.`,
   archived: 'Archived',
 };
+
+// app/body/, components/measures/
+export const MEASURE_LABELS = {
+  weight: 'Weight',
+  waist: 'Waist',
+  chest: 'Chest',
+  arms: 'Arms',
+  thighs: 'Thighs',
+  hips: 'Hips',
+  shoulders: 'Shoulders',
+  neck: 'Neck',
+  calves: 'Calves',
+} as const;
+
+export const MEASURE_TIPS = {
+  weight: 'Same time of day, before eating.',
+  waist: 'Tape at the navel, relaxed, after breathing out.',
+  chest: 'Tape across the nipples, arms down, after breathing out.',
+  arms: 'Halfway up the upper arm, flexed. Always the same arm.',
+  thighs: 'Halfway between hip and knee, standing. Always the same leg.',
+  hips: 'Around the widest part, feet together.',
+  shoulders: 'Around the widest part, arms relaxed at your sides.',
+  neck: 'Just below the Adam’s apple, looking straight ahead.',
+  calves: 'Around the widest part, standing. Always the same leg.',
+} as const;
+
+export const POSE_LABELS = { front: 'Front', side: 'Side', back: 'Back' } as const;
+
+export const DELETE_FAILED = "Couldn't delete. Try again.";

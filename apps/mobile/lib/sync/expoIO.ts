@@ -3,7 +3,7 @@ import { Directory, File, Paths } from 'expo-file-system';
 import type { FileEntry } from '@hevier/shared/sync-types';
 import { addBeforeOpen, closeDbAndHold } from '@/db/client';
 import { MIGRATIONS } from '@/db/migrations';
-import { countWorkouts, lastWorkoutStart, makeSnapshot } from '@/db/sync/sync';
+import { countProgressPhotos, countWorkouts, lastWorkoutStart, makeSnapshot } from '@/db/sync/sync';
 import { getDeviceId } from './deviceId';
 import { RESTORE_MARKERS, SQLITE_HEADER, STORAGE_FILES, STORAGE_FOLDERS, SYNC_FOLDERS } from '@/constants/storage';
 import type { RestoreItem, SyncIO } from '@/types/sync';
@@ -213,7 +213,13 @@ export const expoIO: SyncIO = {
     if (dest.exists) dest.delete();
     await makeSnapshot(decodeURI(dest.uri.replace(/^file:\/\//, '')));
     const files = [{ path: STORAGE_FILES.database, size: snapshotFile().size }, ...SYNC_FOLDERS.flatMap(listFolder)];
-    return { deviceId: await getDeviceId(), workouts: await countWorkouts(), lastWorkout: await lastWorkoutStart(), files };
+    return {
+      deviceId: await getDeviceId(),
+      workouts: await countWorkouts(),
+      lastWorkout: await lastWorkoutStart(),
+      progressPhotos: await countProgressPhotos(),
+      files,
+    };
   },
 
   async upload(url, path, headers, hooks) {

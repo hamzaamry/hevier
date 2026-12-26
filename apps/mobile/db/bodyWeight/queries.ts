@@ -1,6 +1,6 @@
 import { BODY_WEIGHT_EQUIPMENT } from '@/constants/weight';
 
-// SQL for the body weights (Profile → Body weight) and the weight a body
+// SQL for the body weights (Profile → Body) and the weight a body
 // weight exercise's set counts (volume: lib/volume.ts).
 
 // Every logged body weight, newest first.

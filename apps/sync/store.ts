@@ -53,10 +53,17 @@ export function createStore(dir: string) {
     restoreOld();
     const held = current();
     const reason = checkAccept(held, req);
-    if (reason) return { reason, pc: { workouts: held!.workouts, date: held!.date } };
+    if (reason) return { reason, pc: { workouts: held!.workouts, date: held!.date, progressPhotos: held!.progressPhotos } };
     fs.rmSync(incomingDir, { recursive: true, force: true });
     fs.mkdirSync(incomingDir, { recursive: true });
-    pending = { deviceId: req.deviceId, date: req.date, workouts: req.workouts, files: req.files };
+    pending = {
+      deviceId: req.deviceId,
+      date: req.date,
+      workouts: req.workouts,
+      lastWorkout: req.lastWorkout,
+      progressPhotos: req.progressPhotos,
+      files: req.files,
+    };
     return { need: filesToSend(req.files, held?.files ?? []) };
   }
 

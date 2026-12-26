@@ -33,7 +33,7 @@ beforeEach(async () => {
 });
 
 // The phone's files in a temp folder; uploads go through real HTTP.
-function fakePhone(files: Record<string, string>, deviceId = 'phone-a', workouts = 312) {
+function fakePhone(files: Record<string, string>, deviceId = 'phone-a', workouts = 312, progressPhotos = 0) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hevier-phone-'));
   for (const [p, body] of Object.entries(files)) {
     fs.mkdirSync(path.dirname(path.join(dir, p)), { recursive: true });
@@ -46,6 +46,7 @@ function fakePhone(files: Record<string, string>, deviceId = 'phone-a', workouts
       deviceId,
       workouts,
       lastWorkout: null,
+      progressPhotos,
       files: Object.keys(files).map((p) => ({ path: p, size: fs.statSync(path.join(dir, p)).size })),
     }),
     upload: async (url, p, headers) => {
@@ -59,6 +60,17 @@ function fakePhone(files: Record<string, string>, deviceId = 'phone-a', workouts
   };
   return { io, uploads, cleanups: () => cleanups };
 }
+
+describe('progress photos', () => {
+  it('a phone with fewer than the PC copy is asked first', async () => {
+    expect((await syncNow(fakePhone({ 'hevier.db': 'db-1' }, 'phone-a', 312, 9).io, { pairing })).ok).toBe(true);
+    const fewer = fakePhone({ 'hevier.db': 'db-2' }, 'phone-a', 312, 2);
+    expect(await syncNow(fewer.io, { pairing })).toMatchObject({ ok: false, reason: 'fewerPhotos', phonePhotos: 2, pc: { progressPhotos: 9 } });
+    expect(store.current()?.progressPhotos).toBe(9);
+    expect((await syncNow(fewer.io, { pairing, force: true })).ok).toBe(true);
+    expect(store.current()?.progressPhotos).toBe(2);
+  });
+});
 
 describe('syncNow', () => {
   it('not paired', async () => {

@@ -18,6 +18,15 @@ describe('syncMessage', () => {
     expect(syncMessage({ ok: false, reason: 'fewer', pc: { workouts: 312, date: '' }, phoneWorkouts: 12 })).toBe(
       'Your phone has fewer workouts than the PC copy (12 vs 312). Not sent.'
     );
+    expect(syncMessage({ ok: false, reason: 'fewerPhotos', pc: { workouts: 312, date: '', progressPhotos: 9 }, phonePhotos: 2 })).toBe(
+      'Your phone has fewer progress photos than the PC copy (2 vs 9). Not sent.'
+    );
+    const fewerPhotos = { pc: { workouts: 312, date: '', progressPhotos: 9 }, phoneWorkouts: 12, phonePhotos: 2 };
+    expect(syncMessage({ ok: false, reason: 'fewer', ...fewerPhotos })).toBe(
+      'Your phone has fewer workouts than the PC copy (12 vs 312). It also has fewer progress photos (2 vs 9). Not sent.'
+    );
+    expect(syncMessage({ ok: false, reason: 'older', ...fewerPhotos })).toContain('It also has fewer progress photos (2 vs 9). Not sent.');
+    expect(syncMessage({ ok: false, reason: 'fewer', ...fewerPhotos, phonePhotos: 9 })).not.toContain('photos');
     expect(syncMessage({ ok: false, reason: 'otherDevice' })).toBe('This copy came from another phone. Replace it?');
     expect(syncMessage({ ok: false, reason: 'error' })).toBe('Sync failed. Try again.');
     expect(syncMessage({ ok: false, reason: 'timeout' })).toMatch(/stopped answering/);

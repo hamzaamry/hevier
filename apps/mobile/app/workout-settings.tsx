@@ -89,7 +89,7 @@ function ToggleRow({
     <View style={styles.toggleRow}>
       <View style={styles.toggleTop}>
         <Text style={styles.title}>{title}</Text>
-        <Toggle value={value} onChange={onChange} />
+        <Toggle label={title} value={value} onChange={onChange} />
       </View>
       <Text style={styles.description}>{description}</Text>
     </View>
