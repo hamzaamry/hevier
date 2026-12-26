@@ -1,4 +1,4 @@
-// A body weight logged on Profile → Body weight.
+// A body weight logged on the Body screen.
 export interface BodyWeightEntry {
   id: string;
   loggedAt: string; // ISO time
@@ -10,10 +10,4 @@ export interface BodyWeightEntry {
 export interface BodyWeightContext {
   weightKg: number | null;
   exerciseIds: Set<string>;
-}
-
-// How the weight moved over the chart's period: last minus first weight in it.
-export interface BodyWeightChange {
-  deltaKg: number; // + gained, - lost
-  since: string; // ISO time of the first weight in the period
 }

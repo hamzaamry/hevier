@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { changeLabel, parseBodyWeight } from '@/lib/domain/bodyWeight';
+import { parseBodyWeight } from '@/lib/domain/bodyWeight';
+import { changeWords } from '@/lib/domain/measures';
 import { weightLabel, shortVolumeLabel, thousandsLabel, volumeLabel } from './weight';
 import { exerciseUnit, regionUnit, toggledUnits, type UnitSettings } from './weightUnit';
 
@@ -59,9 +60,9 @@ describe('totals and body weight in the app unit', () => {
   });
 
   it('says the change in the unit, to one decimal', () => {
-    expect(changeLabel(0.907185, 'lb')).toBe('Gained 2 lb');
-    expect(changeLabel(-0.453592, 'lb')).toBe('Lost 1 lb');
-    expect(changeLabel(1.5)).toBe('Gained 1.5 kg');
-    expect(changeLabel(0, 'lb')).toBe('Same weight');
+    expect(changeWords('weight', 80, 80.907185, 'lb')).toBe('Gained 2 lb');
+    expect(changeWords('weight', 80, 79.546408, 'lb')).toBe('Lost 1 lb');
+    expect(changeWords('weight', 80, 81.5, 'kg')).toBe('Gained 1.5 kg');
+    expect(changeWords('weight', 80, 80, 'lb')).toBe('Same weight');
   });
 });

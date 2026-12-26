@@ -52,6 +52,14 @@ export function dateOfDayKey(day: string): Date {
   return new Date(y, m - 1, d);
 }
 
+// A chosen day at now's time of day, so two logs of one day stay in order; no day chosen is now.
+export function atDay(day: string | null, now: Date): Date {
+  if (!day) return now;
+  const at = dateOfDayKey(day);
+  at.setHours(now.getHours(), now.getMinutes(), now.getSeconds(), now.getMilliseconds());
+  return at;
+}
+
 export function dayKeyBefore(day: string): string {
   const d = dateOfDayKey(day);
   d.setDate(d.getDate() - 1);

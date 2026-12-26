@@ -118,7 +118,7 @@ export default function SettingsScreen() {
         <View style={styles.row}>
           <Clock size={ICON_SIZES.xxl} color={COLORS.text} />
           <Text style={styles.title}>Check automatically</Text>
-          <Toggle value={autoCheck} onChange={toggleAutoCheck} />
+          <Toggle label="Check automatically" value={autoCheck} onChange={toggleAutoCheck} />
         </View>
       </ScrollView>
     </Screen>

@@ -60,6 +60,18 @@ describe('store commit durability', () => {
     expect(answer).toMatchObject({ reason: 'fewer' });
   });
 
+  it('keeps the last workout and photo count, so the next copy is checked against them', () => {
+    const store = createStore(dir);
+    const first: Manifest = { ...GOOD, lastWorkout: '2026-11-06T15:00:00.000Z', progressPhotos: 9 };
+    store.begin(first);
+    fs.writeFileSync(path.join(dir, 'incoming', 'hevier.db'), 'good');
+    store.commit();
+
+    expect(store.begin({ ...first, lastWorkout: '2026-11-01T15:00:00.000Z' })).toMatchObject({ reason: 'older' });
+    expect(store.begin({ ...first, progressPhotos: 2 })).toMatchObject({ reason: 'fewerPhotos', pc: { progressPhotos: 9 } });
+    expect(store.begin(GOOD)).toHaveProperty('need');
+  });
+
   it('commits even when the old copy cannot be removed afterwards', () => {
     writeCopy('current', GOOD, 'good');
     const store = createStore(dir);

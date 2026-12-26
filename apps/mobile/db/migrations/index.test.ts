@@ -42,6 +42,8 @@ describe('runMigrations', () => {
       'exercises',
       'gym_changes',
       'gyms',
+      'measurements',
+      'progress_photos',
       'routine_exercises',
       'routine_folders',
       'routine_sets',
@@ -53,7 +55,7 @@ describe('runMigrations', () => {
     ]);
 
     const version = rawDb.exec('PRAGMA user_version')[0].values[0][0];
-    expect(version).toBe(20);
+    expect(version).toBe(21);
   });
 
   it('is idempotent: running twice does not error or duplicate', async () => {
@@ -64,7 +66,7 @@ describe('runMigrations', () => {
     const tables = rawDb.exec(
       "SELECT name FROM sqlite_master WHERE type='table'"
     )[0].values;
-    expect(tables.length).toBe(13);
+    expect(tables.length).toBe(15);
   });
 
   it('upgrades a version-1 database by adding the catalogue columns', async () => {
@@ -77,7 +79,7 @@ describe('runMigrations', () => {
 
     const row = rawDb.exec("SELECT is_custom, catalogue_id FROM exercises WHERE id = 'e1'")[0].values[0];
     expect(row).toEqual([1, null]);
-    expect(rawDb.exec('PRAGMA user_version')[0].values[0][0]).toBe(20);
+    expect(rawDb.exec('PRAGMA user_version')[0].values[0][0]).toBe(21);
   });
 
   it('017 adds the custom exercise columns, off for existing exercises', async () => {
@@ -121,6 +123,19 @@ describe('runMigrations', () => {
 
     expect(rawDb.exec('SELECT superset_id FROM workout_exercises WHERE id = \'we\'')[0].values[0]).toEqual([null]);
     expect(rawDb.exec('SELECT superset_id FROM routine_exercises WHERE id = \'re\'')[0].values[0]).toEqual([null]);
+  });
+
+  it('021 adds the body log and leaves the body weights as they are', async () => {
+    const rawDb = new SQL.Database();
+    for (const m of MIGRATIONS.slice(0, 20)) rawDb.exec(m.sql);
+    rawDb.exec('PRAGMA user_version = 20');
+    rawDb.exec("INSERT INTO body_weights (id, logged_at, weight_kg) VALUES ('b', '2026-10-03T08:00:00Z', 81.6)");
+
+    await runMigrations(wrap(rawDb));
+
+    expect(rawDb.exec('SELECT id, logged_at, weight_kg FROM body_weights')[0].values).toEqual([['b', '2026-10-03T08:00:00Z', 81.6]]);
+    expect(rawDb.exec('SELECT COUNT(*) FROM measurements')[0].values[0][0]).toBe(0);
+    expect(rawDb.exec('SELECT COUNT(*) FROM progress_photos')[0].values[0][0]).toBe(0);
   });
 
   it('allows warm-up sets and keeps the existing sets', async () => {

@@ -19,7 +19,7 @@ function Tile({ icon, label, onPress }: TileProps) {
   );
 }
 
-// The Dashboard: Statistics, Exercises, Body weight and Calendar.
+// The Dashboard: Statistics, Exercises, Body and Calendar.
 export function DashboardTiles() {
   const router = useRouter();
   return (
@@ -33,7 +33,7 @@ export function DashboardTiles() {
         <Tile icon={<WorkoutIcon color={COLORS.text} />} label="Exercises" onPress={() => router.push('/exercises')} />
       </View>
       <View style={[styles.tiles, styles.tilesBelow]}>
-        <Tile icon={<PersonSimple size={ICON_SIZES.xxl} weight="light" color={COLORS.text} />} label="Body weight" onPress={() => router.push('/body-weight')} />
+        <Tile icon={<PersonSimple size={ICON_SIZES.xxl} weight="light" color={COLORS.text} />} label="Body" onPress={() => router.push('/body')} />
         <Tile
           icon={<CalendarDots size={ICON_SIZES.xxl} weight="light" color={COLORS.text} />}
           label="Calendar"

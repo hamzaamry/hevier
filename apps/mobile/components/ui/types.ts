@@ -222,6 +222,7 @@ export interface HeaderIconButtonProps {
 }
 
 export interface ToggleProps {
+  label: string; // for screen readers
   value: boolean;
   onChange: (value: boolean) => void;
 }
@@ -259,4 +260,11 @@ export interface FormRowProps {
   value: string;
   disabled?: boolean;
   onPress: () => void;
+}
+
+export interface TabsProps<K extends string> {
+  tabs: readonly K[];
+  labels: Record<K, string>;
+  tab: K;
+  onTab: (tab: K) => void;
 }

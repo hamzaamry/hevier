@@ -1,13 +1,19 @@
 import { getDb } from '@/db/client';
 import { transactionsDone } from '@/db/transaction';
-import { COUNT_WORKOUTS, SELECT_LAST_WORKOUT_START, VACUUM_INTO } from './queries';
-import type { LastWorkoutRow, WorkoutCountRow } from './rows';
+import { COUNT_PROGRESS_PHOTOS, COUNT_WORKOUTS, SELECT_LAST_WORKOUT_START, VACUUM_INTO } from './queries';
+import type { CountRow, LastWorkoutRow } from './rows';
 
 // What the phone sends to the PC with each copy (lib/sync/client.ts).
 
 export async function countWorkouts(): Promise<number> {
   const db = await getDb();
-  const row = await db.getFirstAsync<WorkoutCountRow>(COUNT_WORKOUTS);
+  const row = await db.getFirstAsync<CountRow>(COUNT_WORKOUTS);
+  return row?.n ?? 0;
+}
+
+export async function countProgressPhotos(): Promise<number> {
+  const db = await getDb();
+  const row = await db.getFirstAsync<CountRow>(COUNT_PROGRESS_PHOTOS);
   return row?.n ?? 0;
 }
 

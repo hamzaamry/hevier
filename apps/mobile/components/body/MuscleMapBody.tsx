@@ -34,17 +34,19 @@ function shade(hex: string, amount: number): string {
 }
 
 // Memoized: hundreds of paths, redrawn only when the colours or the size change.
-const Side = memo(function Side({
+export const BodySide = memo(function BodySide({
   diagram,
   colorOf,
   height,
+  crop = MUSCLE_MAP_BODY_SIZES.crop,
+  children,
 }: SideProps) {
   const mirror = `matrix(-1 0 0 1 ${2 * diagram.centerX} 0)`;
   const colors = [...new Set(diagram.muscles.map((m) => colorOf.get(m.group)).filter((c): c is string => !!c))];
   const both = (side: string, el: (key: string, transform?: string) => ReactNode, key: string) =>
     side === 'LEFT' ? [el(key), el(`${key}-r`, mirror)] : [el(key)];
   return (
-    <Svg width={(height * MUSCLE_MAP_BODY_SIZES.crop.w) / MUSCLE_MAP_BODY_SIZES.crop.h} height={height} viewBox={`${MUSCLE_MAP_BODY_SIZES.crop.x} ${MUSCLE_MAP_BODY_SIZES.crop.y} ${MUSCLE_MAP_BODY_SIZES.crop.w} ${MUSCLE_MAP_BODY_SIZES.crop.h}`}>
+    <Svg width={(height * crop.w) / crop.h} height={height} viewBox={`${crop.x} ${crop.y} ${crop.w} ${crop.h}`}>
       <Defs>
         {colors.map((c, i) => (
           <LinearGradient key={c} id={`${diagram.id}-g${i}`} x1="0" y1="0" x2="0" y2="1">
@@ -79,6 +81,7 @@ const Side = memo(function Side({
           );
         })}
       </G>
+      {children}
     </Svg>
   );
 });
@@ -92,8 +95,8 @@ export const MuscleMapBody = memo(function MuscleMapBody({
 }: MuscleMapBodyProps) {
   return (
     <View style={vertical ? styles.vertical : styles.row}>
-      <Side diagram={MALE_FRONT} colorOf={colorOf} height={height} />
-      <Side diagram={MALE_BACK} colorOf={colorOf} height={height} />
+      <BodySide diagram={MALE_FRONT} colorOf={colorOf} height={height} />
+      <BodySide diagram={MALE_BACK} colorOf={colorOf} height={height} />
     </View>
   );
 });

@@ -52,6 +52,19 @@ describe('checkAccept', () => {
     expect(checkAccept(pc, manifest())).toBeNull();
   });
 
+  it('refuses fewer progress photos', () => {
+    const pc = manifest({ progressPhotos: 12 });
+    expect(checkAccept(pc, manifest({ progressPhotos: 3 }))).toBe('fewerPhotos');
+    expect(checkAccept(pc, manifest({ progressPhotos: 0 }))).toBe('fewerPhotos');
+    expect(checkAccept(pc, manifest({ progressPhotos: 12 }))).toBeNull();
+    expect(checkAccept(pc, { ...manifest({ progressPhotos: 3 }), force: true })).toBeNull();
+  });
+
+  it('skips the photo check when a side has no number', () => {
+    expect(checkAccept(manifest({ progressPhotos: 12 }), manifest())).toBeNull();
+    expect(checkAccept(manifest(), manifest({ progressPhotos: 0 }))).toBeNull();
+  });
+
   it('force takes anything', () => {
     expect(checkAccept(manifest(), { ...manifest({ deviceId: 'emulator', workouts: 1 }), force: true })).toBeNull();
   });
