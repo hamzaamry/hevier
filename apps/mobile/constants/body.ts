@@ -57,17 +57,9 @@ export const COMPARE_NEAR_DAYS = 7;
 // "Per week" needs at least this many days between the first and last value.
 export const PER_WEEK_MIN_DAYS = 7;
 
-// The body's ratios, over / under.
-export const PROPORTIONS = [
-  { label: 'Shoulders to waist', over: 'shoulders', under: 'waist' },
-  { label: 'Chest to waist', over: 'chest', under: 'waist' },
-  { label: 'Waist to hips', over: 'waist', under: 'hips' },
-] as const;
-
 export const BODY_LIMITS = {
-  historyRows: 10, // then "Show N more"
   stripBefore: 3, // thumbnails left of the open photo
-  strengthExercises: 5,
+  besideFigure: 4, // measurement cards next to the body; the rest go under it
 };
 
 // Progress photos are saved no bigger than this.
@@ -75,6 +67,8 @@ export const PROGRESS_PHOTO = { maxSide: 2048, quality: 0.8 };
 
 // The camera: the photo's shape and the timer's choices, in seconds.
 export const PROGRESS_CAMERA = { ratio: '4:3', aspect: 3 / 4, timers: [3, 10, 0], overlayOpacity: 0.4 } as const;
+
+export const BODY_TABS = ['overview', 'photos', 'history'] as const;
 
 export const COMPARE_VIEWS = ['line', 'side'] as const;
 

@@ -6,8 +6,8 @@ import { HIT_SLOPS, SPACE } from '@/constants/layout';
 import { BODY_SIZES } from '@/constants/sizes';
 import type { ChangeColumn, ChangeTableProps } from './types';
 
-// First / Now / Change, or two dates and the change between them.
-export function ChangeTable({ rows, first = { label: 'First' }, now = { label: 'Now' }, lead, selected, onSelect }: ChangeTableProps) {
+// Every measurement on two dates, and the change between them.
+export function ChangeTable({ rows, first, now, lead }: ChangeTableProps) {
   return (
     <View>
       <View style={styles.header}>
@@ -19,20 +19,16 @@ export function ChangeTable({ rows, first = { label: 'First' }, now = { label: '
         <Text style={[styles.change, styles.columnTitle]}>Change</Text>
       </View>
       {rows.map((row) => (
-        <View key={row.key}>
-          <Pressable
-            style={({ pressed }) => [styles.row, pressed && styles.pressed]}
-            onPress={() => onSelect?.(row.key)}
-            disabled={!onSelect}
-            accessibilityState={{ selected: selected === row.key }}>
-            <Text style={[styles.name, selected === row.key && styles.selected]} numberOfLines={1}>
+        <View key={row.kind}>
+          <View style={styles.row}>
+            <Text style={styles.name} numberOfLines={1}>
               {row.label}
-              {row.unit && <Text style={styles.unit}> {row.unit}</Text>}
+              <Text style={styles.unit}> {row.unit}</Text>
             </Text>
             <Text style={[styles.value, styles.first]}>{row.first}</Text>
             <Text style={[styles.value, styles.now]}>{row.now}</Text>
             <Text style={styles.change}>{row.change}</Text>
-          </Pressable>
+          </View>
           <Divider />
         </View>
       ))}
@@ -77,18 +73,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
   },
-  pressed: {
-    opacity: 0.7,
-  },
   name: {
     flex: 1,
     ...TYPE.body,
   },
-  selected: {
-    color: COLORS.primary,
-  },
   unit: {
-    ...TYPE.small,
+    ...TYPE.xs,
     color: COLORS.textSecondary,
   },
   value: {

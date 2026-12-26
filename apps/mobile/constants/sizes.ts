@@ -554,9 +554,8 @@ export const TABS_SIZES = {
 // app/body/, components/measures/
 export const BODY_SIZES = {
   valueColumn: 84, // First, Now
-  changeColumn: 62,
+  changeColumn: 54,
   tableRow: 49,
-  stripPhoto: 102, // width; the height follows the photo's 3:4
   gap: 2, // between photos
   previousColumn: 92,
   nowBox: 84,
@@ -579,4 +578,11 @@ export const BODY_SIZES = {
   compareHandleHeight: 32,
   thumb: 54, // the full-screen photo's strip
   sheetListMaxHeight: 420,
+  figureHeight: 264, // the body on Overview
+  figureTape: 17, // in the picture's px
+  cardHeight: 56, // a measurement on Overview
+  sparkHeight: 74,
+  sparkLine: 2.5,
+  sparkDot: 4.5,
+  logThumb: 34, // a photo on a History card
 };

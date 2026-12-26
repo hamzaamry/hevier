@@ -42,7 +42,7 @@ export default function MeasurementsScreen() {
           MEASURE_KINDS.filter((kind) => kind !== 'weight').map((kind) => (
             <View key={kind}>
               <View style={styles.row}>
-                <Text style={TYPE.body}>{MEASURE_LABELS[kind]}</Text>
+                <Text style={styles.name}>{MEASURE_LABELS[kind]}</Text>
                 <Toggle label={MEASURE_LABELS[kind]} value={tracked.includes(kind)} onChange={() => toggle(kind)} />
               </View>
               <Divider />
@@ -64,6 +64,9 @@ const styles = StyleSheet.create({
     height: SIZES.formRowHeight,
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
+  },
+  name: {
+    flex: 1,
+    ...TYPE.body,
   },
 });

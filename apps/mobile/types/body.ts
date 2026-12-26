@@ -1,9 +1,10 @@
-import type { COMPARE_VIEWS, MEASURE_KINDS, MEASURE_UNITS, POSES } from '@/constants/body';
+import type { BODY_TABS, COMPARE_VIEWS, MEASURE_KINDS, MEASURE_UNITS, POSES } from '@/constants/body';
 
 export type MeasureKind = (typeof MEASURE_KINDS)[number];
 export type TapeKind = Exclude<MeasureKind, 'weight'>;
 export type MeasureUnit = (typeof MEASURE_UNITS)[number];
 export type Pose = (typeof POSES)[number];
+export type BodyTab = (typeof BODY_TABS)[number];
 export type CompareView = (typeof COMPARE_VIEWS)[number];
 
 // One logged value: kg for weight, cm for the rest.
@@ -34,17 +35,24 @@ export interface BodyLogDraft {
   photos: Partial<Record<Pose, string>>; // file names in media/
 }
 
+// The rows one Save wrote.
+export interface LoggedTogether {
+  at: string; // ISO time
+  entries: Partial<Record<MeasureKind, MeasureEntry>>;
+  photos: Partial<Record<Pose, ProgressPhoto>>;
+}
+
 // The photos of one day, newest of each pose.
 export interface PhotoDay {
   day: string; // dayKey
   photos: Partial<Record<Pose, ProgressPhoto>>;
 }
 
-// One row of the First / Now / Change tables.
+// One row of the Compare table.
 export interface ChangeRow {
-  key: string;
+  kind: MeasureKind;
   label: string;
-  unit?: MeasureUnit;
+  unit: MeasureUnit;
   first: string;
   now: string;
   change: string;
@@ -54,13 +62,6 @@ export interface PeriodStats {
   perWeek: string;
   lowest: string;
   highest: string;
-}
-
-export interface StrengthRow {
-  exerciseId: string;
-  name: string;
-  oneRepMaxKg: number;
-  ratio: string; // "1.42×"
 }
 
 // The training done between two photos.

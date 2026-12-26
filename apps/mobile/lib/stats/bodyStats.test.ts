@@ -1,18 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { MEASURE_KINDS } from '@/constants/body';
 import type { MeasureEntry, MeasureKind, Pose, ProgressPhoto } from '@/types/body';
-import type { StatSet } from '@/types/stats';
 import {
+  bodyLogs,
   changeRow,
   comparablePose,
   entryBefore,
   entryNear,
   lastPhotos,
-  periodRow,
   periodStats,
   photoDays,
-  proportionRows,
-  strengthRows,
+  rowIds,
   timeApart,
   trainingBetween,
 } from './bodyStats';
@@ -24,15 +22,8 @@ const log = (some: Partial<Record<MeasureKind, MeasureEntry[]>>) =>
   ({ ...Object.fromEntries(MEASURE_KINDS.map((k) => [k, []])), ...some }) as Record<MeasureKind, MeasureEntry[]>;
 
 describe('table rows', () => {
-  it('show first, now and the change', () => {
-    expect(periodRow('weight', [entry(12, 19, 78.9), entry(11, 1, 80), entry(10, 3, 81.6)], 'kg')).toEqual({
-      key: 'weight', label: 'Weight', unit: 'kg', first: '81.6', now: '78.9', change: '−2.7',
-    });
-  });
-
-  it('have no change with one value or none', () => {
-    expect(periodRow('waist', [entry(12, 19, 85)], 'cm')).toMatchObject({ first: '85', now: '85', change: '-' });
-    expect(periodRow('waist', [], 'cm')).toMatchObject({ first: '-', now: '-', change: '-' });
+  it('show both values and the change', () => {
+    expect(changeRow('weight', 81.6, 78.9, 'kg')).toEqual({ kind: 'weight', label: 'Weight', unit: 'kg', first: '81.6', now: '78.9', change: '−2.7' });
     expect(changeRow('waist', 85, null, 'cm')).toMatchObject({ first: '85', now: '-', change: '-' });
   });
 });
@@ -50,25 +41,6 @@ describe('periodStats', () => {
   });
 });
 
-describe('proportionRows', () => {
-  it('needs both measurements', () => {
-    expect(proportionRows(log({ waist: [entry(10, 1, 85)] }))).toEqual([]);
-    expect(proportionRows(log({ waist: [entry(11, 1, 80), entry(10, 1, 85)], shoulders: [entry(11, 1, 120), entry(10, 1, 119)] }))).toEqual([
-      { key: 'Shoulders to waist', label: 'Shoulders to waist', first: '1.40', now: '1.50', change: '+0.1' },
-    ]);
-  });
-});
-
-describe('strengthRows', () => {
-  const set = (exerciseId: string, workoutId: string, weightKg: number | null, reps: number, warmup = false) =>
-    ({ exerciseId, name: exerciseId, workoutId, weightKg, reps, warmup }) as StatSet;
-
-  it('puts the most trained first and leaves out warm-ups and body weight sets', () => {
-    const rows = strengthRows([set('bench', 'a', 100, 1), set('bench', 'b', 90, 1), set('bench', 'b', 200, 1, true), set('squat', 'a', 140, 1), set('pull up', 'a', null, 10)], 80);
-    expect(rows.map((r) => [r.exerciseId, r.ratio])).toEqual([['bench', '1.25×'], ['squat', '1.75×']]);
-  });
-});
-
 describe('entries by day', () => {
   const entries = [entry(12, 20, 78), entry(12, 10, 79), entry(11, 1, 80)];
 
@@ -79,10 +51,11 @@ describe('entries by day', () => {
     expect(entryNear(entries, '2026-11-20', 7)).toBeNull();
   });
 
-  it('entryBefore never takes a later one', () => {
-    expect(entryBefore(entries, '2026-12-19')?.value).toBe(79);
-    expect(entryBefore(entries, '2026-12-20')?.value).toBe(78);
-    expect(entryBefore(entries, '2026-10-01')).toBeNull();
+  it('entryBefore takes only an earlier one, never the log being edited', () => {
+    expect(entryBefore(entries, new Date(at(12, 20)))?.value).toBe(79);
+    expect(entryBefore(entries, new Date(at(12, 20, 10)))?.value).toBe(78);
+    expect(entryBefore(entries, new Date(at(12, 20, 10)), entries[0].id)?.value).toBe(79);
+    expect(entryBefore(entries, new Date(at(10, 1)))).toBeNull();
   });
 });
 
@@ -101,9 +74,29 @@ describe('photos', () => {
     expect(comparablePose([photo(12, 1, 'back'), photo(11, 1, 'back'), photo(12, 1, 'front')])).toBe('back');
   });
 
-  it('lastPhotos finds each pose up to a day', () => {
-    expect(Object.keys(lastPhotos(photos, '2026-12-01')).sort()).toEqual(['back', 'front', 'side']);
-    expect(Object.keys(lastPhotos(photos, '2026-11-01'))).toEqual(['side']);
+  it('lastPhotos finds each pose before a time, without the edited log', () => {
+    expect(Object.keys(lastPhotos(photos, new Date(at(12, 2)))).sort()).toEqual(['back', 'front', 'side']);
+    expect(Object.keys(lastPhotos(photos, new Date(at(11, 1))))).toEqual(['side']);
+    const edited = { at: at(12, 1, 18), entries: {}, photos: { front: photos[0] } };
+    expect(lastPhotos(photos, new Date(at(12, 2)), edited).front?.takenAt).toBe(at(12, 1, 9));
+  });
+});
+
+describe('bodyLogs', () => {
+  const entries = log({ weight: [entry(12, 1, 78), entry(10, 1, 80)], waist: [{ ...entry(12, 1, 85), id: 'waist' }] });
+
+  it('groups what was saved at the same time, newest first', () => {
+    const logs = bodyLogs({ entries, photos: [photo(12, 1, 'front'), photo(11, 1, 'back')], tracked: [] });
+    expect(logs.map((l) => [l.at, ...rowIds(l)])).toEqual([
+      [at(12, 1), '12-1', 'waist', 'front12-1-9'],
+      [at(11, 1), 'back11-1-9'],
+      [at(10, 1), '10-1'],
+    ]);
+  });
+
+  it('never drops a second value with the same time', () => {
+    const twice = log({ weight: [entry(12, 1, 78), { ...entry(12, 1, 79), id: 'b' }] });
+    expect(bodyLogs({ entries: twice, photos: [], tracked: [] }).map(rowIds)).toEqual([['12-1'], ['b']]);
   });
 });
 

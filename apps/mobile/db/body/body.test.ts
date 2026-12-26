@@ -6,10 +6,12 @@ vi.mock('expo-crypto', () => ({ randomUUID: () => crypto.randomUUID() }));
 const invalidateHistory = vi.fn();
 vi.mock('@/db/historyCache', () => ({ invalidateHistory }));
 
-const { deleteMeasure, deleteProgressPhoto, getBodyLog, getTracked, saveBodyLog, saveTracked } = await import('./body');
+const { deleteBodyLog, deleteProgressPhoto, getBodyLog, getTracked, replaceBodyLog, saveBodyLog, saveTracked } = await import('./body');
+const { bodyLogs } = await import('@/lib/stats/bodyStats');
 const { setString } = await import('@/db/appState/appState');
 
 const count = (table: string) => rows<{ n: number }>(`SELECT COUNT(*) AS n FROM ${table}`)[0].n;
+const savedLogs = async () => bodyLogs(await getBodyLog());
 const at = new Date('2026-12-19T09:00:00Z');
 
 beforeEach(async () => {
@@ -48,20 +50,58 @@ describe('body log', () => {
   it('refreshes the workout volumes only when the weight changes', async () => {
     await saveBodyLog({ at, values: { waist: 85 }, photos: {} });
     expect(invalidateHistory).not.toHaveBeenCalled();
-    await saveBodyLog({ at, values: { weight: 80 }, photos: {} });
+    await saveBodyLog({ at: new Date('2026-12-20T09:00:00Z'), values: { weight: 80 }, photos: {} });
     expect(invalidateHistory).toHaveBeenCalledTimes(1);
-    await deleteMeasure('weight', (await getBodyLog()).entries.weight[0].id);
+    const [weight, waist] = await savedLogs();
+    await deleteBodyLog(waist);
+    expect(invalidateHistory).toHaveBeenCalledTimes(1);
+    await deleteBodyLog(weight);
     expect(invalidateHistory).toHaveBeenCalledTimes(2);
   });
 
-  it('deletes one measurement or photo', async () => {
-    await saveBodyLog({ at, values: { waist: 85, arms: 36 }, photos: { front: 'a.jpg', back: 'b.jpg' } });
-    const log = await getBodyLog();
-    await deleteMeasure('waist', log.entries.waist[0].id);
-    await deleteProgressPhoto(log.photos.find((p) => p.pose === 'front')!.id);
+  it('deletes one photo', async () => {
+    await saveBodyLog({ at, values: { waist: 85 }, photos: { front: 'a.jpg', back: 'b.jpg' } });
+    await deleteProgressPhoto((await getBodyLog()).photos.find((p) => p.pose === 'front')!.id);
     const after = await getBodyLog();
-    expect([after.entries.waist.length, after.entries.arms.length]).toEqual([0, 1]);
-    expect(after.photos.map((p) => p.file)).toEqual(['b.jpg']);
+    expect([after.entries.waist.length, ...after.photos.map((p) => p.file)]).toEqual([1, 'b.jpg']);
+  });
+});
+
+describe('a saved log', () => {
+  const later = new Date('2026-12-20T09:00:00Z');
+  beforeEach(async () => {
+    await saveBodyLog({ at, values: { weight: 80, waist: 85 }, photos: { front: 'a.jpg' } });
+    await saveBodyLog({ at: later, values: { weight: 79 }, photos: {} });
+    invalidateHistory.mockClear();
+  });
+
+  it('is replaced by what was changed, the others untouched', async () => {
+    const [, old] = await savedLogs();
+    await replaceBodyLog(old, { at: new Date('2026-12-18T09:00:00Z'), values: { waist: 84, arms: 36 }, photos: { side: 'b.jpg' } });
+    const { entries, photos } = await getBodyLog();
+    expect(entries.weight.map((e) => e.value)).toEqual([79]);
+    expect([entries.waist, entries.arms].map((list) => list.map((e) => [e.value, e.loggedAt]))).toEqual([
+      [[84, '2026-12-18T09:00:00.000Z']],
+      [[36, '2026-12-18T09:00:00.000Z']],
+    ]);
+    expect(photos.map((p) => [p.pose, p.file])).toEqual([['side', 'b.jpg']]);
+    // Its weight was removed.
+    expect(invalidateHistory).toHaveBeenCalledTimes(1);
+  });
+
+  it('stays as it was when the change fails', async () => {
+    const [, old] = await savedLogs();
+    raw.exec("CREATE TRIGGER refuse BEFORE INSERT ON progress_photos BEGIN SELECT RAISE(ABORT, 'no'); END");
+    await expect(replaceBodyLog(old, { at, values: { weight: 1 }, photos: { front: 'b.jpg' } })).rejects.toThrow();
+    expect((await savedLogs())[1]).toEqual(old);
+    expect(invalidateHistory).not.toHaveBeenCalled();
+  });
+
+  it('is deleted whole', async () => {
+    const [kept, old] = await savedLogs();
+    await deleteBodyLog(old);
+    expect(await savedLogs()).toEqual([kept]);
+    expect([count('body_weights'), count('measurements'), count('progress_photos')]).toEqual([1, 0, 0]);
   });
 });
 
