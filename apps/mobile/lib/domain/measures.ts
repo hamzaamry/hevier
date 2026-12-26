@@ -76,12 +76,11 @@ export function signed(n: number): string {
   return n > 0 ? `+${n}` : `−${Math.abs(n)}`;
 }
 
-// "Lost 2.7 kg", "Down 3.5 cm", "No change"
-export function changeWords(kind: MeasureKind, from: number, to: number, unit: MeasureUnit): string {
+// "Down 3.5 cm", "No change"
+export function changeWords(from: number, to: number, unit: MeasureUnit): string {
   const change = roundTo(shownMeasure(to, unit) - shownMeasure(from, unit), MEASURE_SCALES[unit].decimals);
-  if (change === 0) return kind === 'weight' ? 'Same weight' : 'No change';
-  const [up, down] = kind === 'weight' ? ['Gained', 'Lost'] : ['Up', 'Down'];
-  return `${change > 0 ? up : down} ${Math.abs(change)} ${unit}`;
+  if (change === 0) return 'No change';
+  return `${change > 0 ? 'Up' : 'Down'} ${Math.abs(change)} ${unit}`;
 }
 
 // Weight first, then the chosen ones in the app's order; anything unknown is dropped.

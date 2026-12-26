@@ -306,6 +306,8 @@ export const MEASURE_TIPS = {
   calves: 'Around the widest part, standing. Always the same leg.',
 } as const;
 
+export const BODY_TAB_LABELS = { overview: 'Overview', photos: 'Photos', history: 'History' } as const;
+
 export const POSE_LABELS = { front: 'Front', side: 'Side', back: 'Back' } as const;
 
 export const DELETE_FAILED = "Couldn't delete. Try again.";

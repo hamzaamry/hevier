@@ -1,6 +1,6 @@
 import { useCallback, useRef, useState } from 'react';
 import { BackHandler, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { Stack, useFocusEffect, useRouter } from 'expo-router';
+import { Stack, useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { Camera } from 'phosphor-react-native/src/icons/Camera';
 import { ImageSquare } from 'phosphor-react-native/src/icons/ImageSquare';
 import { Trash } from 'phosphor-react-native/src/icons/Trash';
@@ -11,13 +11,15 @@ import { MeasureRow, MeasureRowHeader } from '@/components/measures/MeasureRow';
 import { PoseFrames } from '@/components/measures/PoseFrames';
 import { ProgressCamera } from '@/components/measures/ProgressCamera';
 import { SectionTitle } from '@/components/measures/SectionTitle';
+import { Button } from '@/components/ui/Button';
 import { BottomSheet, SheetItem, sheetIcon } from '@/components/ui/BottomSheet';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { Divider } from '@/components/ui/Divider';
+import { EmptyState } from '@/components/ui/EmptyState';
 import { HeaderPillButton, HeaderTextLeft, InnerHeader } from '@/components/ui/InnerHeader';
 import { Screen } from '@/components/ui/Screen';
-import { MEASURE_STARTS } from '@/constants/body';
-import { POSE_LABELS } from '@/constants/labels';
+import { MEASURE_KINDS, MEASURE_STARTS } from '@/constants/body';
+import { DELETE_FAILED, POSE_LABELS } from '@/constants/labels';
 import { HIT_SLOPS, LAYOUT, SPACE } from '@/constants/layout';
 import { LOG_WORKOUT_SIZES, SIZES } from '@/constants/sizes';
 import { COLORS, TYPE } from '@/constants/theme';
@@ -29,58 +31,79 @@ import { dateOfDayKey, dayKey } from '@/lib/date';
 import { measureUnit, shownMeasure, snapMeasure, storedMeasure } from '@/lib/domain/measures';
 import { shortDate } from '@/lib/format/date';
 import { pickProgressPhoto, scaledPhoto } from '@/lib/progressPhotos';
-import { entryBefore, lastPhotos } from '@/lib/stats/bodyStats';
+import { bodyLogs, entryBefore, lastPhotos, rowIds } from '@/lib/stats/bodyStats';
 import { useAppUnit } from '@/stores/weightUnits';
-import type { MeasureKind, Pose } from '@/types/body';
+import type { BodyLog, LoggedTogether, MeasureKind, Pose } from '@/types/body';
 
 // Log Measurements: weight, tape and photos in one go, every part optional.
+// `id` (any row of a saved log) edits that log; `open` starts on that measurement.
 export default function LogMeasurementsScreen() {
+  const params = useLocalSearchParams<{ id?: string; open?: string }>();
+  const { log } = useBodyLog();
+  const saved = log && params.id ? bodyLogs(log).find((l) => rowIds(l).includes(params.id!)) : undefined;
+  if (log && (saved || !params.id)) return <LogForm log={log} saved={saved} start={MEASURE_KINDS.find((k) => k === params.open)} />;
+  return (
+    <Screen>
+      <Stack.Screen options={{ headerShown: false }} />
+      <InnerHeader title={params.id ? 'Edit Log' : 'Log Measurements'} />
+      {log && <EmptyState message="This log was deleted." />}
+    </Screen>
+  );
+}
+
+function LogForm({ log, saved, start }: { log: BodyLog; saved?: LoggedTogether; start?: MeasureKind }) {
   const router = useRouter();
   const appUnit = useAppUnit();
   const keyboard = useKeyboardHeight();
-  const { log } = useBodyLog();
-  const tracked = log?.tracked ?? [];
-  const draft = useBodyDraft(tracked);
+  const [editing] = useState(saved);
+  // A log keeps what it holds even when that measurement is turned off now.
+  const kinds = MEASURE_KINDS.filter((kind) => log.tracked.includes(kind) || editing?.entries[kind]);
+  const draft = useBodyDraft(kinds, editing);
   const { setPhoto, setValue } = draft;
   const list = useRef<ScrollView>(null);
   const leaving = useRef(false);
   const afterSheet = useAfterSheetClose();
-  const [opened, setOpen] = useState<MeasureKind | null>(null);
-  const open = opened && tracked.includes(opened) ? opened : null;
+  const [opened, setOpen] = useState<MeasureKind | null>(start ?? null);
+  const open = opened && kinds.includes(opened) ? opened : null;
   const [typing, setTyping] = useState(false);
   const [dateOpen, setDateOpen] = useState(false);
   const [poseMenu, setPoseMenu] = useState<Pose | null>(null);
   const [camera, setCamera] = useState<Pose | null>(null);
   const [discarding, setDiscarding] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const [photoFailed, setPhotoFailed] = useState(false);
   const [loading, setLoading] = useState<Pose | null>(null);
 
-  const previousOf = (kind: MeasureKind) => (log && entryBefore(log.entries[kind], draft.day)?.value) ?? null;
-  const previousPhotos = log ? lastPhotos(log.photos, draft.day) : {};
+  const previousOf = (kind: MeasureKind) => entryBefore(log.entries[kind], draft.time, editing?.entries[kind]?.id)?.value ?? null;
+  const previousPhotos = lastPhotos(log.photos, draft.time, editing);
+  // Grey in the box while unticked: what this log had, else the last value.
+  const hintOf = (kind: MeasureKind) => editing?.entries[kind]?.value ?? previousOf(kind);
 
-  // The ruler's place: what was entered, else the last value, else a usual one.
+  // The ruler's place: what was entered, else the grey value, else a usual one.
   function rulerValue(kind: MeasureKind): number {
     const unit = measureUnit(kind, appUnit);
-    const known = draft.values[kind] ?? previousOf(kind);
+    const known = draft.values[kind] ?? hintOf(kind);
     return known === null ? snapMeasure(shownMeasure(MEASURE_STARTS[kind], unit), kind, unit) : shownMeasure(known, unit);
   }
 
+  const rowTop = (kind: MeasureKind) => Math.max(0, kinds.indexOf(kind) - 1) * LOG_WORKOUT_SIZES.setRowHeight;
+
   function openRow(kind: MeasureKind) {
     setOpen(kind);
-    list.current?.scrollTo({ y: Math.max(0, tracked.indexOf(kind) - 1) * LOG_WORKOUT_SIZES.setRowHeight });
+    list.current?.scrollTo({ y: rowTop(kind) });
   }
 
   // Ticking keeps the grey value; with none the ruler opens to give one.
   function tick(kind: MeasureKind) {
-    const previous = previousOf(kind);
+    const grey = hintOf(kind);
     if (draft.values[kind] !== undefined) setValue(kind, undefined);
-    else if (previous !== null) setValue(kind, previous);
+    else if (grey !== null) setValue(kind, grey);
     else if (open === kind) setValue(kind, storedMeasure(rulerValue(kind), measureUnit(kind, appUnit)));
     else openRow(kind);
   }
 
   function next() {
-    const following = open && tracked[tracked.indexOf(open) + 1];
+    const following = open && kinds[kinds.indexOf(open) + 1];
     if (following) openRow(following);
     else setOpen(null);
   }
@@ -113,6 +136,11 @@ export default function LogMeasurementsScreen() {
     if (await draft.save()) leave();
   }
 
+  async function remove() {
+    setDeleting(false);
+    if (await draft.remove()) leave();
+  }
+
   function fromGallery(pose: Pose) {
     setPhotoFailed(false);
     setLoading(pose);
@@ -132,17 +160,22 @@ export default function LogMeasurementsScreen() {
   }
 
   const today = dayKey(new Date());
-  const error = draft.failed ? "Couldn't save. Try again." : photoFailed ? "Couldn't open that photo. Try another one." : null;
+  const saveError = draft.failed === 'delete' ? DELETE_FAILED : draft.failed && "Couldn't save. Try again.";
+  const error = saveError ? saveError : photoFailed ? "Couldn't open that photo. Try another one." : null;
 
   return (
     <Screen style={{ paddingBottom: keyboard }}>
       <Stack.Screen options={{ headerShown: false, gestureEnabled: !draft.dirty && !loading }} />
       <InnerHeader
-        title="Log Measurements"
+        title={editing ? 'Edit Log' : 'Log Measurements'}
         left={<HeaderTextLeft label="Cancel" onPress={cancel} />}
-        right={<HeaderPillButton label="Save" disabled={!draft.dirty || loading !== null} onPress={save} />}
+        right={<HeaderPillButton label="Save" disabled={!draft.dirty || draft.empty || loading !== null} onPress={save} />}
       />
-      <ScrollView ref={list} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      <ScrollView
+        ref={list}
+        contentOffset={{ x: 0, y: start ? rowTop(start) : 0 }}
+        contentContainerStyle={styles.content}
+        keyboardShouldPersistTaps="handled">
         <View style={styles.inset}>
           <Pressable style={styles.date} onPress={() => setDateOpen(true)} accessibilityRole="button">
             <Text style={TYPE.body}>Date</Text>
@@ -152,14 +185,14 @@ export default function LogMeasurementsScreen() {
           {error && <Text style={styles.error}>{error}</Text>}
         </View>
         <MeasureRowHeader />
-        {tracked.map((kind) => (
+        {kinds.map((kind) => (
           <MeasureRow
             key={kind}
             kind={kind}
             unit={measureUnit(kind, appUnit)}
             previous={previousOf(kind)}
             value={draft.values[kind]}
-            hint={open === kind || previousOf(kind) !== null ? rulerValue(kind) : null}
+            hint={open === kind || hintOf(kind) !== null ? rulerValue(kind) : null}
             open={open === kind}
             onOpen={openRow}
             onTick={tick}
@@ -171,20 +204,22 @@ export default function LogMeasurementsScreen() {
           </Pressable>
           <SectionTitle title="Photos" />
           <PoseFrames drafts={draft.photos} previous={previousPhotos} loading={loading} onPress={setPoseMenu} />
+          {editing && <Button label="Delete Log" danger variant="secondary" onPress={() => setDeleting(true)} style={styles.delete} />}
         </View>
       </ScrollView>
 
-      {open && log && (
+      {open && (
         <MeasurePanel
           key={open}
           kind={open}
           unit={measureUnit(open, appUnit)}
           shown={rulerValue(open)}
           entered={draft.values[open] !== undefined}
-          last={open === tracked[tracked.length - 1]}
+          last={open === kinds[kinds.length - 1]}
           typing={typing}
           onTyping={setTyping}
-          onChange={(value) => setValue(open, value)}
+          // A cleared or half typed box keeps the saved value: only unticking removes it.
+          onChange={(value) => setValue(open, value ?? editing?.entries[open]?.value)}
           onNext={next}
         />
       )}
@@ -194,7 +229,7 @@ export default function LogMeasurementsScreen() {
         day={draft.day}
         takenDays={[]}
         onDone={(day) => {
-          draft.setDay(day === today ? null : day);
+          draft.setDay(day);
           setDateOpen(false);
         }}
         onDismiss={() => setDateOpen(false)}
@@ -234,6 +269,13 @@ export default function LogMeasurementsScreen() {
         }}
         onCancel={() => setDiscarding(false)}
       />
+      <ConfirmDialog
+        visible={deleting}
+        message={`Delete this log${editing && Object.keys(editing.photos).length > 0 ? ' and its photos' : ''}? It can't be undone.`}
+        confirmLabel="Delete Log"
+        onConfirm={remove}
+        onCancel={() => setDeleting(false)}
+      />
     </Screen>
   );
 }
@@ -259,6 +301,9 @@ const styles = StyleSheet.create({
     marginTop: SPACE.md,
     ...TYPE.callout,
     color: COLORS.danger,
+  },
+  delete: {
+    marginTop: SPACE.xxl,
   },
   choose: {
     alignSelf: 'flex-start',

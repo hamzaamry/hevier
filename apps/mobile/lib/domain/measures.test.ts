@@ -83,12 +83,12 @@ describe('changes', () => {
   });
 
   it('are said in words', () => {
-    expect(changeWords('weight', 81.6, 78.9, 'kg')).toBe('Lost 2.7 kg');
-    expect(changeWords('weight', 80, 81.5, 'kg')).toBe('Gained 1.5 kg');
-    expect(changeWords('weight', 80, 80, 'kg')).toBe('Same weight');
-    expect(changeWords('waist', 89, 85.5, 'cm')).toBe('Down 3.5 cm');
-    expect(changeWords('arms', 35.5, 36, 'cm')).toBe('Up 0.5 cm');
-    expect(changeWords('arms', 36, 36, 'cm')).toBe('No change');
+    expect(changeWords(81.6, 78.9, 'kg')).toBe('Down 2.7 kg');
+    expect(changeWords(80, 81.5, 'kg')).toBe('Up 1.5 kg');
+    expect(changeWords(80, 80, 'kg')).toBe('No change');
+    expect(changeWords(89, 85.5, 'cm')).toBe('Down 3.5 cm');
+    expect(changeWords(35.5, 36, 'cm')).toBe('Up 0.5 cm');
+    expect(changeWords(36, 36, 'cm')).toBe('No change');
   });
 });
 

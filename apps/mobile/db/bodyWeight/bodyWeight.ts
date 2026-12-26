@@ -2,7 +2,7 @@ import * as Crypto from 'expo-crypto';
 import { getDb } from '@/db/client';
 import { invalidateHistory } from '@/db/historyCache';
 import type { BodyWeightContext, BodyWeightEntry } from '@/types/bodyWeight';
-import { DELETE_BODY_WEIGHT, INSERT_BODY_WEIGHT, SELECT_BODY_WEIGHTS, SELECT_BODY_WEIGHT_EXERCISE_IDS } from './queries';
+import { INSERT_BODY_WEIGHT, SELECT_BODY_WEIGHTS, SELECT_BODY_WEIGHT_EXERCISE_IDS } from './queries';
 import type { BodyWeightRow, ExerciseIdRow } from './rows';
 
 // Profile → Body, and the Save Workout question when none is logged.
@@ -18,12 +18,6 @@ export async function getBodyWeights(): Promise<BodyWeightEntry[]> {
 export async function addBodyWeight(weightKg: number, at = new Date()): Promise<void> {
   const db = await getDb();
   await db.runAsync(INSERT_BODY_WEIGHT, [Crypto.randomUUID(), at.toISOString(), weightKg]);
-  invalidateHistory();
-}
-
-export async function deleteBodyWeight(id: string): Promise<void> {
-  const db = await getDb();
-  await db.runAsync(DELETE_BODY_WEIGHT, [id]);
   invalidateHistory();
 }
 

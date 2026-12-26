@@ -60,9 +60,9 @@ describe('totals and body weight in the app unit', () => {
   });
 
   it('says the change in the unit, to one decimal', () => {
-    expect(changeWords('weight', 80, 80.907185, 'lb')).toBe('Gained 2 lb');
-    expect(changeWords('weight', 80, 79.546408, 'lb')).toBe('Lost 1 lb');
-    expect(changeWords('weight', 80, 81.5, 'kg')).toBe('Gained 1.5 kg');
-    expect(changeWords('weight', 80, 80, 'lb')).toBe('Same weight');
+    expect(changeWords(80, 80.907185, 'lb')).toBe('Up 2 lb');
+    expect(changeWords(80, 79.546408, 'lb')).toBe('Down 1 lb');
+    expect(changeWords(80, 81.5, 'kg')).toBe('Up 1.5 kg');
+    expect(changeWords(80, 80, 'lb')).toBe('No change');
   });
 });

@@ -1,14 +1,11 @@
 import type { ReactNode } from 'react';
 import type { StyleProp, ViewStyle } from 'react-native';
-import type { ChangeRow, MeasureEntry, MeasureKind, MeasureUnit, PhotoDay, Pose, ProgressPhoto, StrengthRow, TapeKind } from '@/types/body';
+import type { BodyLog, ChangeRow, MeasureEntry, MeasureKind, MeasureUnit, PhotoDay, Pose, ProgressPhoto, TapeKind } from '@/types/body';
 
 // Props of the Body screens' pieces (app/body/).
 
 export interface SectionTitleProps {
   title: string;
-  onTitle?: () => void; // with a › after the title
-  action?: string; // blue, on the right
-  onAction?: () => void;
 }
 
 export interface ChangeColumn {
@@ -18,28 +15,45 @@ export interface ChangeColumn {
 
 export interface ChangeTableProps {
   rows: ChangeRow[];
-  first?: ChangeColumn;
-  now?: ChangeColumn;
-  lead?: string; // over the names
-  selected?: string; // the key of the blue row
-  onSelect?: (key: string) => void;
+  first: ChangeColumn;
+  now: ChangeColumn;
+  lead: string; // over the names
 }
 
-export interface MeasureHistoryProps {
+// A part of the Body screen showing everything logged.
+export interface BodyTabProps {
+  log: BodyLog;
+}
+
+export interface WeightCardProps {
+  entries: MeasureEntry[]; // every weight, newest first; at least one
+  inRange: MeasureEntry[];
+  range: number; // index in PERIODS
+  onRange: (index: number) => void;
+}
+
+export interface MeasureCardProps {
   kind: MeasureKind;
-  entries: MeasureEntry[];
   unit: MeasureUnit;
-  failed: boolean; // the last delete
-  onDelete: (id: string) => void;
+  latest?: MeasureEntry; // none: "+ Add"
+  inRange: MeasureEntry[];
+  onPress: () => void;
 }
 
-export interface PhotoStripProps {
-  days: PhotoDay[];
-  onOpen: (photo: ProgressPhoto) => void;
+export interface GlassCardProps {
+  children: ReactNode;
+  onPress: () => void;
+  accessibilityLabel: string;
 }
 
-export interface StrengthListProps {
-  rows: StrengthRow[];
+export interface SparklineProps {
+  values: number[]; // oldest first
+}
+
+export interface TapeLineProps {
+  kind: TapeKind;
+  color: string;
+  width: number; // in the picture's px
 }
 
 export interface PhotoProps {

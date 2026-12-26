@@ -101,6 +101,7 @@ export const FONT_SIZES = {
   display: 24, // tab titles ("Home", "Workout"), big numbers
   largeTitle: 26, // the Nice Work title
   timer: 29, // the rest timer's digits in Log Workout
+  bigValue: 36, // the value a Body page is about
   hero: 46, // big numbers on the share cards
   clock: 64, // the stopwatch / timer sheet
   huge: 76, // the biggest share-card number
@@ -156,6 +157,7 @@ export const TYPE = {
   displaySemibold: text(FONTS.semibold, FONT_SIZES.display), // tab titles
   largeTitleBold: text(FONTS.bold, FONT_SIZES.largeTitle),
   timerMedium: text(FONTS.medium, FONT_SIZES.timer),
+  bigValue: text(FONTS.semibold, FONT_SIZES.bigValue),
   heroBold: text(FONTS.bold, FONT_SIZES.hero),
   clock: text(FONTS.regular, FONT_SIZES.clock),
   hugeBold: text(FONTS.bold, FONT_SIZES.huge),
