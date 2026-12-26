@@ -83,6 +83,7 @@ function Comparison({ log, photos, view }: { log: BodyLog; photos: ProgressPhoto
 
   // The older one always goes on the left, whichever date was changed.
   function pick(id: string) {
+    if (!choosing) return; // a second tap while the sheet closes
     const two = [id, choosing === 'older' ? newer.id : older.id];
     const [first, second] = photos.filter((p) => two.includes(p.id));
     setIds({ older: second.id, newer: first.id });

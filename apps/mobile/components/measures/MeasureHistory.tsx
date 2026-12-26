@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Divider } from '@/components/ui/Divider';
 import { SwipeToDelete } from '@/components/ui/SwipeToDelete';
 import { BODY_LIMITS } from '@/constants/body';
-import { MEASURE_LABELS } from '@/constants/labels';
+import { DELETE_FAILED, MEASURE_LABELS } from '@/constants/labels';
 import { COLORS, TYPE } from '@/constants/theme';
 import { SPACE } from '@/constants/layout';
 import { SIZES } from '@/constants/sizes';
@@ -14,12 +14,13 @@ import { SectionTitle } from './SectionTitle';
 import type { MeasureHistoryProps } from './types';
 
 // Every value of one measurement, newest first; swipe left to delete.
-export function MeasureHistory({ kind, entries, unit, onDelete }: MeasureHistoryProps) {
+export function MeasureHistory({ kind, entries, unit, failed, onDelete }: MeasureHistoryProps) {
   const [all, setAll] = useState(false);
   const shown = all ? entries : entries.slice(0, BODY_LIMITS.historyRows);
   return (
     <>
       <SectionTitle title={`${MEASURE_LABELS[kind]} history`} />
+      {failed && <Text style={styles.error}>{DELETE_FAILED}</Text>}
       {entries.length === 0 && <Text style={styles.empty}>Nothing logged yet.</Text>}
       {shown.map((e) => (
         <View key={e.id}>
@@ -43,6 +44,10 @@ const styles = StyleSheet.create({
   empty: {
     ...TYPE.caption,
     color: COLORS.textSecondary,
+  },
+  error: {
+    ...TYPE.caption,
+    color: COLORS.danger,
   },
   row: {
     height: SIZES.formRowHeight,

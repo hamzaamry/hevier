@@ -194,7 +194,7 @@ export default function LogMeasurementsScreen() {
         day={draft.day}
         takenDays={[]}
         onDone={(day) => {
-          draft.setDay(day);
+          draft.setDay(day === today ? null : day);
           setDateOpen(false);
         }}
         onDismiss={() => setDateOpen(false)}

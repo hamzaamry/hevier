@@ -307,3 +307,5 @@ export const MEASURE_TIPS = {
 } as const;
 
 export const POSE_LABELS = { front: 'Front', side: 'Side', back: 'Back' } as const;
+
+export const DELETE_FAILED = "Couldn't delete. Try again.";

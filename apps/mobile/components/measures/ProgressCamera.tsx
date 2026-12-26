@@ -24,7 +24,7 @@ import type { CameraActionProps, CameraReviewProps, ProgressCameraProps } from '
 export function ProgressCamera({ start, drafts, previous, onUse, onGallery, onClose }: ProgressCameraProps) {
   const insets = useSafeAreaInsets();
   const camera = useRef<CameraView>(null);
-  const [permission, requestPermission] = useCameraPermissions();
+  const [permission, requestPermission, readPermission] = useCameraPermissions();
   const [pose, setPose] = useState(start);
   const [facing, setFacing] = useState<CameraType>('back');
   const [overlay, setOverlay] = useState(true);
@@ -66,11 +66,14 @@ export function ProgressCamera({ start, drafts, previous, onUse, onGallery, onCl
     return () => clearTimeout(wait);
   }, [countdown]);
 
-  // No photo is taken behind another app.
+  // No photo is taken behind another app; back from Android's settings, the permission may have changed.
   useEffect(() => {
-    const sub = AppState.addEventListener('change', (state) => state !== 'active' && setCountdown(null));
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state !== 'active') setCountdown(null);
+      else readPermission().catch((e) => console.warn('[progress camera] permission check failed', e));
+    });
     return () => sub.remove();
-  }, []);
+  }, [readPermission]);
 
   function shutter() {
     if (countdown !== null) setCountdown(null);
@@ -84,6 +87,7 @@ export function ProgressCamera({ start, drafts, previous, onUse, onGallery, onCl
   }
 
   function retake() {
+    if (busy) return;
     if (shot) dropCached(shot);
     setShot(null);
     setReady(false);

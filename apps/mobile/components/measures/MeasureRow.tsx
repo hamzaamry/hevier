@@ -1,4 +1,3 @@
-import { memo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Check } from 'phosphor-react-native/src/icons/Check';
 
@@ -10,9 +9,11 @@ import { measureLabel, shownMeasure } from '@/lib/domain/measures';
 import type { MeasureRowProps } from './types';
 
 // One measurement, like a set in Log Workout: a grey hint until it is changed or ticked.
-export const MeasureRow = memo(function MeasureRow({ kind, unit, previous, value, hint, open, onOpen, onTick }: MeasureRowProps) {
+export function MeasureRow({ kind, unit, previous, value, hint, open, onOpen, onTick }: MeasureRowProps) {
   const done = value !== undefined;
   const name = MEASURE_LABELS[kind];
+  const shown = done ? shownMeasure(value, unit) : hint;
+  const spoken = [name, shown !== null && `${shown} ${unit}`, !done && 'not entered'].filter(Boolean).join(', ');
   return (
     <View style={[styles.row, done && styles.rowDone]}>
       <Text style={styles.name}>{name}</Text>
@@ -24,8 +25,8 @@ export const MeasureRow = memo(function MeasureRow({ kind, unit, previous, value
         onPress={() => onOpen(kind)}
         hitSlop={HIT_SLOPS.xs}
         accessibilityRole="button"
-        accessibilityLabel={`${name}, ${done ? 'entered' : 'not entered'}`}>
-        <Text style={done ? TYPE.bodySemibold : styles.hint}>{done ? shownMeasure(value, unit) : (hint ?? '-')}</Text>
+        accessibilityLabel={spoken}>
+        <Text style={done ? TYPE.bodySemibold : styles.hint}>{shown ?? '-'}</Text>
       </Pressable>
       <Pressable
         style={[styles.check, done && styles.checkDone]}
@@ -38,7 +39,7 @@ export const MeasureRow = memo(function MeasureRow({ kind, unit, previous, value
       </Pressable>
     </View>
   );
-});
+}
 
 // MEASURE  PREVIOUS  NOW  ✓
 export function MeasureRowHeader() {

@@ -63,6 +63,8 @@ function BodyContent({ log, onChanged }: { log: BodyLog; onChanged: () => Promis
   const [range, setRange] = useState(() => periodIndex(CHART_DEFAULTS.bodyWeightPeriod));
   const [picked, setPicked] = useState<MeasureKind | null>(null);
   const [point, setPoint] = useState<number | null>(null);
+  // Counts up, so the row that slid away is drawn again.
+  const [failedDeletes, setFailedDeletes] = useState(0);
   const [sets, setSets] = useState<StatSet[]>([]);
 
   useFocusEffect(
@@ -97,11 +99,19 @@ function BodyContent({ log, onChanged }: { log: BodyLog; onChanged: () => Promis
   function show(next: { range?: number; kind?: MeasureKind }) {
     if (next.range !== undefined) setRange(next.range);
     if (next.kind) setPicked(next.kind);
+    setFailedDeletes(0);
     setPoint(null);
   }
 
   async function remove(id: string) {
-    await deleteMeasure(kind, id);
+    try {
+      await deleteMeasure(kind, id);
+    } catch (e) {
+      console.warn('[body] delete failed', e);
+      setFailedDeletes((n) => n + 1);
+      return;
+    }
+    setFailedDeletes(0);
     setPoint(null);
     await onChanged();
   }
@@ -163,7 +173,14 @@ function BodyContent({ log, onChanged }: { log: BodyLog; onChanged: () => Promis
 
       {strength.length > 0 && <StrengthList rows={strength} />}
 
-      <MeasureHistory key={kind} kind={kind} entries={log.entries[kind]} unit={unit} onDelete={remove} />
+      <MeasureHistory
+        key={`${kind}${failedDeletes}`}
+        kind={kind}
+        entries={log.entries[kind]}
+        unit={unit}
+        failed={failedDeletes > 0}
+        onDelete={remove}
+      />
       <Text style={styles.help}>Pull-ups, dips and other body weight exercises count your body weight as weight lifted.</Text>
     </ScrollView>
   );

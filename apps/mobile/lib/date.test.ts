@@ -2,9 +2,21 @@
 // runs in its own worker, so the zone set here stays here.
 import { describe, expect, it } from 'vitest';
 
-import { clampedDayKey, daysUpToToday, monthsUpToToday, dateOfDayKey, dayKey, dayKeyBefore, daysBetween, daysInMonth, secondsSince, secondsUntil, startOfDay, startOfMonth, startOfWeek, weeksBetween } from './date';
+import { atDay, clampedDayKey, daysUpToToday, monthsUpToToday, dateOfDayKey, dayKey, dayKeyBefore, daysBetween, daysInMonth, secondsSince, secondsUntil, startOfDay, startOfMonth, startOfWeek, weeksBetween } from './date';
 
 process.env.TZ = 'Europe/Paris';
+
+describe('atDay', () => {
+  const now = new Date(2026, 11, 20, 0, 2, 5);
+
+  it('is now when no day was chosen, also just after midnight', () => {
+    expect(atDay(null, now)).toBe(now);
+  });
+
+  it('keeps the time of day on a chosen day', () => {
+    expect(atDay('2026-12-01', now)).toEqual(new Date(2026, 11, 1, 0, 2, 5));
+  });
+});
 
 describe('dayKey', () => {
   it('pads month and day', () => {

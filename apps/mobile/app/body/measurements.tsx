@@ -43,7 +43,7 @@ export default function MeasurementsScreen() {
             <View key={kind}>
               <View style={styles.row}>
                 <Text style={TYPE.body}>{MEASURE_LABELS[kind]}</Text>
-                <Toggle value={tracked.includes(kind)} onChange={() => toggle(kind)} />
+                <Toggle label={MEASURE_LABELS[kind]} value={tracked.includes(kind)} onChange={() => toggle(kind)} />
               </View>
               <Divider />
             </View>

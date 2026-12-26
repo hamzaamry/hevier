@@ -1,24 +1,16 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { saveBodyLog } from '@/db/body/body';
-import { dateOfDayKey, dayKey } from '@/lib/date';
+import { atDay, dayKey } from '@/lib/date';
 import { dropCached, keepPhotos } from '@/lib/progressPhotos';
 import { deleteMediaFiles } from '@/lib/workoutMedia';
 import type { BodyLogDraft, MeasureKind, Pose } from '@/types/body';
 
-// A past day keeps the time of day it is logged at, so two logs of a day stay in order.
-function timeOn(day: string): Date {
-  const now = new Date();
-  if (day === dayKey(now)) return now;
-  const at = dateOfDayKey(day);
-  at.setHours(now.getHours(), now.getMinutes(), now.getSeconds(), now.getMilliseconds());
-  return at;
-}
-
 // What is being entered in Log Measurements. Only entered values are in `values`;
 // photos stay in the cache until save, and unsaved ones are deleted with the screen.
 export function useBodyDraft(tracked: MeasureKind[]) {
-  const [day, setDay] = useState(() => dayKey(new Date()));
+  // null: today, whichever day that is when it is saved.
+  const [picked, setDay] = useState<string | null>(null);
   const [entered, setEntered] = useState<BodyLogDraft['values']>({});
   const [photos, setPhotos] = useState<Partial<Record<Pose, string>>>({});
   const [failed, setFailed] = useState(false);
@@ -63,7 +55,7 @@ export function useBodyDraft(tracked: MeasureKind[]) {
     let files: Partial<Record<Pose, string>> = {};
     try {
       files = await keepPhotos(photos);
-      await saveBodyLog({ at: timeOn(day), values, photos: files });
+      await saveBodyLog({ at: atDay(picked, new Date()), values, photos: files });
       return true;
     } catch (e) {
       console.warn('[body] save failed', e);
@@ -75,5 +67,5 @@ export function useBodyDraft(tracked: MeasureKind[]) {
   }
 
   const dirty = Object.keys(values).length > 0 || Object.keys(photos).length > 0;
-  return { day, setDay, values, setValue, photos, setPhoto, dirty, failed, save };
+  return { day: picked ?? dayKey(new Date()), setDay, values, setValue, photos, setPhoto, dirty, failed, save };
 }

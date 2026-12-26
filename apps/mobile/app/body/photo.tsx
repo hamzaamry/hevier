@@ -9,7 +9,7 @@ import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { InnerHeader } from '@/components/ui/InnerHeader';
 import { Screen } from '@/components/ui/Screen';
 import { BODY_LIMITS, PROGRESS_CAMERA } from '@/constants/body';
-import { POSE_LABELS } from '@/constants/labels';
+import { DELETE_FAILED, POSE_LABELS } from '@/constants/labels';
 import { BORDER_WIDTHS, HIT_SLOPS, LAYOUT, SPACE } from '@/constants/layout';
 import { BODY_SIZES, ICON_SIZES } from '@/constants/sizes';
 import { COLORS, TYPE } from '@/constants/theme';
@@ -31,6 +31,7 @@ export default function PhotoScreen() {
   const { log, reload } = useBodyLog();
   const [id, setId] = useState(params.id);
   const [deleting, setDeleting] = useState(false);
+  const [failed, setFailed] = useState(false);
 
   const photo = log?.photos.find((p) => p.id === id);
   const samePose = log && photo ? photosOf(log.photos, photo.pose).reverse() : [];
@@ -41,10 +42,12 @@ export default function PhotoScreen() {
   async function remove() {
     setDeleting(false);
     if (!photo) return;
+    setFailed(false);
     try {
       await deleteProgressPhoto(photo.id);
     } catch (e) {
       console.warn('[body] delete failed', e);
+      setFailed(true);
       return;
     }
     deleteMediaFiles([photo.file]);
@@ -69,6 +72,7 @@ export default function PhotoScreen() {
       />
       {photo && (
         <>
+          {failed && <Text style={styles.error}>{DELETE_FAILED}</Text>}
           <Photo uri={mediaUri(photo.file)} contain style={styles.photo} />
           {samePose.length > 1 && (
             <ScrollView
@@ -110,6 +114,11 @@ const STRIP_ITEM = BODY_SIZES.thumb + BODY_SIZES.gap;
 const styles = StyleSheet.create({
   trash: {
     marginRight: LAYOUT.screenMargin,
+  },
+  error: {
+    padding: LAYOUT.screenMargin,
+    ...TYPE.callout,
+    color: COLORS.danger,
   },
   photo: {
     flex: 1,

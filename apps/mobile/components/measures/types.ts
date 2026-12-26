@@ -29,6 +29,7 @@ export interface MeasureHistoryProps {
   kind: MeasureKind;
   entries: MeasureEntry[];
   unit: MeasureUnit;
+  failed: boolean; // the last delete
   onDelete: (id: string) => void;
 }
 

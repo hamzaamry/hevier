@@ -222,6 +222,7 @@ export interface HeaderIconButtonProps {
 }
 
 export interface ToggleProps {
+  label: string; // for screen readers
   value: boolean;
   onChange: (value: boolean) => void;
 }
