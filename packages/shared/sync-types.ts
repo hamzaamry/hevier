@@ -10,6 +10,8 @@ export type Manifest = {
   workouts: number;
   // When the newest workout started (ISO); missing from phones on older versions.
   lastWorkout?: string | null;
+  // Missing from phones on older versions.
+  progressPhotos?: number;
   files: FileEntry[];
 };
 
@@ -17,6 +19,9 @@ export type BeginRequest = Manifest & { force?: boolean };
 
 export type BeginResponse = { need: string[] };
 
-export type Refusal = { reason: 'fewer' | 'older' | 'otherDevice'; pc: { workouts: number; date: string } };
+export type Refusal = {
+  reason: 'fewer' | 'older' | 'fewerPhotos' | 'otherDevice';
+  pc: { workouts: number; date: string; progressPhotos?: number };
+};
 
 export type StatusResponse = { backup: Manifest | null };

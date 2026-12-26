@@ -22,6 +22,7 @@ export const STORAGE_KEYS = {
   librarySeededFor: 'library.seededFor', // the app version that last put the catalogue's exercises in the database (db/library/seedLibrary.ts)
   updateAuto: 'update.auto', // '0' when the daily update check is off (db/updatePrefs.ts)
   updateLastCheck: 'update.lastCheck', // time of the last good update check, in ms (db/updatePrefs.ts)
+  trackedMeasures: 'body.tracked', // measurements shown on the Body screens (db/body/body.ts)
   routinesUnfiledCollapsed: 'routines.unfiledCollapsed', // the routines list's unfiled section folded
 };
 
@@ -40,7 +41,7 @@ export const STORAGE_FILES = {
 
 // Folders, under the app's documents unless said otherwise.
 export const STORAGE_FOLDERS = {
-  media: 'media', // workout photos and videos
+  media: 'media', // workout photos and videos, progress photos
   profile: 'profile', // the profile photo
   catalogue: 'catalogue', // exercise clips and stills (scripts/load-device.sh)
   sqlite: 'SQLite', // where expo-sqlite keeps the database

@@ -8,7 +8,7 @@ import { StoreError, type Store } from './store';
 // What the window prints as it happens (main.ts).
 export type SyncEvent =
   | { type: 'received'; manifest: Manifest }
-  | { type: 'refused'; reason: Refusal['reason']; phoneWorkouts: number; pcWorkouts: number }
+  | { type: 'refused'; reason: Refusal['reason']; phone: BeginRequest; pc: Refusal['pc'] }
   | { type: 'restore' };
 
 function send(res: http.ServerResponse, status: number, body: unknown) {
@@ -37,7 +37,7 @@ export function createServer(store: Store, onEvent: (e: SyncEvent) => void = () 
       }
       const result = store.begin(body);
       if ('reason' in result) {
-        onEvent({ type: 'refused', reason: result.reason, phoneWorkouts: body.workouts, pcWorkouts: result.pc.workouts });
+        onEvent({ type: 'refused', reason: result.reason, phone: body, pc: result.pc });
         return send(res, 409, result);
       }
       return send(res, 200, result);

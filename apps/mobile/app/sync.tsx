@@ -16,9 +16,12 @@ import { restoreFromPc } from '@/lib/sync/restore';
 import { COLORS, LINE_HEIGHTS, TYPE } from '@/constants/theme';
 import { LAYOUT, RADIUS, SPACE } from '@/constants/layout';
 import { ICON_SIZES, SIZES } from '@/constants/sizes';
-import type { Pairing, SyncResult } from '@/types/sync';
+import type { Pairing, SyncFailure, SyncResult } from '@/types/sync';
 import { Screen } from '@/components/ui/Screen';
 import { Button } from '@/components/ui/Button';
+
+// Refusals the user can overrule.
+const SEND_ANYWAY: SyncFailure['reason'][] = ['fewer', 'older', 'fewerPhotos'];
 
 // Settings → Sync with PC:
 // pair with the Hevier Sync window by its QR code, then Sync now (Wi-Fi) or
@@ -123,7 +126,7 @@ export default function SyncScreen() {
           {result && (
             <View style={styles.result}>
               <Text style={[styles.message, result.ok && styles.messageOk]}>{syncMessage(result, usb)}</Text>
-              {!result.ok && (result.reason === 'fewer' || result.reason === 'older') && <Button label="Send anyway" variant="outline" size="compact" onPress={() => sync(true)} />}
+              {!result.ok && SEND_ANYWAY.includes(result.reason) && <Button label="Send anyway" variant="outline" size="compact" onPress={() => sync(true)} />}
               {!result.ok && result.reason === 'otherDevice' && <Button label="Replace" variant="outline" size="compact" onPress={() => sync(true)} />}
             </View>
           )}

@@ -29,7 +29,7 @@ const STEPS = [
   },
   {
     title: 'Your body weight',
-    hint: 'Body weight exercises like pull-ups and dips count it in their volume. Update it in Profile → Body weight.',
+    hint: 'Body weight exercises like pull-ups and dips count it in their volume. Update it in Profile → Body.',
   },
   {
     title: 'Coming from Hevy?',

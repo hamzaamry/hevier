@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type { MuscleGroup } from '@/types/muscles';
 import type { BodyDiagram } from '@musclemap/assets';
 
@@ -17,6 +18,8 @@ export interface SideProps {
   diagram: BodyDiagram;
   colorOf: Map<string, string>;
   height: number;
+  crop?: { x: number; y: number; w: number; h: number }; // the part shown, in the picture's px (default: the whole body)
+  children?: ReactNode; // drawn on top, in the same px
 }
 
 export interface MuscleMapBodyProps {

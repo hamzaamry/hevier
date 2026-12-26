@@ -47,6 +47,8 @@ export function syncMessage(result: SyncResult, usb = false): string {
       return "This PC doesn't know this phone. Scan the QR again.";
     case 'fewer':
       return `Your phone has fewer workouts than the PC copy (${result.phoneWorkouts} vs ${result.pc?.workouts}). Not sent.`;
+    case 'fewerPhotos':
+      return `Your phone has fewer progress photos than the PC copy (${result.phonePhotos} vs ${result.pc?.progressPhotos}). Not sent.`;
     case 'older':
       return "This phone's last workout is older than the one in the PC copy. Not sent.";
     case 'otherDevice':

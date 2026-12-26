@@ -23,7 +23,7 @@ export interface SavePairingState {
 // How lib/sync/client.ts reaches the files, so it runs in tests.
 export interface SyncIO {
   // A fresh database copy plus the photos, ready to send.
-  snapshot(): Promise<{ deviceId: string; workouts: number; lastWorkout: string | null; files: FileEntry[] }>;
+  snapshot(): Promise<{ deviceId: string; workouts: number; lastWorkout: string | null; progressPhotos: number; files: FileEntry[] }>;
   upload(url: string, path: string, headers: Record<string, string>, hooks?: TransferHooks): Promise<number>;
   cleanup(): Promise<void>;
   // Restore: each file is first downloaded to a staging folder…
@@ -37,6 +37,7 @@ export type SyncFailure = {
   reason: 'notPaired' | 'pcNotFound' | 'wrongKey' | 'busy' | 'timeout' | 'restoreKept' | Refusal['reason'] | 'error';
   pc?: Refusal['pc'];
   phoneWorkouts?: number;
+  phonePhotos?: number;
 };
 export type SyncResult = { ok: true; at: string } | SyncFailure;
 

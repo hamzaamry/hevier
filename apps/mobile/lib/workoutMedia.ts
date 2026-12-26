@@ -41,18 +41,22 @@ export async function takeMedia(): Promise<MediaItem[] | null> {
   return result.canceled ? null : keepAssets(result.assets);
 }
 
+// A copy in media/ under a new name, which it returns.
+export async function keepFile(uri: string, ext: string): Promise<string> {
+  const name = `${Crypto.randomUUID()}.${ext}`;
+  await new File(uri).copy(new File(folder(), name));
+  return name;
+}
+
 // Copied into media/ before anything is written to the database, so a crash can't leave a row with no file.
 async function keepAssets(assets: ImagePicker.ImagePickerAsset[]): Promise<MediaItem[]> {
-  const dir = folder();
   const items: MediaItem[] = [];
   for (const asset of assets) {
     const kind = asset.type === 'video' ? 'video' : 'photo';
     const ext = (asset.fileName?.split('.').pop() || asset.uri.split('.').pop() || (kind === 'video' ? 'mp4' : 'jpg'))
       .toLowerCase()
       .replace(/[^a-z0-9]/g, '');
-    const name = `${Crypto.randomUUID()}.${ext}`;
-    await new File(asset.uri).copy(new File(dir, name));
-    items.push({ file: name, kind });
+    items.push({ file: await keepFile(asset.uri, ext), kind });
   }
   return items;
 }

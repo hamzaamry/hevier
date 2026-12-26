@@ -92,7 +92,7 @@ async function runSync(io: SyncIO, opts: SyncOptions): Promise<SyncResult> {
     if (!begin) return { ok: false, reason: 'pcNotFound' };
     if (begin.status === 409) {
       const refusal = (await begin.json()) as Refusal;
-      const failure: SyncFailure = { ok: false, reason: refusal.reason, pc: refusal.pc, phoneWorkouts: snap.workouts };
+      const failure: SyncFailure = { ok: false, reason: refusal.reason, pc: refusal.pc, phoneWorkouts: snap.workouts, phonePhotos: snap.progressPhotos };
       setLastRefusal(failure);
       return failure;
     }

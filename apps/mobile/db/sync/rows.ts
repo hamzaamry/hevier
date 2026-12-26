@@ -1,7 +1,7 @@
 // What the sync queries return.
 
-// COUNT_WORKOUTS
-export interface WorkoutCountRow {
+// COUNT_WORKOUTS, COUNT_PROGRESS_PHOTOS
+export interface CountRow {
   n: number;
 }
 

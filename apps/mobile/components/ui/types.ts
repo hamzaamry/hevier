@@ -260,3 +260,10 @@ export interface FormRowProps {
   disabled?: boolean;
   onPress: () => void;
 }
+
+export interface TabsProps<K extends string> {
+  tabs: readonly K[];
+  labels: Record<K, string>;
+  tab: K;
+  onTab: (tab: K) => void;
+}

@@ -154,8 +154,6 @@ export const EDIT_PROFILE_SIZES = {
 
 // app/exercises/[id].tsx
 export const EXERCISE_PAGE_SIZES = {
-  tabHeight: 48,
-  tabLineHeight: 3,
   clipHeight: 232,
   pauseTop: 12.5,
   pauseRight: 13,
@@ -545,4 +543,40 @@ export const WORKOUT_TAB_SIZES = {
 // components/workout/ReorderExercises.tsx
 export const REORDER_EXERCISES_SIZES = {
   exerciseThumb: 40,
+};
+
+// components/ui/Tabs.tsx
+export const TABS_SIZES = {
+  height: 48,
+  lineHeight: 3,
+};
+
+// app/body/, components/measures/
+export const BODY_SIZES = {
+  valueColumn: 84, // First, Now
+  changeColumn: 62,
+  tableRow: 49,
+  stripPhoto: 102, // width; the height follows the photo's 3:4
+  gap: 2, // between photos
+  previousColumn: 92,
+  nowBox: 84,
+  checkBox: 40,
+  frameHeight: 140, // a pose in Log Measurements
+  tape: 64, // the drawing of where the tape goes
+  tapeLine: 3,
+  rulerHeight: 42,
+  rulerTickGap: 10,
+  rulerMinor: 9,
+  rulerMajor: 22,
+  rulerLabelWidth: 40,
+  stepButtonWidth: 52,
+  stepButtonHeight: 40,
+  panelLine: 3,
+  shutter: 66,
+  shutterInner: 58,
+  controlWidth: 88,
+  compareHandleWidth: 20,
+  compareHandleHeight: 32,
+  thumb: 54, // the full-screen photo's strip
+  sheetListMaxHeight: 420,
 };
