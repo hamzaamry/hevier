@@ -30,6 +30,7 @@ describe('poster text', () => {
     expect(recordText(record('reps', 12, 1), false, 'kg')).toEqual({ big: '12', under: '+1 REP' });
     expect(recordText(record('oneRm', 106.67, 3), false, 'kg')).toEqual({ big: '107', under: 'BEST ONE REP MAX' });
     expect(recordText(record('duration', 95, 5), false, 'kg')).toEqual({ big: '01:35', under: 'LONGEST DURATION' });
-    expect(recordText(record('distance', 5.25, 0.2), false, 'kg')).toEqual({ big: '5.3', under: '+0.2 KM' });
+    expect(recordText(record('distance', 5.25, 0.2), false, 'kg')).toEqual({ big: '5.25', under: '+0.2 KM' });
+    expect(recordText(record('distance', 5.04, 0.04), false, 'kg').under).toBe('+0.04 KM');
   });
 });

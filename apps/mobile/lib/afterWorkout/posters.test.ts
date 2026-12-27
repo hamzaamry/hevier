@@ -95,6 +95,11 @@ describe('a great session', () => {
     expect(keys(posters([workout('today', at(2026, 12, 27), [['Bench', 75]]), ...three]))).not.toContain('smash');
   });
 
+  it('a rounding difference is not a new best, nor a lead', () => {
+    expect(keys(posters([workout('today', at(2026, 12, 27), [['Bench', 1]], { volumeKg: 750.0000001 }), ...three]))).not.toContain('smash');
+    expect(leadOver([set('t', 'Chest', 100.00000001)], [set('l', 'Chest', 100)])).toBeNull();
+  });
+
   it('records on two lifts are great without a best total', () => {
     const today = (prs: WorkoutCardData['prs']) => [workout('today', at(2026, 12, 27), [['Bench', 50]], { prs }), ...three];
     expect(posters(today([pr('Bench'), pr('Row')]))[0]).toEqual({ key: 'flames', kind: 'upper', best: false });
@@ -102,10 +107,10 @@ describe('a great session', () => {
     expect(posters(today([pr('Bench'), { ...pr('Bench'), kind: 'oneRm' }]))[0].key).toBe('cover');
   });
 
-  it('a workout saved with an older date is compared with the ones before it', () => {
+  it('a workout saved with an older date is no best ever when a later one beats it', () => {
     const cards = [workout('later', at(2026, 12, 27), [['Bench', 200]]), workout('today', at(2026, 12, 24), [['Bench', 80]]), ...three];
     const list = buildPosters('today', { cards, sets: cards.flatMap((c) => setsOf(c)), streak: 0, seen: {}, now: NOW, random: () => 0.5 });
-    expect(list[0]).toMatchObject({ key: 'smash', oldKg: 750 });
+    expect(keys(list)).not.toContain('smash');
     expect(list.at(-1)).toMatchObject({ number: 4 });
   });
 
@@ -124,6 +129,13 @@ describe('records', () => {
       { exerciseId: 'Bench', name: 'Bench', kind: 'weight', value: 82, gain: 2 },
       { exerciseId: 'Dip', name: 'Dip', kind: 'weight', value: 80, gain: null },
     ]);
+  });
+});
+
+describe('an exercise done twice in a workout', () => {
+  it('shows its best, over the best before the workout', () => {
+    const w = workout('w', at(2026, 12, 27), [], { prs: [pr('Bench', 100, 95), pr('Bench', 105, 100)] });
+    expect(liftRecords(w)).toEqual([{ exerciseId: 'Bench', name: 'Bench', kind: 'weight', value: 105, gain: 10 }]);
   });
 });
 

@@ -1,6 +1,7 @@
 import { POSTER_FONT } from '@/constants/posterFont';
 import { clock } from '@/lib/format/duration';
 import { plural } from '@/lib/format/text';
+import { round2 } from '@/lib/format/weight';
 import { shownWeight, unitSuffix, type WeightUnit } from '@/lib/format/weightUnit';
 import { SHARE_RECORD_LABELS } from '@/constants/labels';
 import type { LiftRecord } from '@/types/afterWorkout';
@@ -41,7 +42,7 @@ export function recordText(r: LiftRecord, perHand: boolean, unit: WeightUnit): {
   const label = SHARE_RECORD_LABELS[r.kind].toUpperCase();
   if (r.kind === 'duration') return { big: clock(Math.round(r.value)), under: label };
   if (r.kind === 'reps') return { big: String(r.value), under: r.gain ? `+${r.gain} ${plural(r.gain, 'REP', 'REPS')}` : label };
-  if (r.kind === 'distance') return { big: String(round1(r.value)), under: r.gain ? `+${round1(r.gain)} KM` : label };
+  if (r.kind === 'distance') return { big: round2(r.value), under: r.gain ? `+${round2(r.gain)} KM` : label };
   // Only the weight itself is shown per hand, like the set was logged.
   const shown = (kg: number) => (r.kind === 'weight' ? shownWeight(kg, perHand, unit) : round1(shownWeight(kg, false, unit)));
   const gain = r.gain === null ? 0 : Math.round((shown(r.value) - shown(r.value - r.gain)) * 100) / 100;

@@ -43,7 +43,8 @@ export function Tally({ poster }: PosterProps<'tally'>) {
   // Six gates a row, or as many more as it takes to fit.
   let across = 6;
   const scaleAt = (n: number) => (STAGE_WIDTH - 30) / (n * GATE.width);
-  while (Math.ceil(reps / (across * GATE.reps)) * GATE.height * scaleAt(across) > room) across++;
+  // Stops somewhere: in a short split screen no size fits.
+  while (across < 20 && Math.ceil(reps / (across * GATE.reps)) * GATE.height * scaleAt(across) > room) across++;
   const perRow = across * GATE.reps;
   const rowHeight = GATE.height * scaleAt(across);
   const rowMs = (COUNT_MS * perRow) / reps;

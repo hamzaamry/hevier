@@ -17,6 +17,7 @@ import {
   TALLY_REPS,
   TONNAGE_MIN,
   UPPER_TO_SHARE,
+  VOLUME_GAIN_KG,
 } from '@/constants/afterWorkout';
 import { DATE_LOCALE, DAYS_PER_WEEK, MS_PER_DAY } from '@/constants/time';
 import { setsPerBodyPart } from '@/lib/stats/stats';
@@ -41,11 +42,13 @@ export function buildPosters(id: string, input: PosterInput): Poster[] {
   const sameKind = kind === 'other' ? [] : earlier.filter((w) => kindOf(w) === kind);
 
   const records = liftRecords(today);
-  const oldKg = Math.max(0, ...sameKind.map((w) => w.volumeKg));
-  const best = sameKind.length >= GREAT.earlierSessions && today.volumeKg > oldKg;
+  // "Ever" counts the later ones too: a workout can be saved with an older date.
+  const others = kind === 'other' ? [] : cards.filter((w) => w !== today && kindOf(w) === kind);
+  const oldKg = Math.max(0, ...others.map((w) => w.volumeKg));
+  const best = others.length >= GREAT.otherSessions && today.volumeKg - oldKg >= VOLUME_GAIN_KG;
   const great = best || records.length >= GREAT.recordLifts;
 
-  const surprises = allSurprises(today, earlier, sameKind[0], setsOf, best).filter(
+  const surprises = allSurprises(today, cards, earlier, sameKind[0], setsOf, best).filter(
     (s) => now - (seen[s.key] ?? 0) >= SURPRISE_REST_DAYS[s.key] * MS_PER_DAY,
   );
   return [
@@ -90,7 +93,14 @@ export function liftRecords(w: WorkoutCardData): LiftRecord[] {
   const lifts = new Map<string, LiftRecord>();
   for (const kind of RECORD_KIND_ORDER) {
     for (const r of w.prs ?? []) {
-      if (r.kind !== kind || lifts.has(r.exerciseId)) continue;
+      if (r.kind !== kind) continue;
+      const known = lifts.get(r.exerciseId);
+      if (known) {
+        // The exercise was in the workout twice: its best, over the best before the workout.
+        const more = r.value - known.value;
+        if (known.kind === kind && more > 0) lifts.set(r.exerciseId, { ...known, value: r.value, gain: known.gain === null ? null : known.gain + more });
+        continue;
+      }
       const gain = r.previous === null ? null : r.value - r.previous;
       lifts.set(r.exerciseId, { exerciseId: r.exerciseId, name: r.name, kind, value: r.value, gain });
     }
@@ -116,6 +126,7 @@ function shuffled<T>(list: T[], random: () => number): T[] {
 // Every surprise that is true of today.
 function allSurprises(
   today: WorkoutCardData,
+  all: WorkoutCardData[],
   earlier: WorkoutCardData[],
   last: WorkoutCardData | undefined, // the session of the same kind before this one
   setsOf: Map<string, StatSet[]>,
@@ -138,14 +149,14 @@ function allSurprises(
   const reps = today.exercises.flatMap((e) => e.sets).reduce((n, s) => n + (s.reps ?? 0), 0);
   if (reps >= TALLY_REPS.min && reps <= TALLY_REPS.max) found.push({ key: 'tally', reps });
 
-  const totalKg = earlier.reduce((kg, w) => kg + w.volumeKg, today.volumeKg);
-  if (earlier.length + 1 >= TONNAGE_MIN.workouts && totalKg >= TONNAGE_MIN.kg) found.push({ key: 'tonnage', totalKg });
+  const totalKg = all.reduce((kg, w) => kg + w.volumeKg, 0);
+  if (all.length >= TONNAGE_MIN.workouts && totalKg >= TONNAGE_MIN.kg) found.push({ key: 'tonnage', totalKg });
 
   // The smash already says it when today is the best of all.
   const lead = !best && last && leadOver(setsOf.get(today.id) ?? [], setsOf.get(last.id) ?? []);
   if (lead) found.push(lead);
 
-  const strongest = strongestDay([today, ...earlier]);
+  const strongest = strongestDay(all);
   if (strongest && strongest.weekday === start.getDay()) found.push(strongest);
   return found;
 }
@@ -209,7 +220,7 @@ export function leadOver(todaySets: StatSet[], lastSets: StatSet[]): Extract<Sur
   const today = runningVolume(todaySets);
   const last = runningVolume(lastSets);
   const total = last[last.length - 1] ?? 0;
-  const passed = today.findIndex((kg) => kg > total);
+  const passed = today.findIndex((kg) => kg - total >= VOLUME_GAIN_KG);
   if (total === 0 || passed < 0) return null;
   const steps = (run: number[]) =>
     Array.from({ length: LEAD_CHECKPOINTS }, (_, i) => run[Math.ceil(((i + 1) / LEAD_CHECKPOINTS) * run.length) - 1]);

@@ -14,9 +14,12 @@ export const LOWER_FROM_SHARE = 0.7;
 export const UPPER_TO_SHARE = 0.2;
 
 export const GREAT = {
-  earlierSessions: 3, // a best total needs this many earlier sessions of its kind
+  otherSessions: 3, // a best total needs this many other sessions of its kind
   recordLifts: 2, // or records on this many lifts
 };
+
+// A total beats another by at least this: less is rounding (the same sets in another order).
+export const VOLUME_GAIN_KG = 1;
 
 export const COVER_LOOKS = ['whiteRows', 'blueRows', 'blackRows', 'blackSide', 'whiteSide', 'blueSide'] as const;
 export const COVERS_NOT_REPEATED = 3; // never one of the last three

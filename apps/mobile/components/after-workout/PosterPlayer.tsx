@@ -43,7 +43,7 @@ export function PosterPlayer({ posters, data, onDone }: PosterPlayerProps) {
   return (
     <Stage>
       {shown.map((i) => (
-        <Slide key={i} still={i === under}>
+        <Slide key={i} still={i === under} read={posters[i].key === 'end'}>
           <PosterView poster={posters[i]} data={data} onDone={onDone} />
         </Slide>
       ))}
@@ -61,12 +61,15 @@ export function PosterPlayer({ posters, data, onDone }: PosterPlayerProps) {
   );
 }
 
-function Slide({ still, children }: { still: boolean; children: React.ReactNode }) {
+// A screen reader hears the poster's summary (on the tap area), not every word drawn on it.
+function Slide({ still, read, children }: { still: boolean; read: boolean; children: React.ReactNode }) {
   const { h } = useStage();
   const [by] = useState(() => ({ from: { transform: [{ translateY: h }] }, to: { transform: [{ translateY: 0 }] } }));
   return (
     <Move by={by} ms={POSTER_MOTION.slideMs} ease={EASE.inOut} style={[StyleSheet.absoluteFill, still ? styles.under : styles.over]}>
-      {children}
+      <View style={StyleSheet.absoluteFill} importantForAccessibility={read && !still ? 'auto' : 'no-hide-descendants'}>
+        {children}
+      </View>
     </Move>
   );
 }

@@ -40,7 +40,7 @@ function Fire({ layer, color, ms }: { layer: keyof typeof FLAMES; color: string;
 
 export function Flames({ poster, side, lit }: PosterProps<'flames'>) {
   const { h, top, bottom } = useStage();
-  const word = SESSION_WORDS[poster.kind];
+  const word = poster.kind === 'other' ? 'RECORD' : SESSION_WORDS[poster.kind]; // "HUGE RECORD DAY"
   const [first, last] = poster.best ? ['BEST', 'EVER'] : ['HUGE', 'DAY'];
   const wordSize = fitSize(word, 326, 132);
   return (
