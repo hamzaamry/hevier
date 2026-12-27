@@ -25,7 +25,6 @@ export interface SideProps {
 export interface MuscleMapBodyProps {
   colorOf: Map<string, string>;
   height: number;
-  vertical?: boolean;
 }
 
 export interface LegendItem {

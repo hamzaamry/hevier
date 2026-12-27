@@ -87,14 +87,12 @@ export const BodySide = memo(function BodySide({
 });
 
 // colorOf: MuscleMap group (e.g. "QUADS") → colour.
-// vertical: front above back (the "Nice work!" exercises card).
 export const MuscleMapBody = memo(function MuscleMapBody({
   colorOf,
   height,
-  vertical,
 }: MuscleMapBodyProps) {
   return (
-    <View style={vertical ? styles.vertical : styles.row}>
+    <View style={styles.row}>
       <BodySide diagram={MALE_FRONT} colorOf={colorOf} height={height} />
       <BodySide diagram={MALE_BACK} colorOf={colorOf} height={height} />
     </View>
@@ -106,10 +104,5 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'center',
     gap: SPACE.xl,
-  },
-  vertical: {
-    flexDirection: 'column',
-    justifyContent: 'center',
-    gap: SPACE.md,
   },
 });

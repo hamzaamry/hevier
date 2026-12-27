@@ -20,6 +20,11 @@ export function celebratePr() {
   playChime().catch((e) => console.warn('[pr] chime failed', e));
 }
 
+// A record landing on the after-workout posters.
+export function thump() {
+  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy).catch(() => {});
+}
+
 // The Clock sheet's timer reaching zero (lib/clock.ts): the same chime,
 // with a stronger buzz so it's felt with the phone in a pocket.
 export function alertTimerDone() {

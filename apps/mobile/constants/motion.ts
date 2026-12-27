@@ -22,20 +22,6 @@ export const CLOCK_TICKS = {
   untilSlackMs: 10, // useUntil wakes this late, so `endsAt` has surely passed
 };
 
-// components/ui/Confetti.tsx: each piece gets random values in these ranges.
-export const CONFETTI_MOTION = {
-  fallMinMs: 2200, // shortest fall
-  fallExtraMs: 1600, // up to this much longer
-  delayMaxMs: 500, // pieces start within this
-  driftPx: 160, // sideways travel, spread evenly left and right
-  spinMinDeg: 360, // turn over the fall, either way
-  spinExtraDeg: 720, // up to this much more
-  widthMinPx: 6,
-  widthExtraPx: 6,
-  heightMinPx: 10,
-  heightExtraPx: 8,
-};
-
 // components/routines/CycleCard.tsx
 export const CYCLE_CARD_MOTION = {
   enterMs: 380, // the card fades in from below
@@ -43,6 +29,12 @@ export const CYCLE_CARD_MOTION = {
   glowMs: 900, // one half-breath of the progress bar's glow
   glowDimOpacity: 0.35, // the glow's low point
   glowHalfBreaths: 6, // reversed each time: ends back at full brightness
+};
+
+// components/after-workout/PosterPlayer.tsx. Each poster's own choreography sits with its
+// drawing, in its file: the numbers only mean something next to each other.
+export const POSTER_MOTION = {
+  slideMs: 420, // the next poster slides up over the last one
 };
 
 // components/workout/PrToast.tsx

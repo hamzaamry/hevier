@@ -15,9 +15,6 @@ export const STAT_SIZES = ['small', 'medium', 'large'] as const;
 // Where a set table's columns sit (components/set-table/columns.ts).
 export const SET_TABLE_LAYOUTS = ['log', 'editor'] as const;
 
-// The faint stripes in a share card's corner (components/share-cards/).
-export const SHARE_CARD_STRIPES = ['streak', 'pr'] as const;
-
 // An exercise's note in Log Workout shows this many lines until "Show more" is
 // tapped; a note over either limit counts as long (lib/domain/exerciseNotes.ts).
 export const NOTES_COLLAPSED_LINES = 3;

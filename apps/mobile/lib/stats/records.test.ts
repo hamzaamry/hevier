@@ -140,10 +140,10 @@ describe('records per saved workout', () => {
   it('lists what each workout beat, with the new best (the PR cards)', () => {
     const { records } = workoutRecords([s('w1', 80, 10), s('w2', 85, 5), s('w2', 86, 5), s('w3', 80, 12)]);
     expect(records.get('w1')).toBeUndefined();
-    expect(records.get('w2')).toEqual([{ exerciseId: 'bench', kind: 'weight', value: 86 }]);
+    expect(records.get('w2')).toEqual([{ exerciseId: 'bench', kind: 'weight', value: 86, previous: 80 }]);
     expect(records.get('w3')).toEqual([
-      { exerciseId: 'bench', kind: 'oneRm', value: 112 },
-      { exerciseId: 'bench', kind: 'volume', value: 960 },
+      { exerciseId: 'bench', kind: 'oneRm', value: 112, previous: expect.closeTo(106.67) },
+      { exerciseId: 'bench', kind: 'volume', value: 960, previous: 800 },
     ]);
   });
 

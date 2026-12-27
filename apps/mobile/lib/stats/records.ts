@@ -116,7 +116,7 @@ export function workoutRecordCounts(sets: HistorySet[]): Map<string, number> {
 }
 
 // The same, plus which sets beat a record (the medals on the workout page)
-// and each workout's records (the "Nice work!" PR cards).
+// and each workout's records (the posters after Save).
 export function workoutRecords(sets: HistorySet[]): {
   counts: Map<string, number>;
   recordSets: boolean[];
@@ -161,7 +161,7 @@ export function workoutRecords(sets: HistorySet[]): {
     if (broken.size) {
       const list = records.get(workoutId) ?? [];
       for (const kind of KINDS[type]) {
-        if (broken.has(kind)) list.push({ exerciseId, kind, value: bar[FIELD[kind]]! });
+        if (broken.has(kind)) list.push({ exerciseId, kind, value: bar[FIELD[kind]]!, previous: history?.[FIELD[kind]] ?? null });
       }
       records.set(workoutId, list);
     }
