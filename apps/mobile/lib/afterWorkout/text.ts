@@ -23,7 +23,7 @@ export function fitSize(text: string, width: number, max: number, light = false)
 
 // "Bench Press (Barbell)" -> "BENCH PRESS"
 export function posterName(name: string): string {
-  return (name.replace(/\s*\([^)]*\)/g, '').trim() || name).toUpperCase();
+  return (name.replace(/ ?\([^()]*\)/g, '').trim() || name).toUpperCase();
 }
 
 // The name over one or two lines, split where the halves are the most even.
@@ -32,7 +32,8 @@ export function nameLines(name: string, maxChars = 11): string[] {
   const words = text.split(' ');
   if (text.length <= maxChars || words.length === 1) return [text];
   const splits = words.slice(1).map((_, i) => [words.slice(0, i + 1).join(' '), words.slice(i + 1).join(' ')]);
-  return splits.reduce((a, b) => (Math.max(...b.map((l) => l.length)) < Math.max(...a.map((l) => l.length)) ? b : a));
+  const longest = (lines: string[]) => Math.max(...lines.map((l) => l.length));
+  return splits.reduce((a, b) => (longest(b) < longest(a) ? b : a), splits[0]);
 }
 
 const round1 = (n: number) => Math.round(n * 10) / 10;

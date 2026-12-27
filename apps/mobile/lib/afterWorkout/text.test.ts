@@ -8,6 +8,7 @@ const record = (kind: LiftRecord['kind'], value: number, gain: number | null): L
 describe('poster text', () => {
   it('drops the equipment, keeps a name that is only that', () => {
     expect(posterName('Bench Press (Barbell)')).toBe('BENCH PRESS');
+    expect(posterName('Row (Cable) Wide')).toBe('ROW WIDE');
     expect(posterName('(Test)')).toBe('(TEST)');
   });
 
