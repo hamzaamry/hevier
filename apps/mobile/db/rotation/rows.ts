@@ -11,8 +11,3 @@ export interface LastCycleWorkoutRow {
   title: string;
   start_time: string;
 }
-
-// SELECT_ROUTINE_EXERCISE_NAMES
-export interface ExerciseNameRow {
-  name: string;
-}

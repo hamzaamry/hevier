@@ -126,10 +126,16 @@ export interface CycleRoutine {
   name: string;
 }
 
+export interface CycleExercise {
+  id: string;
+  name: string;
+  type: ExerciseType;
+}
+
 export interface Cycle {
   routines: CycleRoutine[]; // still in the app, in cycle order
   next: number; // index in routines
-  nextExercises: string[];
+  nextExercises: CycleExercise[];
   last: { title: string; startTime: string } | null; // newest workout from the cycle
 }
 

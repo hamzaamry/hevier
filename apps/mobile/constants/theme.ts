@@ -75,6 +75,12 @@ export const POSTER_COLORS = {
   rays: '#0A78DB',
 };
 
+// Home's white part, the list of every workout.
+export const HOME_COLORS = {
+  ink: COLORS.black,
+  muted: '#5B6066',
+};
+
 // The app's typeface, Figtree, in the four weights it ships with.
 export const FONTS = {
   regular: 'Figtree_400Regular',

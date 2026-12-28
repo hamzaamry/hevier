@@ -77,7 +77,8 @@ export function openerLayout({ width, height, insets }: ScreenSize, opener: Open
     above: start.y - sentenceEnd - S.lineGap * scale,
     below: Math.min(S.climb * scale, h - start.y - S.under * scale),
   });
-  const points = opener.points.length ? thin(opener.points.map(place), S.pointGap * scale) : straight(start, S.lineFrom * scale, h);
+  const dated = opener.points.length > 0 && opener.points.at(-1)!.at > opener.points[0].at;
+  const points = dated ? thin(opener.points.map(place), S.pointGap * scale) : straight(start, S.lineFrom * scale, h);
   const path = `M${points.map((p) => `${round(p.x)} ${round(p.y)}`).join('L')}`;
   const circle = { left: start.x - radius, top: start.y - radius, width: start.size, height: start.size };
   return {

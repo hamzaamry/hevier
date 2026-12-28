@@ -133,11 +133,6 @@ export const CYCLE_SIZES = {
   dividerRight: 16,
 };
 
-// components/routines/CycleCard.tsx
-export const CYCLE_CARD_SIZES = {
-  barHeight: 5,
-};
-
 // components/workout/DurationSheet.tsx
 export const DURATION_SHEET_SIZES = {
   rowHeight: 39.7,

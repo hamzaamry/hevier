@@ -1,0 +1,70 @@
+import type { ReactNode } from 'react';
+import type { SharedValue } from 'react-native-reanimated';
+
+import type { CycleExercise } from '@/types/routine';
+import type { CardSet, WorkoutCardData } from '@/types/feed';
+import type { Opener, OpenerLayout } from '@/types/home';
+
+// Props of Home's parts (components/home/).
+
+export interface RevealProps {
+  axis: 'x' | 'y';
+  width: number;
+  height: number;
+  shown: SharedValue<number>; // how much of the axis can be seen
+  children: ReactNode;
+}
+
+export interface OpenerViewProps {
+  opener: Opener;
+  layout: OpenerLayout;
+  width: number;
+  animate: boolean;
+  routine: string | null; // the next one, under START
+  head: SharedValue<number>; // how far down the page the line is drawn
+  onStart: () => void;
+}
+
+export interface NextWorkoutProps {
+  scale: number;
+  width: number;
+  top: number; // in the page
+  head: SharedValue<number>;
+  name: string | null; // null: no cycle
+  minutes: number | null;
+  exercises: { exercise: CycleExercise; best: CardSet | null }[];
+  skipTo: string | null;
+  onOpen: () => void;
+  onSkip: () => void;
+  onOther: () => void;
+  onCycle: () => void;
+}
+
+export interface LinkProps {
+  label: string;
+  size: number;
+  onPress: () => void;
+}
+
+export interface WorkoutsTitleProps {
+  count: number;
+  scale: number;
+  width: number;
+  top: number;
+  head: SharedValue<number>;
+}
+
+export interface WorkoutRowProps {
+  workout: WorkoutCardData;
+  scale: number;
+  day: string;
+  amount: string; // "6,240 kg", or how long it took
+  onOpen: (id: string) => void;
+  onMenu: (id: string) => void;
+}
+
+export interface WorkoutsEndProps {
+  scale: number;
+  day: string; // of the first workout
+  onTop: () => void;
+}

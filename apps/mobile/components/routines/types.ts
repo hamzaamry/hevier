@@ -3,17 +3,9 @@ import type { LayoutChangeEvent, View } from 'react-native';
 import type { Gesture } from 'react-native-gesture-handler';
 import type Animated from 'react-native-reanimated';
 import type { SharedValue, useAnimatedRef } from 'react-native-reanimated';
-import type { Cycle, DragListItem, RoutineSummary } from '@/types/routine';
+import type { DragListItem, RoutineSummary } from '@/types/routine';
 
 // Props of the routines components (components/routines/).
-
-export interface CycleCardProps {
-  cycle: Cycle;
-  now: number;
-  onOpen: (routineId: string) => void;
-  onStart: (routineId: string) => void;
-  onSkip: () => void;
-}
 
 export interface DragItemProps {
   drag: RoutineDrag;

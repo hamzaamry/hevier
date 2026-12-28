@@ -2,9 +2,9 @@ import { getDb } from '@/db/client';
 import { STORAGE_KEYS } from '@/constants/storage';
 import { getJson, getStrings, remove, setJson } from '@/db/appState/appState';
 import { nextInCycle } from '@/lib/workout/rotation';
-import type { Cycle } from '@/types/routine';
-import { SELECT_ROUTINE_EXERCISE_NAMES, selectLastCycleWorkout, selectRoutinesIn } from './queries';
-import type { CycleRoutineRow, ExerciseNameRow, LastCycleWorkoutRow } from './rows';
+import type { Cycle, CycleExercise } from '@/types/routine';
+import { SELECT_CYCLE_EXERCISES, selectLastCycleWorkout, selectRoutinesIn } from './queries';
+import type { CycleRoutineRow, LastCycleWorkoutRow } from './rows';
 import type { Skip } from './types';
 
 // The training cycle (UPPER A → LOWER A → UPPER B → LOWER B → …): routine ids
@@ -48,11 +48,11 @@ export async function getCycle(): Promise<Cycle | null> {
   const skip: Skip | null = value(STORAGE_KEYS.rotationSkip);
   const skipped = skip && skip.after === (last?.start_time ?? null) ? routines.findIndex((r) => r.id === skip.id) : -1;
   const next = skipped >= 0 ? skipped : nextInCycle(routines, last?.title ?? null);
-  const exercises = await db.getAllAsync<ExerciseNameRow>(SELECT_ROUTINE_EXERCISE_NAMES, [routines[next].id]);
+  const exercises = await db.getAllAsync<CycleExercise>(SELECT_CYCLE_EXERCISES, [routines[next].id]);
   return {
     routines,
     next,
-    nextExercises: exercises.map((e) => e.name),
+    nextExercises: exercises,
     last: last ? { title: last.title, startTime: last.start_time } : null,
   };
 }

@@ -22,13 +22,25 @@ export const CLOCK_TICKS = {
   untilSlackMs: 10, // useUntil wakes this late, so `endsAt` has surely passed
 };
 
-// components/routines/CycleCard.tsx
-export const CYCLE_CARD_MOTION = {
-  enterMs: 380, // the card fades in from below
-  nameEnterMs: 260, // the next routine's name fades in from the right
-  glowMs: 900, // one half-breath of the progress bar's glow
-  glowDimOpacity: 0.35, // the glow's low point
-  glowHalfBreaths: 6, // reversed each time: ends back at full brightness
+// components/home/Opener.tsx: one clock runs the whole opening, in ms from its start.
+export const HOME_MOTION = {
+  drawMs: 1650, // the line, with the number counting up
+  wordMs: 500,
+  wordStepMs: 35,
+  wordRise: 40,
+  tagMs: 380,
+  tagRise: 14,
+  startAtMs: 1500, // START springs onto the tip
+  ringMs: 750,
+  underAtMs: 1800, // the routine's name
+  underMs: 300,
+  dotEveryMs: 3600, // a dot runs up the line,
+  dotMs: 900,
+  dotRuns: 3, // then everything rests: nothing on Home loops for ever
+  dotFrom: 0.39, // of the line
+  pressMs: 120,
+  floodMs: 420, // START fills the screen
+  floodStaysMs: 700, // until Log Workout covers it
 };
 
 // components/after-workout/PosterPlayer.tsx. Each poster's own choreography sits with its

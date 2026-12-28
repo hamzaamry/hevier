@@ -1,0 +1,149 @@
+import { memo } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import Animated, { interpolate, useAnimatedStyle, useDerivedValue, type SharedValue } from 'react-native-reanimated';
+import Svg, { Circle, Path } from 'react-native-svg';
+
+import { Link } from './Link';
+import { Reveal } from './Reveal';
+import { COLORS, FONTS } from '@/constants/theme';
+import { previousLabel, setValue } from '@/lib/format/setFormat';
+import { homeTextWidth } from '@/lib/home/layout';
+import { usePerHand } from '@/stores/perHand';
+import { useWeightUnit } from '@/stores/weightUnits';
+import type { NextWorkoutProps } from './types';
+
+// Sizes on a 360 wide phone.
+const TITLE = { size: 36, min: 24, left: 22 };
+const FIRST_ROW = 178;
+const ROW = 58;
+const LINE_X = 36;
+const LINKS_GAP = 70; // from the last row, once the line has turned back to the right
+const LINK = 40;
+const GROWS = 1.2; // how much the phone's big text setting may grow a row
+
+export function nextWorkoutHeight(exercises: number, links: number, scale: number): number {
+  return (exercises ? FIRST_ROW + (exercises - 1) * ROW + LINKS_GAP + links * LINK : 100 + links * LINK) * scale;
+}
+
+// The routine to do now: what's in it, and last time's best set of each exercise.
+export const NextWorkout = memo(function NextWorkout(props: NextWorkoutProps) {
+  const { scale: s, width, top, head, name, minutes, exercises, skipTo, onOpen, onSkip, onOther, onCycle } = props;
+  const links = name === null || skipTo ? 2 : 1;
+  const height = nextWorkoutHeight(exercises.length, links, s);
+  const shown = useDerivedValue(() => head.get() - top);
+  const title = name === null ? 'What’s next?' : `${name} is next.`;
+  const fits = Math.min(TITLE.size, (width / s - 2 * TITLE.left) / homeTextWidth(title, 1, -0.032));
+  const size = Math.max(TITLE.min, fits) * s;
+
+  const side = width - 30 * s;
+  const left = LINE_X * s;
+  const last = (FIRST_ROW + (exercises.length - 1) * ROW) * s;
+  const line = exercises.length
+    ? `M${side} 0C${side} ${150 * s} ${left} ${70 * s} ${left} ${170 * s}L${left} ${last}C${left} ${last + 70 * s} ${side} ${last + 10 * s} ${side} ${last + 110 * s}L${side} ${height}`
+    : `M${side} 0L${side} ${height}`;
+
+  return (
+    <View style={[styles.section, { height }]}>
+      <Reveal axis="y" width={width} height={height} shown={shown}>
+        <Svg width={width} height={height}>
+          <Path d={line} fill="none" stroke={COLORS.primary} strokeWidth={2.5 * s} />
+          {exercises.map((_, i) => (
+            <Circle key={i} cx={left} cy={(FIRST_ROW + i * ROW) * s} r={5 * s} fill={COLORS.background} stroke={COLORS.white} strokeWidth={2.5 * s} />
+          ))}
+        </Svg>
+      </Reveal>
+      <Pressable style={{ height: exercises.length ? last + (ROW / 2) * s : undefined }} onPress={onOpen} disabled={name === null} accessibilityRole="button">
+        <View style={{ marginTop: 9 * s, marginHorizontal: TITLE.left * s }}>
+          <Text allowFontScaling={false} numberOfLines={fits < TITLE.min ? 2 : 1} style={[styles.title, { fontSize: size, lineHeight: size * 1.15, letterSpacing: -0.032 * size }]}>
+            {title}
+          </Text>
+          {minutes !== null && (
+            <Text maxFontSizeMultiplier={GROWS} style={[styles.minutes, { fontSize: 17 * s }]}>
+              About {minutesLabel(minutes)}.
+            </Text>
+          )}
+        </View>
+        {exercises.map(({ exercise, best }, i) => (
+          <Row key={i} exercise={exercise} best={best} at={(FIRST_ROW + i * ROW) * s} scale={s} shown={shown} />
+        ))}
+      </Pressable>
+      <View style={[styles.links, { left: TITLE.left * s, bottom: 0 }]}>
+        {name === null ? (
+          <>
+            <Link label="Pick a workout" size={17 * s} onPress={onOther} />
+            <Link label="Set up a cycle" size={17 * s} onPress={onCycle} />
+          </>
+        ) : (
+          <>
+            {skipTo && <Link label={`Skip to ${skipTo}`} size={17 * s} onPress={onSkip} />}
+            <Link label="Do another workout" size={17 * s} onPress={onOther} />
+          </>
+        )}
+      </View>
+    </View>
+  );
+});
+
+function Row({ exercise, best, at, scale: s, shown }: NextWorkoutProps['exercises'][number] & { at: number; scale: number; shown: SharedValue<number> }) {
+  const unit = useWeightUnit(exercise.id);
+  const perHand = usePerHand(exercise.id) === true;
+  const format = exercise.type === 'weight_reps' && best?.weightKg ? previousLabel : setValue;
+  // Lights up when the line reaches it.
+  const style = useAnimatedStyle(() => {
+    const t = interpolate(shown.get(), [at - 24 * s, at + 8 * s], [0, 1], 'clamp');
+    return { opacity: 0.4 + 0.6 * t, transform: [{ translateX: (1 - t) * 12 * s }] };
+  });
+  return (
+    <Animated.View style={[styles.row, { top: at - (ROW / 2) * s, height: ROW * s, left: 66 * s, right: TITLE.left * s }, style]}>
+      <Text maxFontSizeMultiplier={GROWS} numberOfLines={1} style={[styles.name, { fontSize: 18 * s }]}>
+        {exercise.name.replace(/ ?\([^()]*\)/g, '').trim() || exercise.name}
+      </Text>
+      {best && (
+        <Text maxFontSizeMultiplier={GROWS} style={[styles.best, { fontSize: 18 * s }]}>
+          {format(exercise.type, best, perHand, unit)}
+        </Text>
+      )}
+    </Animated.View>
+  );
+}
+
+// "1 h 5 min", "45 min", "2 h"
+function minutesLabel(minutes: number): string {
+  const hours = Math.floor(minutes / 60);
+  return [hours && `${hours} h`, minutes % 60 && `${minutes % 60} min`].filter(Boolean).join(' ');
+}
+
+const styles = StyleSheet.create({
+  section: {
+    backgroundColor: COLORS.background,
+    overflow: 'hidden',
+  },
+  title: {
+    fontFamily: FONTS.bold,
+    color: COLORS.text,
+    includeFontPadding: false,
+  },
+  minutes: {
+    fontFamily: FONTS.medium,
+    color: COLORS.iconMuted,
+  },
+  row: {
+    position: 'absolute',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  name: {
+    flex: 1,
+    fontFamily: FONTS.bold,
+    color: COLORS.text,
+  },
+  best: {
+    fontFamily: FONTS.bold,
+    color: COLORS.text,
+  },
+  links: {
+    position: 'absolute',
+    alignItems: 'flex-start',
+  },
+});
