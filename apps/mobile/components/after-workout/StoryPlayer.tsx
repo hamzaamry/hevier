@@ -12,12 +12,12 @@ import type { StoryPlayerProps } from './types';
 // With `auto` they also go on by themselves; holding a finger down waits.
 export function StoryPlayer({ count, page, label, readsLast, auto }: StoryPlayerProps) {
   const [index, setIndex] = useState(0);
-  // The page before stays under the new one while it slides over, then goes: its
-  // moves would keep running unseen.
-  const [under, setUnder] = useState<number | null>(null);
+  // The pages before stay under the new one while it slides over (several after quick
+  // taps), then go: their moves would keep running unseen.
+  const [under, setUnder] = useState<number[]>([]);
   useEffect(() => {
-    if (under === null) return;
-    const timer = setTimeout(() => setUnder(null), POSTER_MOTION.slideMs + 50);
+    if (under.length === 0) return;
+    const timer = setTimeout(() => setUnder([]), POSTER_MOTION.slideMs + 50);
     return () => clearTimeout(timer);
   }, [under]);
 
@@ -28,18 +28,20 @@ export function StoryPlayer({ count, page, label, readsLast, auto }: StoryPlayer
   function go(to: number) {
     if (to < 0 || to >= count) return;
     setStarted(true);
-    setUnder(index);
+    setUnder([...under.filter((i) => i !== to && i !== index), index]);
     setIndex(to);
   }
   const onPress = (e: GestureResponderEvent) => go(e.nativeEvent.locationX < STAGE_WIDTH / 3 ? index - 1 : index + 1);
-  const shown = under === null || under === index ? [index] : [under, index];
+  const shown = [...under, index];
   return (
     <Stage>
-      {shown.map((i) => (
-        <Slide key={i} first={!!auto && !started} still={i === under} read={!!readsLast && i === count - 1}>
-          {page(i)}
-        </Slide>
-      ))}
+      <View style={StyleSheet.absoluteFill}>
+        {shown.map((i, layer) => (
+          <Slide key={i} first={!!auto && !started} layer={layer} still={i !== index} read={!!readsLast && i === count - 1}>
+            {page(i)}
+          </Slide>
+        ))}
+      </View>
       {/* Over the page, so where it was tapped is measured on the stage. Not on the last
           one, which has its own button. */}
       <Pressable
@@ -69,11 +71,11 @@ const nothing = () => {};
 
 // A screen reader hears the page's label (on the tap area), not every word drawn on it.
 // The first page of a story that plays by itself is simply there: its colour already fills the screen.
-function Slide({ first, still, read, children }: { first: boolean; still: boolean; read: boolean; children: ReactNode }) {
+function Slide({ first, layer, still, read, children }: { first: boolean; layer: number; still: boolean; read: boolean; children: ReactNode }) {
   const { h } = useStage();
   const [by] = useState(() => ({ from: { transform: [{ translateY: first ? 0 : h }] }, to: { transform: [{ translateY: 0 }] } }));
   return (
-    <Move by={by} ms={POSTER_MOTION.slideMs} ease={EASE.inOut} style={[StyleSheet.absoluteFill, still ? styles.under : styles.over]}>
+    <Move by={by} ms={POSTER_MOTION.slideMs} ease={EASE.inOut} style={[StyleSheet.absoluteFill, { zIndex: layer }]}>
       <View style={StyleSheet.absoluteFill} importantForAccessibility={read && !still ? 'auto' : 'no-hide-descendants'}>
         {children}
       </View>
@@ -94,12 +96,6 @@ function Progress({ count, index }: { count: number; index: number }) {
 }
 
 const styles = StyleSheet.create({
-  under: {
-    zIndex: 0,
-  },
-  over: {
-    zIndex: 1,
-  },
   taps: {
     ...StyleSheet.absoluteFill,
     zIndex: 2,
