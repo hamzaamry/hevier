@@ -1,7 +1,7 @@
 import { memo, useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { StyleSheet, View, type LayoutChangeEvent } from 'react-native';
 import { Gesture, GestureDetector, ScrollView as GHScrollView } from 'react-native-gesture-handler';
-import Animated, { measure, scrollTo, useAnimatedRef, useAnimatedStyle, useFrameCallback, useScrollOffset, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
+import Animated, { LinearTransition, measure, scrollTo, useAnimatedRef, useAnimatedStyle, useFrameCallback, useScrollOffset, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import * as Haptics from 'expo-haptics';
 
@@ -9,7 +9,7 @@ import { COLORS, withAlpha } from '@/constants/theme';
 import { dropTarget } from '@/lib/routineDrop';
 import { BORDER_WIDTHS, RADIUS } from '@/constants/layout';
 import { ROUTINE_DRAG_SIZES } from '@/constants/sizes';
-import { ROUTINE_DRAG_MOTION } from '@/constants/motion';
+import { ROUTINE_DRAG_MOTION, ROUTINE_LIST_MOTION } from '@/constants/motion';
 import type { Box, DragItemProps, RoutineDrag, RoutineDragOptions, RoutineDragResult } from './types';
 
 // Drag a routine card to another folder, or another spot in its own, on the
@@ -287,10 +287,12 @@ export function useRoutineDrag({
 // One item of the list: slides out of the way while a card is dragged past
 // it. A card can be lifted; the lifted one is hidden (its copy follows the finger).
 // Memoized: give it stable children (see the Workout tab) and it only redraws when its own item does.
+const FOLD = LinearTransition.duration(ROUTINE_LIST_MOTION.foldMs);
 export const DragItem = memo(function DragItem({
   drag,
   index,
   draggable,
+  folding,
   children,
 }: DragItemProps) {
   const { dragging, target, boxes, ghostReady, onItemLayout, pan } = drag;
@@ -314,7 +316,8 @@ export const DragItem = memo(function DragItem({
   // Built once per place in the list: a new gesture each render made the handler re-attach.
   const gesture = useMemo(() => (draggable ? pan(index) : null), [draggable, pan, index]);
   const body = (
-    <Animated.View style={style} onLayout={onLayout}>
+    // Only while folding: always on, it would animate a dropped card a second time.
+    <Animated.View style={style} onLayout={onLayout} layout={folding ? FOLD : undefined}>
       {children}
     </Animated.View>
   );

@@ -11,6 +11,7 @@ export interface DragItemProps {
   drag: RoutineDrag;
   index: number;
   draggable?: boolean;
+  folding: boolean; // a folder is opening or closing: slide to the new place
   children: ReactNode;
 }
 

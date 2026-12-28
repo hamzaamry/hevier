@@ -1,10 +1,12 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import Animated, { useAnimatedStyle, withTiming } from 'react-native-reanimated';
 import Svg, { Path, Rect } from 'react-native-svg';
 import { Plus } from 'phosphor-react-native/src/icons/Plus';
 
 import { COLORS, FONT_SIZES, LINE_HEIGHTS, TYPE } from '@/constants/theme';
 import { HIT_SLOPS, RADIUS, SPACE } from '@/constants/layout';
+import { ROUTINE_LIST_MOTION } from '@/constants/motion';
 import { ICON_SIZES, ROUTINE_LIST_SIZES, SIZES } from '@/constants/sizes';
 import type { AddRoutineBoxProps, FolderHeaderProps, MoreButtonProps } from './types';
 
@@ -28,12 +30,17 @@ export function FolderHeader({
   onToggle,
   onMore,
 }: FolderHeaderProps) {
+  const caret = useAnimatedStyle(() => ({
+    transform: [{ rotate: withTiming(collapsed ? '-90deg' : '0deg', { duration: ROUTINE_LIST_MOTION.foldMs }) }],
+  }));
   return (
     <View style={styles.folderRow}>
       <Pressable style={styles.folderToggle} onPress={onToggle}>
-        <Svg width={11} height={11} viewBox="0 0 10 10" style={collapsed && styles.caretCollapsed}>
-          <Path d="M0 2.3h10L5 7.8z" fill={COLORS.text} />
-        </Svg>
+        <Animated.View style={caret}>
+          <Svg width={11} height={11} viewBox="0 0 10 10">
+            <Path d="M0 2.3h10L5 7.8z" fill={COLORS.text} />
+          </Svg>
+        </Animated.View>
         <Text style={[TYPE.body, styles.folderTitle]}>{title}</Text>
       </Pressable>
       {onMore && <MoreButton onPress={onMore} />}
@@ -92,9 +99,6 @@ const styles = StyleSheet.create({
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-  },
-  caretCollapsed: {
-    transform: [{ rotate: '-90deg' }],
   },
   folderTitle: {
     color: COLORS.textSecondary,

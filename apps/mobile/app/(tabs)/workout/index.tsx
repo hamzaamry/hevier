@@ -1,7 +1,7 @@
-import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
-import Animated from 'react-native-reanimated';
+import Animated, { FadeInDown, FadeOut } from 'react-native-reanimated';
 import { ArrowsClockwise } from 'phosphor-react-native/src/icons/ArrowsClockwise';
 import { ClipboardText } from 'phosphor-react-native/src/icons/ClipboardText';
 import { Plus } from 'phosphor-react-native/src/icons/Plus';
@@ -22,10 +22,10 @@ import { COLORS, TYPE } from '@/constants/theme';
 import { createFolder, deleteFolder, getRoutineOverview, moveRoutine, renameFolder, setFolderCollapsed } from '@/db/routines/folders';
 import { getRoutineHistory } from '@/db/routines/history';
 import { getCycle } from '@/db/rotation/cycle';
-import { movedOverview } from '@/lib/workout/routineOverview';
+import { foldedOverview, movedOverview } from '@/lib/workout/routineOverview';
 import { LAYOUT, SPACE } from '@/constants/layout';
 import { ICON_SIZES, WORKOUT_TAB_SIZES } from '@/constants/sizes';
-import { SCROLL_EVENTS } from '@/constants/motion';
+import { ROUTINE_LIST_MOTION, SCROLL_EVENTS } from '@/constants/motion';
 import { noop } from '@/lib/misc';
 import type { DragListItem, RoutineFolder, RoutineHistory, RoutineOverview, RoutineSummary } from '@/types/routine';
 import { Screen } from '@/components/ui/Screen';
@@ -95,10 +95,19 @@ export default function WorkoutTab() {
     },
   });
 
+  // While a folder opens or closes, the items below slide to their new place.
+  const [folding, setFolding] = useState(false);
+  useEffect(() => {
+    if (!folding) return;
+    const timer = setTimeout(() => setFolding(false), ROUTINE_LIST_MOTION.foldMs * 2);
+    return () => clearTimeout(timer);
+  }, [folding, overview]);
   const toggleFolder = useCallback(
-    async (folderId: string | null, collapsed: boolean) => {
-      await setFolderCollapsed(folderId, !collapsed);
-      reload();
+    (folderId: string | null, collapsed: boolean) => {
+      setFolding(true);
+      // One frame later: the slide must be set on the items before they move.
+      requestAnimationFrame(() => setOverview((o) => o && foldedOverview(o, folderId, !collapsed)));
+      setFolderCollapsed(folderId, !collapsed).then(reload);
     },
     [reload]
   );
@@ -157,9 +166,9 @@ export default function WorkoutTab() {
 
   // The whole list, rebuilt only when the routines change: opening a sheet or a
   // dialog, or the scroll divider, no longer redraws every card.
-  const list = useMemo(() => {
+  const rows = useMemo(() => {
     const folderOf = (id: string | null) => overview?.folders.find((f) => f.id === id) ?? null;
-    const renderItem = (item: DragListItem) => {
+    const renderItem = (item: DragListItem, i: number) => {
       if (item.kind === 'header') {
         const folder = folderOf(item.folderId);
         if (!folder) {
@@ -192,22 +201,30 @@ export default function WorkoutTab() {
       }
       const routine = routineById.get(item.key);
       if (!routine) return null;
+      const place = i - items.findLastIndex((other, j) => j < i && other.kind === 'header') - 1;
+      const { enterMs, leaveMs, maxSteps, stepMs } = ROUTINE_LIST_MOTION;
       return (
-        <RoutineCard
-          routine={routine}
-          {...cardFacts(routine, extras)}
-          onPress={() => router.push(`/workout/routine/${routine.id}`)}
-          onStart={() => startRef.current(routine.id)}
-          onMore={() => setMenuRoutine(routine)}
-        />
+        // Its own view: DragItem already moves the one around it.
+        <Animated.View
+          entering={FadeInDown.duration(enterMs).delay(Math.min(place, maxSteps) * stepMs)}
+          exiting={FadeOut.duration(leaveMs)}>
+          <RoutineCard
+            routine={routine}
+            {...cardFacts(routine, extras)}
+            onPress={() => router.push(`/workout/routine/${routine.id}`)}
+            onStart={() => startRef.current(routine.id)}
+            onMore={() => setMenuRoutine(routine)}
+          />
+        </Animated.View>
       );
     };
-    return items.map((item, i) => (
-      <DragItem key={item.key} drag={drag} index={i} draggable={item.kind === 'card'}>
-        {renderItem(item)}
-      </DragItem>
-    ));
-  }, [overview, extras, items, routineById, drag, toggleFolder, newRoutine, router]);
+    return items.map(renderItem);
+  }, [overview, extras, items, routineById, toggleFolder, newRoutine, router]);
+  const list = items.map((item, i) => (
+    <DragItem key={item.key} drag={drag} index={i} draggable={item.kind === 'card'} folding={folding}>
+      {rows[i]}
+    </DragItem>
+  ));
 
   return (
     <Screen>
