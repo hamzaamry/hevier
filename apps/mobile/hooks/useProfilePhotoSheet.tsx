@@ -7,7 +7,7 @@ import { pickProfilePhoto, removeProfilePhoto, useProfilePhoto } from '@/stores/
 import { COLORS } from '@/constants/theme';
 import { useAfterSheetClose } from '@/hooks/useAfterSheetClose';
 
-// The Profile avatar's tap: with a photo, a Choose New / Remove sheet; without,
+// A tap on Profile's photo: with a photo, a Choose New / Remove sheet; without,
 // the picker straight away. Returns the tap handler and the sheet to render.
 export function useProfilePhotoSheet() {
   const hasPhoto = useProfilePhoto() !== null;
@@ -17,7 +17,7 @@ export function useProfilePhotoSheet() {
   const choosePhoto = useCallback(() => {
     pickProfilePhoto().catch((e) => console.warn('[photo] pick failed', e));
   }, []);
-  const onAvatar = useCallback(() => (hasPhoto ? setOpen(true) : choosePhoto()), [hasPhoto, choosePhoto]);
+  const onPhoto = useCallback(() => (hasPhoto ? setOpen(true) : choosePhoto()), [hasPhoto, choosePhoto]);
   function fromSheet(action: () => void) {
     afterSheet.later(action);
     setOpen(false);
@@ -35,5 +35,5 @@ export function useProfilePhotoSheet() {
     </BottomSheet>
   );
 
-  return { onAvatar, sheet };
+  return { onPhoto, sheet };
 }

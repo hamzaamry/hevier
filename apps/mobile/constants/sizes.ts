@@ -263,9 +263,15 @@ export const PR_TOAST_SIZES = {
 
 // app/(tabs)/profile.tsx
 export const PROFILE_TAB_SIZES = {
-  statWidth: 107,
-  tileHeight: 46.9,
-  tileIconWidth: 32,
+  bar: 48, // under the status bar
+  button: 36, // pencil, gear
+  pill: 44,
+  corner: 32, // the sheet's, and how far it covers the photo
+  nameTop: 20, // from the sheet's top
+  nameLine: 41,
+  initials: 0.56, // of the photo's height
+  initialsSpacing: -0.06,
+  linkIcon: 28,
 };
 
 // components/charts/ProgressChart.tsx

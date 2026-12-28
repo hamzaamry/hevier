@@ -109,6 +109,7 @@ export const FONT_SIZES = {
   display: 24, // tab titles ("Home", "Workout"), big numbers
   largeTitle: 26, // screen titles
   timer: 29, // the rest timer's digits in Log Workout
+  name: 34, // the user's name on Profile
   bigValue: 36, // the value a Body page is about
   hero: 46, // big numbers
   clock: 64, // the stopwatch / timer sheet
