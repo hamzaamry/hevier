@@ -6,6 +6,7 @@ import { Plus } from 'phosphor-react-native/src/icons/Plus';
 import { Timer } from 'phosphor-react-native/src/icons/Timer';
 import { togglePerHand, usePerHand } from '@/stores/perHand';
 import { setBadges } from '@/lib/format/setFormat';
+import { ExerciseThumb } from '@/components/exercises/ExerciseThumb';
 import { ExerciseBlockHeader } from '@/components/set-table/ExerciseBlockHeader';
 import { OptionRow } from '@/components/set-table/OptionRow';
 import { SetTableHeader } from '@/components/set-table/SetTableHeader';
@@ -22,13 +23,14 @@ import { restLabel } from '@/lib/format/duration';
 import { setRecords } from '@/lib/stats/records';
 import { shouldAskRating, shouldAskRepsLeft } from '@/lib/workout/activeWorkout';
 import { SetRow } from './SetRow';
+import { FlyingPicture } from './StartReveal';
 import type { LogExerciseProps } from './types';
 import { useWeightUnit } from '@/stores/weightUnits';
 
 // One exercise of the live workout: header, rest and per-hand rows, the set
 // table, the reps-left / how-hard chips and Add Set.
 // memo: redrawn only when its exercise (or the settings, or its ▶ timer) changes.
-export const LogExercise = memo(function LogExercise({ exercise, settings, timer, actions, hideRest }: LogExerciseProps) {
+export const LogExercise = memo(function LogExercise({ exercise, settings, timer, actions, hideRest, flyFrom, order }: LogExerciseProps) {
   const fields = SET_FIELDS[exercise.type];
   // Dumbbell weight per hand (db/perHand/perHand.ts): its own row switches it; null = no switch.
   const perHand = usePerHand(exercise.exerciseId);
@@ -40,6 +42,11 @@ export const LogExercise = memo(function LogExercise({ exercise, settings, timer
       {/* Picture and name open the exercise page, as on the routine page. */}
       <ExerciseBlockHeader
         name={exercise.name}
+        picture={
+          <FlyingPicture from={flyFrom} order={order}>
+            <ExerciseThumb catalogueId={exercise.catalogueId} />
+          </FlyingPicture>
+        }
         catalogueId={exercise.catalogueId}
         notes={exercise.notes}
         onNotes={(notes) => actions.notes(exercise.key, notes)}

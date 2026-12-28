@@ -142,3 +142,9 @@ export interface WorkoutSession {
   volumeKg: number;
   reps: number;
 }
+
+// Where a routine card and its exercise pictures were on screen when Start was tapped (lib/workout/startFlight.ts).
+export interface StartFlight {
+  card: { x: number; y: number; width: number; height: number };
+  pictures: { x: number; y: number }[]; // the shown ones, in exercise order
+}

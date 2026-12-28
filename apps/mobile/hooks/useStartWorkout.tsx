@@ -3,7 +3,8 @@ import { useRouter } from 'expo-router';
 
 import { beginWorkout, getActiveWorkout } from '@/stores/activeWorkoutStore';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
-import type { WorkoutSource } from '@/types/workout';
+import { setFlight } from '@/lib/workout/startFlight';
+import type { StartFlight, WorkoutSource } from '@/types/workout';
 
 // "Start Routine" / "Start Empty Workout" / Copy Workout, and logging a past
 // day from the calendar (`day`). A workout already in progress is never
@@ -29,13 +30,14 @@ export function useStartWorkout() {
 
   // The same function on every render.
   const start = useCallback(
-    (source: WorkoutSource, day?: Date) =>
+    (source: WorkoutSource, day?: Date, flight: StartFlight | null = null) =>
       once(async () => {
         if (await getActiveWorkout()) {
           setPending({ source, day });
           return;
         }
         await beginWorkout(source, day);
+        setFlight(flight);
         router.push('/log-workout');
       }),
     [once, router]

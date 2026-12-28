@@ -11,14 +11,14 @@ import type { ExerciseBlockHeaderProps } from './types';
 
 // The top of an exercise in Log Workout and the editors: picture, blue name,
 // ⋯ menu, and the notes box under them.
-export function ExerciseBlockHeader({ name, catalogueId, notes, onNotes, onMenu, onOpen, foldLongNotes }: ExerciseBlockHeaderProps) {
+export function ExerciseBlockHeader({ name, catalogueId, picture, notes, onNotes, onMenu, onOpen, foldLongNotes }: ExerciseBlockHeaderProps) {
   // Decided once when the exercise appears and then only by the user's taps, so
   // typing a long note never folds the box under the cursor.
   const [folded, setFolded] = useState(() => !!foldLongNotes && isLongNote(notes));
   const foldable = !!foldLongNotes && (folded || isLongNote(notes));
   const title = (
     <>
-      <ExerciseThumb catalogueId={catalogueId} />
+      {picture ?? <ExerciseThumb catalogueId={catalogueId} />}
       <Text style={styles.name} numberOfLines={1}>
         {name}
       </Text>
