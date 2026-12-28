@@ -10,7 +10,8 @@ import { ActionBar } from '@/components/ui/ActionBar';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { FolderAddIcon } from '@/components/ui/Icons';
 import { NameDialog } from '@/components/ui/NameDialog';
-import { AddRoutineBox, FolderHeader, RoutineCard } from '@/components/routines/RoutineList';
+import { RoutineCard } from '@/components/routines/RoutineCard';
+import { AddRoutineBox, FolderHeader } from '@/components/routines/RoutineList';
 import { RoutineMenu } from '@/components/routines/RoutineMenu';
 import { DragItem, DragScrollView, useRoutineDrag } from '@/components/routines/RoutineDrag';
 import { useStartWorkout } from '@/hooks/useStartWorkout';
@@ -19,22 +20,43 @@ import { FolderMenuSheet } from '@/components/workout-tab/FolderMenuSheet';
 import { HeaderIconButton, TabHeader } from '@/components/ui/TabHeader';
 import { COLORS, TYPE } from '@/constants/theme';
 import { createFolder, deleteFolder, getRoutineOverview, moveRoutine, renameFolder, setFolderCollapsed } from '@/db/routines/folders';
+import { getRoutineHistory } from '@/db/routines/history';
+import { getCycle } from '@/db/rotation/cycle';
 import { movedOverview } from '@/lib/workout/routineOverview';
 import { LAYOUT, SPACE } from '@/constants/layout';
 import { ICON_SIZES, WORKOUT_TAB_SIZES } from '@/constants/sizes';
 import { SCROLL_EVENTS } from '@/constants/motion';
 import { noop } from '@/lib/misc';
-import type { DragListItem, RoutineFolder, RoutineOverview, RoutineSummary } from '@/types/routine';
+import type { DragListItem, RoutineFolder, RoutineHistory, RoutineOverview, RoutineSummary } from '@/types/routine';
 import { Screen } from '@/components/ui/Screen';
 import { useScrolledDivider } from '@/hooks/useScrolledDivider';
 import { useTabBarSpace } from '@/hooks/useTabBarSpace';
 import { useAfterSheetClose } from '@/hooks/useAfterSheetClose';
+
+const NO_EXTRAS = { history: new Map<string, RoutineHistory>(), nextId: null };
+
+async function loadExtras() {
+  try {
+    const [history, cycle] = await Promise.all([getRoutineHistory(), getCycle()]);
+    return { history, nextId: cycle ? cycle.routines[cycle.next].id : null };
+  } catch (e) {
+    console.warn('Routine history failed', e);
+    return NO_EXTRAS;
+  }
+}
+
+// Without a cycle no routine is "next", so every Start is blue.
+function cardFacts(routine: RoutineSummary, { history, nextId }: { history: Map<string, RoutineHistory>; nextId: string | null }) {
+  return { history: history.get(routine.name), next: routine.id === nextId, highlight: nextId === null || routine.id === nextId };
+}
 
 // The Workout tab: start a workout, the cycle, and the routines by folder.
 export default function WorkoutTab() {
   const router = useRouter();
   const { start, dialog: startDialog } = useStartWorkout();
   const [overview, setOverview] = useState<RoutineOverview | null>(null);
+  // What the cards add to the list: when each routine was done, and the cycle's next one (null = no cycle).
+  const [extras, setExtras] = useState<{ history: Map<string, RoutineHistory>; nextId: string | null }>(NO_EXTRAS);
   const { scrolled, onScroll } = useScrolledDivider();
   const paddingBottom = useTabBarSpace();
   // Routine whose ⋯ sheet is open.
@@ -47,7 +69,11 @@ export default function WorkoutTab() {
   const afterSheet = useAfterSheetClose();
 
   const reload = useCallback(() => {
-    getRoutineOverview().then(setOverview);
+    // Together, so the cards don't change height right after they appear. The list never waits on a failed extra.
+    Promise.all([getRoutineOverview(), loadExtras()]).then(([list, more]) => {
+      setOverview(list);
+      setExtras(more);
+    });
   }, []);
   useFocusEffect(reload);
 
@@ -65,7 +91,7 @@ export default function WorkoutTab() {
     },
     renderGhost: (id) => {
       const routine = routineById.get(id);
-      return routine ? <RoutineCard routine={routine} onPress={noop} onStart={noop} onMore={noop} /> : null;
+      return routine ? <RoutineCard routine={routine} {...cardFacts(routine, extras)} onPress={noop} onStart={noop} onMore={noop} /> : null;
     },
   });
 
@@ -169,6 +195,7 @@ export default function WorkoutTab() {
       return (
         <RoutineCard
           routine={routine}
+          {...cardFacts(routine, extras)}
           onPress={() => router.push(`/workout/routine/${routine.id}`)}
           onStart={() => startRef.current(routine.id)}
           onMore={() => setMenuRoutine(routine)}
@@ -180,7 +207,7 @@ export default function WorkoutTab() {
         {renderItem(item)}
       </DragItem>
     ));
-  }, [overview, items, routineById, drag, toggleFolder, newRoutine, router]);
+  }, [overview, extras, items, routineById, drag, toggleFolder, newRoutine, router]);
 
   return (
     <Screen>

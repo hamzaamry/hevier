@@ -4,10 +4,9 @@ import Svg, { Path, Rect } from 'react-native-svg';
 import { Plus } from 'phosphor-react-native/src/icons/Plus';
 
 import { COLORS, FONT_SIZES, LINE_HEIGHTS, TYPE } from '@/constants/theme';
-import { HIT_SLOPS, LAYOUT, RADIUS, SPACE } from '@/constants/layout';
+import { HIT_SLOPS, RADIUS, SPACE } from '@/constants/layout';
 import { ICON_SIZES, ROUTINE_LIST_SIZES, SIZES } from '@/constants/sizes';
-import { Button } from '@/components/ui/Button';
-import type { AddRoutineBoxProps, FolderHeaderProps, MoreButtonProps, RoutineCardProps } from './types';
+import type { AddRoutineBoxProps, FolderHeaderProps, MoreButtonProps } from './types';
 
 // Pieces of the Workout tab's routine list.
 
@@ -39,28 +38,6 @@ export function FolderHeader({
       </Pressable>
       {onMore && <MoreButton onPress={onMore} />}
     </View>
-  );
-}
-
-export function RoutineCard({
-  routine,
-  onPress,
-  onStart,
-  onMore,
-}: RoutineCardProps) {
-  return (
-    <Pressable style={styles.card} onPress={onPress}>
-      <View style={styles.cardTitleRow}>
-        <Text style={[TYPE.titleSemibold, styles.cardTitle]} numberOfLines={1}>
-          {routine.name}
-        </Text>
-        <MoreButton onPress={onMore} />
-      </View>
-      <Text style={[TYPE.body, styles.cardExercises]} numberOfLines={2}>
-        {routine.exerciseNames.join(', ')}
-      </Text>
-      <Button label="Start Routine" size="compact" style={styles.startButton} onPress={onStart} />
-    </Pressable>
   );
 }
 
@@ -123,34 +100,6 @@ const styles = StyleSheet.create({
     color: COLORS.textSecondary,
     lineHeight: LINE_HEIGHTS.normal,
     marginLeft: SPACE.md,
-  },
-  card: {
-    height: ROUTINE_LIST_SIZES.cardHeight,
-    marginHorizontal: LAYOUT.screenMargin,
-    marginBottom: SPACE.lg,
-    paddingHorizontal: LAYOUT.screenMargin,
-    borderRadius: RADIUS.card,
-    backgroundColor: COLORS.surface,
-  },
-  cardTitleRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginTop: SPACE.lg,
-    paddingRight: SPACE.xxs,
-  },
-  cardTitle: {
-    flex: 1,
-  },
-  cardExercises: {
-    color: COLORS.textSecondary,
-    lineHeight: LINE_HEIGHTS.normal,
-    marginTop: SPACE.xxs,
-  },
-  startButton: {
-    position: 'absolute',
-    left: ROUTINE_LIST_SIZES.startButtonLeft,
-    right: ROUTINE_LIST_SIZES.startButtonRight,
-    bottom: ROUTINE_LIST_SIZES.startButtonBottom,
   },
   addBox: {
     height: ROUTINE_LIST_SIZES.addBoxHeight,

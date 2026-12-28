@@ -3,7 +3,7 @@ import type { LayoutChangeEvent, View } from 'react-native';
 import type { Gesture } from 'react-native-gesture-handler';
 import type Animated from 'react-native-reanimated';
 import type { SharedValue, useAnimatedRef } from 'react-native-reanimated';
-import type { DragListItem, RoutineSummary } from '@/types/routine';
+import type { DragListItem, RoutineHistory, RoutineSummary } from '@/types/routine';
 
 // Props of the routines components (components/routines/).
 
@@ -27,6 +27,9 @@ export interface FolderHeaderProps {
 
 export interface RoutineCardProps {
   routine: RoutineSummary;
+  history?: RoutineHistory; // none = never done
+  next: boolean; // the cycle's next routine
+  highlight: boolean; // a blue Start
   onPress: () => void;
   onStart: () => void;
   onMore: () => void;
