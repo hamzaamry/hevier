@@ -18,7 +18,7 @@ export function Shade({ width, height, from, style }: ShadeProps) {
     <Svg style={style} width={width} height={height}>
       <Defs>
         <LinearGradient id={id} x1="0" y1={from === 'top' ? '0' : '1'} x2="0" y2={from === 'top' ? '1' : '0'}>
-          <Stop offset="0" stopColor={COLORS.black} stopOpacity={0.45} />
+          <Stop offset="0" stopColor={COLORS.black} stopOpacity={0.6} />
           <Stop offset="1" stopColor={COLORS.black} stopOpacity={0} />
         </LinearGradient>
       </Defs>
