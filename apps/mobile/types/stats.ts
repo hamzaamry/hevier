@@ -1,5 +1,6 @@
 import type { PERIODS } from '@/constants/periods';
 import type { BODY_VIEWS, PUSH_PULL_SIDES, RECOVERY_STATES } from '@/constants/stats';
+import type { MediaItem } from '@/types/workout';
 import type { BodyPart, MuscleGroup, RadarMuscle } from '@/types/muscles';
 
 // One logged set with what the statistics need (db/stats/statSets.ts).
@@ -34,6 +35,22 @@ export interface MuscleCount {
   sets: number;
 }
 
+// An exercise and the sets it gave a muscle.
+export interface ExerciseSets {
+  exerciseId: string;
+  name: string;
+  catalogueId: string | null;
+  sets: number;
+}
+
+// Statistics → Weak spots (lib/stats/weakSpots.ts).
+export interface WeakSpots {
+  weeks: Date[]; // Mondays, oldest first
+  rows: { muscle: MuscleGroup; sets: number[]; good: number }[]; // worst first
+  weakest: RadarMuscle[]; // the main muscles with the fewest good weeks,
+  good: number; // and how many that is
+}
+
 export interface SplitPart {
   part: BodyPart;
   percent: number;
@@ -47,16 +64,50 @@ export interface MainExercise {
   sets: number;
 }
 
+// Main exercises over a period: places won (+) or lost (-) since the one before.
+export interface RankedExercise extends MainExercise {
+  move: number | 'New' | 'Back' | null; // null: nothing to compare with
+}
+
+export interface LiftSet {
+  kg: number | null; // null: reps without weight
+  reps: number;
+}
+
+interface Lift {
+  key: string;
+  exerciseId: string;
+  name: string;
+  catalogueId: string | null;
+  media: MediaItem | null;
+  gym: string | null; // a gym's id, when the exercise was done at several
+}
+
+// The Monthly report (lib/stats/month.ts).
+export interface LiftChange extends Lift {
+  percent: number; // whole, of the estimated one-rep max or the reps
+  now: LiftSet;
+  before: LiftSet;
+}
+
+export interface HeavierLift extends Lift {
+  from: number; // kg
+  to: number;
+}
+
+export interface MonthDay {
+  titles: string[];
+  records: number;
+  volumeKg: number;
+  seconds: number;
+}
+
 // The Monthly Report for one month (lib/stats/stats.ts).
 export interface MonthReport {
   workouts: number;
-  durationSeconds: number;
   volumeKg: number;
   sets: number;
-  reps: number;
   days: Set<number>; // days of the month trained
-  topExercises: MainExercise[];
-  muscles: MuscleCount[];
 }
 
 // A range menu's period: one of PERIODS.
@@ -78,6 +129,17 @@ export type RecoveryState = (typeof RECOVERY_STATES)[number];
 export interface WeightComparison {
   count: number;
   name: string; // plural already when there are several
+}
+
+// The links on Statistics (lib/stats/links.ts): what they say and what their drawings show.
+export interface StatsLinks {
+  muscles: MuscleCount[];
+  load: PeriodLoad;
+  loadBefore: PeriodLoad | null;
+  weak: WeakSpots | null;
+  main: MainExercise | null;
+  days: Set<number>; // of this month
+  text: Record<'sets' | 'distribution' | 'weakSpots' | 'exercises' | 'monthly', string>;
 }
 
 // How much one set counts (lib/training/effort.ts).
@@ -105,9 +167,8 @@ export interface PeriodSummary {
 // What the Statistics body map shows: one of BODY_VIEWS (hard sets or recovery).
 export type BodyView = (typeof BODY_VIEWS)[number]['key'];
 
-// The Conditioning card (lib/training/conditioning.ts).
+// The cardio line on Statistics (lib/training/conditioning.ts).
 export interface Conditioning {
   thisWeek: number; // minutes, Monday to now
   metWeeks: number; // of the CARDIO_WEEKS_LOOKBACK full weeks before this one
-  gamesThisMonth: number;
 }

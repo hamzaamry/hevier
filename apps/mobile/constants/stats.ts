@@ -11,3 +11,11 @@ export const BODY_VIEWS = [
   { key: 'hard', label: 'Sets' },
   { key: 'recovery', label: 'Recovery' },
 ] as const;
+
+// Main exercises' pills.
+export const RANKING_PERIODS = [
+  { key: 'month', label: '30 days', days: 30 },
+  { key: 'quarter', label: '3 months', days: 91 },
+  { key: 'year', label: 'Year', days: 365 },
+  { key: 'all', label: 'All time', days: null },
+] as const;

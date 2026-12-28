@@ -24,9 +24,11 @@ export const LOG_WORKOUT_LIMITS = {
   repsLeftChoices: [0, 1, 2, 3, 4], // 4 = "4+"
 };
 
-// app/statistics/monthly.tsx
-export const MONTHLY_REPORT_LIMITS = {
-  shownMuscles: 6, // "Sets per muscle" bars
+// app/statistics/
+export const STATISTICS_LIMITS = {
+  lifts: 12, // bars on the Monthly report
+  topExercises: 3, // big on Main exercises; per muscle on Weak spots
+  linkBars: 6,
 };
 
 // components/charts/ProgressChart.tsx

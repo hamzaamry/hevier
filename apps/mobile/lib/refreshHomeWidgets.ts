@@ -1,4 +1,4 @@
-import { groupColors, recoveryView } from '@/components/body/BodyFigure';
+import { RECOVERY_COLORS, groupColors, recoveryShades } from '@/components/body/bodyColors';
 import { recoverySteps, widgetData } from './homeWidgets';
 import { recovery, setEfforts, startMsOf } from '@/lib/training/effort';
 import { getProfile } from '@/db/profile/profile';
@@ -18,7 +18,7 @@ export async function refreshHomeWidgets(): Promise<void> {
     const recent = sets.filter((s) => now.getTime() - startMsOf(s) <= 8 * MS_PER_DAY);
     const efforts = setEfforts(recent);
     const steps = recoverySteps(
-      (t) => Object.fromEntries(groupColors(recoveryView(recovery(recent, efforts, t)).shades)),
+      (t) => Object.fromEntries(groupColors(recoveryShades(recovery(recent, efforts, t), RECOVERY_COLORS))),
       now
     );
     updateHomeWidgets(widgetData(profile.sessions, cycle, steps, now));

@@ -4,7 +4,7 @@ import { RADAR_MUSCLES } from '@/constants/muscles';
 
 vi.mock('@/db/client', () => ({ getDb: async () => null }));
 vi.mock('expo-crypto', () => ({ randomUUID: () => 'id' }));
-const { RINGS, periodLoad, periodSummary, radarScale, setsPerWorkout } = await import(
+const { periodLoad, periodSummary, radarScale } = await import(
   './distribution'
 );
 type StatSet = import('@/types/stats').StatSet;
@@ -41,8 +41,7 @@ describe('muscle distribution radar', () => {
     expect(Object.keys(load.perWeek)).toEqual([...RADAR_MUSCLES]);
   });
 
-  it('rings at the zone limits; the edge is 10 unless a muscle goes past it', () => {
-    expect(RINGS).toEqual([3, 4]);
+  it('the edge is 10 unless a muscle goes past it', () => {
     const quiet = periodLoad([], [], new Date(2026, 9, 5), new Date(2026, 9, 19));
     expect(radarScale(quiet)).toBe(10);
     const busy = { ...quiet, perWeek: { ...quiet.perWeek, Chest: 14.3 } };
@@ -62,10 +61,5 @@ describe('muscle distribution radar', () => {
       volumeKg: 2 * 100 * 5,
       sets: 3,
     });
-  });
-
-  it('sets per workout', () => {
-    expect(setsPerWorkout({ workouts: 13, durationSeconds: 0, volumeKg: 0, sets: 119 })).toBeCloseTo(9.15);
-    expect(setsPerWorkout({ workouts: 0, durationSeconds: 0, volumeKg: 0, sets: 0 })).toBe(0);
   });
 });

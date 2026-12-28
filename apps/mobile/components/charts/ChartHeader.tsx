@@ -13,7 +13,7 @@ export function ChartHeader({ children, ranges, range, onRange }: ChartHeaderPro
   const [open, setOpen] = useState(false);
   return (
     <View style={styles.row}>
-      <Text style={styles.summary} numberOfLines={1}>
+      <Text style={styles.summary} numberOfLines={2}>
         {children}
       </Text>
       <Pressable style={styles.rangeButton} onPress={() => setOpen(true)} hitSlop={HIT_SLOPS.md}>

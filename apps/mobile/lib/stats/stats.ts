@@ -134,31 +134,18 @@ export function mainExercises(sets: StatSet[]): MainExercise[] {
 export function monthReport(sets: StatSet[], year: number, month: number, throughDay?: number): MonthReport {
   const end = throughDay ? new Date(year, month, throughDay + 1) : new Date(year, month + 1, 1);
   const inMonth = between(sets, new Date(year, month, 1), end > new Date(year, month + 1, 1) ? new Date(year, month + 1, 1) : end);
-  const workouts = new Map<string, number>();
+  const workouts = new Set<string>();
   let volumeKg = 0;
-  let reps = 0;
   const days = new Set<number>();
   for (const s of inMonth) {
-    workouts.set(s.workoutId, s.durationSeconds);
+    workouts.add(s.workoutId);
     volumeKg += setVolumeKg(s.weightKg, s.reps, s.bodyWeightKg);
-    reps += s.reps ?? 0;
     days.add(new Date(startMsOf(s)).getDate());
   }
   return {
     workouts: workouts.size,
-    durationSeconds: [...workouts.values()].reduce((a, b) => a + b, 0),
     volumeKg,
     sets: inMonth.length,
-    reps,
     days,
-    topExercises: mainExercises(inMonth).slice(0, 3),
-    muscles: setsPerMuscle(inMonth),
   };
-}
-
-// "+12%", "-5%", "" when there's nothing to compare with.
-export function change(now: number, before: number): string {
-  if (!before) return '';
-  const pct = Math.round(((now - before) / before) * 100);
-  return `${pct >= 0 ? '+' : ''}${pct}%`;
 }

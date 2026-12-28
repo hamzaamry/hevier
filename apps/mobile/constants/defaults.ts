@@ -25,6 +25,7 @@ export const CHART_DEFAULTS = {
   bodyWeightPeriod: PERIOD_LABELS.allTime, // Body chart (logged now and then)
   setCountPeriod: PERIOD_LABELS.last30Days, // Statistics → Set Count
   distributionPeriod: PERIOD_LABELS.last30Days, // Statistics → Muscle Distribution
+  exercisesPeriod: 'quarter', // Statistics → Main exercises (constants/stats.ts RANKING_PERIODS)
 } as const;
 
 // The view each screen opens on.

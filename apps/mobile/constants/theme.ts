@@ -42,11 +42,20 @@ export function withAlpha(color: string, alpha: number): string {
 // Clearly different blues; the top one vivid rather than near-navy.
 export const ZONE_COLORS = ['#B8DCFF', '#4DA8FF', '#0A66FF'] as const;
 
-// Body map: a muscle with nothing to show, and a workout's main / helper muscles.
-export const BODY_MAP_COLORS = {
-  base: '#C8C8C8',
-  primaryMuscle: '#2F8CFF',
-  secondaryMuscle: '#8CC4FF',
+// The Statistics pages (components/stats/).
+export const STATS_COLORS = {
+  top: ['#121213', '#26262A', '#414146'], // the grey behind the top of a page
+  chip: 'rgba(255, 255, 255, 0.12)', // buttons on it
+  web: 'rgba(255, 255, 255, 0.14)', // the radar's rings
+  edge: 'rgba(255, 255, 255, 0.18)', // a box's border
+  quiet: COLORS.iconMuted, // small text: textSecondary is too dark there
+  before: '#4A4E54', // the period before, on black
+  beforeTop: '#7C8894', // and on the grey
+  some: '#1D3F63', // a week with some sets, but not enough
+  webEdge: 'rgba(255, 255, 255, 0.28)', // the radar's outer ring
+  off: 'rgba(255, 255, 255, 0.25)', // an arrow that leads nowhere
+  day: '#5B6066', // a day without a workout, the line lifts start from
+  recovery: { ready: COLORS.primary, recovering: '#9CCBFA', fatigued: '#33363B' },
 };
 
 // The flame of a record: outside, middle, core. White on a blue row, blue on black.
@@ -172,9 +181,8 @@ export const TYPE = {
 
 // Statistics → Muscle distribution (components/stats/).
 export const DISTRIBUTION_COLORS = {
-  previous: COLORS.textSecondary, // last period's dashed outline
-  up: COLORS.success, // a rise on a card
+  previous: COLORS.iconMuted, // last period's dashed outline
   push: COLORS.primary,
-  pull: ZONE_COLORS[0], // the pale zone blue: clearly apart from push
+  pull: '#8CC4FF', // clearly apart from push
   warn: COLORS.caution, // the push / pull warning
 };

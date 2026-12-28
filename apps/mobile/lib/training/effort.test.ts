@@ -51,8 +51,8 @@ describe('effort', () => {
     expect(hard.get('Glutes')).toBeCloseTo(7.5);
   });
 
-  it('zones: under 3, 3, 4+ (rounded as shown)', () => {
-    expect([0, 1, 2.9, 2.96, 3, 3.9, 3.96, 4, 25].map(zoneOf)).toEqual([0, 1, 1, 2, 2, 2, 3, 3, 3]);
+  it('zones: under 4, 4+, 10+ (rounded as shown)', () => {
+    expect([0, 1, 3.9, 3.94, 3.96, 4, 9.9, 9.96, 25].map(zoneOf)).toEqual([0, 1, 1, 1, 2, 2, 2, 3, 3]);
   });
 
   it('recovery windows: ~1 set 30 h, 2–3 sets 48 h, 4+ sets 72 h', () => {

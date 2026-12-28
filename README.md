@@ -107,18 +107,21 @@ New versions are published by the maintainer: [how](CONTRIBUTING.md#releases).
 
 <table align="center">
   <tr>
-    <td align="center" valign="top"><img src="docs/images/screens/statistics.png" alt="Body graph: sets per muscle this week in research-based zones" width="230"><br><sub><b>Body graph</b> · sets per muscle this week</sub></td>
-    <td align="center" valign="top"><img src="docs/images/screens/distribution.png" alt="Muscle distribution radar, compared with the period before, and push/pull balance" width="230"><br><sub><b>Muscle distribution</b> · vs. the period before</sub></td>
-    <td align="center" valign="top"><img src="docs/images/screens/advanced-statistics.png" alt="Advanced statistics: all open, no subscription" width="230"><br><sub><b>Advanced statistics</b> · no lock icons</sub></td>
+    <td align="center" valign="top"><img src="docs/images/screens/statistics.png" alt="Statistics: the last 7 days on the body, in research-based zones" width="230"><br><sub><b>Body graph</b> · sets per muscle this week</sub></td>
+    <td align="center" valign="top"><img src="docs/images/screens/distribution.png" alt="Muscle distribution radar, compared with the period before, and which muscles go up or down" width="230"><br><sub><b>Muscle distribution</b> · vs. the period before</sub></td>
+    <td align="center" valign="top"><img src="docs/images/screens/weak-spots.png" alt="Weak spots: a square per week for each muscle, bright when it got enough sets" width="230"><br><sub><b>Weak spots</b> · the last 8 weeks</sub></td>
   </tr>
 </table>
 
-- **Body graph:** this week's sets per muscle, from below maintenance to growth
+- **Body graph:** the last 7 days' sets per muscle; tap a muscle or a day to see what's behind it
 - **Body log:** weight, tape measurements and progress photos, with an overlay to
   match your last pose and a before/after compare
 - **Recovery map:** what's ready to train, after [lifting and cardio](#cardio-counts-too)
-- **Muscle distribution** radar and **push / pull balance**, with a warning
-- **Monthly report** and set counts per muscle group
+- **Sets per muscle** against the period before, down to every exercise
+- **Muscle distribution** radar, which muscles go up or down, and **push / pull balance**, with a warning
+- **Weak spots:** how many of the last 8 weeks gave each muscle enough work
+- **Main exercises:** what you do most, and what climbed or fell
+- **Monthly report:** every lift against the month before, new heaviest weights, and your days
 
 <table>
 <tr>

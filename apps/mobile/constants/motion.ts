@@ -128,6 +128,19 @@ export const ROUTINE_DRAG_MOTION = {
   slotFadeMs: 120, // the outline where the card would land
 };
 
+// components/ui/Dropdown.tsx
+export const DROPDOWN_MOTION = {
+  openMs: 260,
+};
+
+// app/statistics/, components/stats/: the week plays back when Statistics opens.
+export const STATISTICS_MOTION = {
+  firstDayMs: 350,
+  dayMs: 450, // between two trained days
+  growMs: 600, // bars grow, the radar moves from the period before
+  weeksMs: 900, // Weak spots' weeks appear one after the other
+};
+
 // components/ui/SwipeToDelete.tsx
 export const SWIPE_TO_DELETE_MOTION = {
   settleMs: 180, // the row snaps open, closed or off after a swipe

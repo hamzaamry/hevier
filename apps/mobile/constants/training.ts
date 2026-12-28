@@ -15,14 +15,28 @@ export const SECONDARY_SHARE = 0.5; // a muscle that only helps counts half a se
 export const MAX_SETS_PER_SESSION = 12; // per muscle per workout; more is junk volume
 
 // --- Weekly zones (sets per muscle per week) --------------------------------
-// 3 sets a week kept muscle (Bickel 2011); 4 is the smallest weekly dose that
-// grew it (Pelland 2024). They describe where the lifter is; they must not
-// push for more volume.
+// 4 is the smallest weekly dose that grew muscle; past ~10 extra sets clearly give
+// less (Pelland 2024). They describe where the lifter is; they must not push for
+// more volume.
+export const GROWTH_SETS = 4;
 export const ZONES = [
-  { from: 0, label: 'Below maintenance', range: 'under 3 a week' },
-  { from: 3, label: 'Maintenance', range: '3 a week' },
-  { from: 4, label: 'Growth', range: '4+ a week' },
+  { from: 0, label: 'Under 4' },
+  { from: GROWTH_SETS, label: '4 or more, enough to grow' },
+  { from: 10, label: '10 sets or more' },
 ] as const;
+
+// --- Weak spots (lib/stats/weakSpots.ts) --------------------------------------
+export const WEAK_SPOTS = {
+  weeks: 8,
+  minWeeks: 2, // fewer full weeks say nothing
+  maxNames: 4, // more muscles than this become a number
+  middleShare: 3 / 8, // of good weeks: the middle blue
+  fullShare: 6 / 8,
+};
+
+// --- Up and down (Muscle distribution) ------------------------------------------
+export const TREND_WEEKS = 12;
+export const SAME_SETS = 0.3; // a change this small is no change
 
 // --- Recovery ----------------------------------------------------------------
 // After a workout each muscle it trained gets a window from the sets it got:
@@ -41,7 +55,7 @@ export const RECOVERY_WINDOWS = [
 // A muscle trained this recently, and recovered, shows as "ready".
 export const RECENTLY_TRAINED_DAYS = 7;
 
-// --- Conditioning card (lib/training/conditioning.ts) ----------------------------------
+// --- Cardio line (lib/training/conditioning.ts) ----------------------------------
 // WHO 2020: 75–150 min of vigorous activity a week, or twice that moderate.
 // Football is vigorous; other cardio counts as moderate, so half.
 export const WEEKLY_CARDIO_TARGET_MIN = 75;

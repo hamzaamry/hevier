@@ -1,104 +1,47 @@
-import { useCallback, useState } from 'react';
-import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
-import { Stack, useFocusEffect, useRouter } from 'expo-router';
+import { useMemo, useState } from 'react';
+import { StyleSheet } from 'react-native';
 
-import { ExerciseThumb } from '@/components/exercises/ExerciseThumb';
-import { InnerHeader } from '@/components/ui/InnerHeader';
-import { COLORS, TYPE } from '@/constants/theme';
-import { getStatSets } from '@/db/stats/statSets';
-import { mainExercises } from '@/lib/stats/stats';
-import { LAYOUT, SPACE } from '@/constants/layout';
-import { STATISTICS_EXERCISES_SIZES } from '@/constants/sizes';
-import { plural } from '@/lib/format/text';
-import type { MainExercise } from '@/types/stats';
-import { Screen } from '@/components/ui/Screen';
+import { RankRow } from '@/components/stats/RankRow';
+import { TopThree } from '@/components/stats/TopThree';
+import { EmptyState } from '@/components/ui/EmptyState';
+import { MetricPills } from '@/components/ui/MetricPills';
+import { SheetPage } from '@/components/ui/SheetPage';
+import { CHART_DEFAULTS } from '@/constants/defaults';
+import { SPACE } from '@/constants/layout';
+import { STATISTICS_LIMITS } from '@/constants/limits';
+import { RANKING_PERIODS } from '@/constants/stats';
+import { useStatSets } from '@/hooks/useStatSets';
+import { ranking } from '@/lib/stats/ranking';
+import type { RankedExercise } from '@/types/stats';
 
-// Statistics → Main exercises: every exercise
-// done, most workouts first, laid out like the exercise list; tapping one
-// opens its exercise page.
+const BIG = STATISTICS_LIMITS.topExercises;
+const keyOf = (e: RankedExercise) => e.exerciseId;
+const renderRow = ({ item, index }: { item: RankedExercise; index: number }) => <RankRow exercise={item} rank={index + BIG + 1} />;
+
+// Statistics → Main exercises: what was done most in a period, and who climbed or fell.
 export default function MainExercisesScreen() {
-  const router = useRouter();
-  const [exercises, setExercises] = useState<MainExercise[] | null>(null);
-
-  useFocusEffect(
-    useCallback(() => {
-      getStatSets().then((sets) => setExercises(mainExercises(sets)));
-    }, [])
-  );
-
-  const renderItem = useCallback(
-    ({ item, index }: { item: MainExercise; index: number }) => (
-      <Pressable
-        style={({ pressed }) => [styles.row, pressed && styles.pressed]}
-        onPress={() => router.push(`/exercises/${item.exerciseId}`)}>
-        <ExerciseThumb catalogueId={item.catalogueId} />
-        <View style={styles.text}>
-          <Text style={styles.name} numberOfLines={1}>
-            {item.name}
-          </Text>
-          <Text style={styles.detail}>
-            {item.workouts} {plural(item.workouts, 'workout')} · {item.sets} sets
-          </Text>
-        </View>
-        <Text style={styles.rank}>#{index + 1}</Text>
-      </Pressable>
-    ),
-    [router]
-  );
-
+  const loaded = useStatSets();
+  const [period, setPeriod] = useState<(typeof RANKING_PERIODS)[number]['key']>(CHART_DEFAULTS.exercisesPeriod);
+  const { days } = RANKING_PERIODS.find((p) => p.key === period)!;
+  const list = useMemo(() => loaded && ranking(loaded.sets, days, loaded.now), [loaded, days]);
   return (
-    <Screen>
-      <Stack.Screen options={{ headerShown: false }} />
-      <InnerHeader title="Main Exercises" />
-      <FlatList
-        data={exercises ?? []}
-        keyExtractor={exerciseKey}
-        contentContainerStyle={styles.list}
-        renderItem={renderItem}
-        // Rows are a fixed 64 tall.
-        getItemLayout={rowLayout}
-      />
-    </Screen>
+    <SheetPage
+      title="Main exercises"
+      top={
+        <>
+          <MetricPills options={RANKING_PERIODS} value={period} onChange={setPeriod} clear wrap style={styles.periods} />
+          {list && <TopThree exercises={list.slice(0, BIG)} />}
+        </>
+      }
+      list={{ data: list?.slice(BIG) ?? [], keyExtractor: keyOf, renderItem: renderRow }}>
+      {list?.length === 0 && <EmptyState message="No workouts in this period" />}
+    </SheetPage>
   );
-}
-
-function exerciseKey(e: MainExercise) {
-  return e.exerciseId;
-}
-
-function rowLayout(_: unknown, index: number) {
-  return { length: 64, offset: 64 * index, index };
 }
 
 const styles = StyleSheet.create({
-  list: {
-    paddingBottom: SPACE.xxxl,
-  },
-  row: {
-    height: STATISTICS_EXERCISES_SIZES.rowHeight,
-    paddingHorizontal: LAYOUT.screenMargin,
-    flexDirection: 'row',
-    alignItems: 'center',
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderColor: COLORS.separator,
-  },
-  pressed: {
-    opacity: 0.7,
-  },
-  text: {
-    flex: 1,
-    marginLeft: SPACE.lg,
-  },
-  name: {
-    ...TYPE.bodyMedium,
-  },
-  detail: {
-    marginTop: SPACE.xxs,
-    ...TYPE.small,
-    color: COLORS.textSecondary,
-  },
-  rank: {
-    ...TYPE.small,
-    color: COLORS.textSecondary,
+  periods: {
+    marginTop: SPACE.lg,
+    gap: SPACE.sm,
   },
 });

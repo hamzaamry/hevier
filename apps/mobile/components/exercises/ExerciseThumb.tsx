@@ -20,10 +20,11 @@ export const ExerciseThumb = memo(function ExerciseThumb({
   catalogueId,
   media,
   size = 40,
+  radius = size / 2,
   onCard = false,
 }: ExerciseThumbProps) {
   const drawings = useDrawings();
-  const circle = { width: size, height: size, borderRadius: size / 2 };
+  const circle = { width: size, height: size, borderRadius: radius };
   if (media?.kind === 'video') {
     return (
       <View style={[styles.placeholder, onCard && styles.onCard, circle]}>
