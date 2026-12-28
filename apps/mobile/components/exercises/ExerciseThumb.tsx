@@ -20,12 +20,13 @@ export const ExerciseThumb = memo(function ExerciseThumb({
   catalogueId,
   media,
   size = 40,
+  onCard = false,
 }: ExerciseThumbProps) {
   const drawings = useDrawings();
   const circle = { width: size, height: size, borderRadius: size / 2 };
   if (media?.kind === 'video') {
     return (
-      <View style={[styles.placeholder, circle]}>
+      <View style={[styles.placeholder, onCard && styles.onCard, circle]}>
         <Play size={size * 0.45} weight="fill" color={COLORS.text} />
       </View>
     );
@@ -33,7 +34,7 @@ export const ExerciseThumb = memo(function ExerciseThumb({
   const uri = media ? mediaUri(media.file) : catalogueId ? stillUri(mediaIdFor(catalogueId, drawings)) : null;
   if (!uri) {
     return (
-      <View style={[styles.placeholder, circle]}>
+      <View style={[styles.placeholder, onCard && styles.onCard, circle]}>
         <Barbell size={size * 0.55} color={COLORS.textSecondary} />
       </View>
     );
@@ -65,6 +66,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: COLORS.surface,
+  },
+  onCard: {
+    backgroundColor: COLORS.raised,
   },
   picture: {
     overflow: 'hidden',
