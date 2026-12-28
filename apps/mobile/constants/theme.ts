@@ -50,6 +50,17 @@ export const BODY_MAP_COLORS = {
   secondaryMuscle: '#8CC4FF',
 };
 
+// The Statistics pages (components/stats/).
+export const STATS_COLORS = {
+  top: ['#121213', '#26262A', '#414146'], // the grey behind the top of a page
+  chip: 'rgba(255, 255, 255, 0.12)', // buttons on it
+  web: 'rgba(255, 255, 255, 0.14)', // the radar's rings
+  edge: 'rgba(255, 255, 255, 0.18)', // a box's border
+  quiet: COLORS.iconMuted, // small text: textSecondary is too dark there
+  before: '#4A4E54', // the period before, on black
+  some: '#1D3F63', // a week with some sets, but not enough
+};
+
 // Personal-record medal and toast.
 export const PR_COLORS = {
   gold: '#E9A90B', // the record line in the toast

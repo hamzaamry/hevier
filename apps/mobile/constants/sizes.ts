@@ -261,13 +261,16 @@ export const PR_TOAST_SIZES = {
   closeBottom: -11,
 };
 
+// components/ui/RoundedSheet.tsx
+export const SHEET_CORNER = 32;
+
 // app/(tabs)/profile.tsx
 export const PROFILE_TAB_SIZES = {
   bar: 48, // under the status bar
   button: 36, // pencil, gear
   pill: 44,
   pillMaxFont: 1.2, // the largest text size on it
-  corner: 32, // the sheet's, and how far it covers the photo
+  corner: SHEET_CORNER, // how far the sheet covers the photo
   nameTop: 20, // from the sheet's top
   nameLine: 41,
   initials: 0.56, // of the photo's height

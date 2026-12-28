@@ -110,6 +110,17 @@ export const ROUTINE_DRAG_MOTION = {
   slotFadeMs: 120, // the outline where the card would land
 };
 
+// components/ui/Dropdown.tsx
+export const DROPDOWN_MOTION = {
+  openMs: 260,
+};
+
+// app/statistics/index.tsx: the week plays back when the page opens.
+export const STATISTICS_MOTION = {
+  firstDayMs: 350,
+  dayMs: 450, // between two trained days
+};
+
 // components/ui/SwipeToDelete.tsx
 export const SWIPE_TO_DELETE_MOTION = {
   settleMs: 180, // the row snaps open, closed or off after a swipe
