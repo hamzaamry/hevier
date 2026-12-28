@@ -43,6 +43,7 @@ export interface WorkoutRecord {
   exerciseId: string;
   kind: RecordKind;
   value: number; // kg, reps, seconds or km
+  previous: number | null; // the best before this workout; null = this measure is new
 }
 
 // The PR toast while logging (components/workout/PrToast.tsx).

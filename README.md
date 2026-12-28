@@ -310,4 +310,4 @@ See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) for the full list:
 - Exercise catalogue: [openGym](https://github.com/DuarteSantos8/openGym) (AGPL-3.0),
   partly from ExerciseDB via hasaneyldrm/exercises-dataset (MIT)
 - Body map: [MuscleMap](https://github.com/Jsplice/MuscleMap) (MIT)
-- Figtree font (SIL Open Font License), Phosphor icons (MIT), Lucide icon (ISC)
+- Figtree and Barlow Condensed fonts (SIL Open Font License), Phosphor icons (MIT), Lucide icon (ISC)

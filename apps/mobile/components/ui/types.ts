@@ -120,12 +120,6 @@ export interface SheetOptionProps {
   onPress: () => void;
 }
 
-export interface ConfettiPieceProps {
-  piece: Piece;
-  fall: number;
-  clock: SharedValue<number>;
-}
-
 export interface ConfirmDialogProps {
   visible: boolean;
   message: string;
@@ -262,17 +256,6 @@ export interface WheelPickerProps {
   onChange: (index: number) => void;
   width?: number;
   flex?: number;
-}
-
-export interface Piece {
-  x: number; // start x
-  drift: number; // sideways travel while falling
-  width: number;
-  height: number;
-  color: string;
-  delay: number;
-  duration: number;
-  spin: number; // degrees over the fall
 }
 
 export interface SearchFieldProps {

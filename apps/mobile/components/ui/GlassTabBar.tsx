@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo } from 'react';
 import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { usePathname } from 'expo-router';
 import { useTabTrigger } from 'expo-router/ui';
 import * as Haptics from 'expo-haptics';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
@@ -83,8 +84,10 @@ export function GlassTabBar({ page }: GlassTabBarProps) {
   // For a tab opened any other way: back, or a link from another page.
   useEffect(() => {
     moveLens(selected);
-    openTabBar();
   }, [selected, moveLens]);
+  // A new page starts with the bar open, or a page too short to scroll could never open it.
+  const path = usePathname();
+  useEffect(openTabBar, [path]);
 
   useEffect(() => {
     small.set(withSpring(shrunk ? 1 : 0, TAB_BAR_MOTION.shrink));
@@ -161,7 +164,7 @@ export function GlassTabBar({ page }: GlassTabBarProps) {
             <Animated.View style={[styles.faces, filledStyle]}>{faces(true)}</Animated.View>
           </Animated.View>
           {shrunk ? (
-            <Pressable style={styles.target} onPress={openTabBar} accessibilityRole="button" accessibilityLabel={TAB_LABELS.open} />
+            <Pressable style={styles.target} onPress={openTabBar} accessibilityRole="button" accessibilityLabel={`${TAB_LABELS[TABS[selected].name]}. ${TAB_LABELS.open}`} />
           ) : (
             TABS.map(({ name }, i) => (
               <TabButton key={name} name={name} index={i} selected={i === selected} onTouch={moveLens} />

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Circle, Path, Text as SvgText } from 'react-native-svg';
+import Svg, { Circle, Path } from 'react-native-svg';
 import { X } from 'phosphor-react-native/src/icons/X';
 
 import { ExerciseThumb } from '@/components/exercises/ExerciseThumb';
@@ -19,8 +19,7 @@ const MEDAL = PR_COLORS.medal;
 const RIBBON = PR_COLORS.ribbon;
 
 // The medal: a gold disc over two ribbon tails. Pops in when the set is ticked.
-// With `label` ("PR") written on the disc, as on the "Nice work!" cards.
-export function Medal({ size = 28, label }: MedalProps) {
+export function Medal({ size = 28 }: MedalProps) {
   const [scale] = useState(() => new Animated.Value(0));
   useEffect(() => {
     Animated.spring(scale, { toValue: 1, ...PR_TOAST_MOTION.medalSpring, useNativeDriver: true }).start();
@@ -31,11 +30,6 @@ export function Medal({ size = 28, label }: MedalProps) {
         <Path d="M8.2 13.5 L4.6 21.2 L7.6 20.6 L9.4 23 L12 16.6 Z" fill={RIBBON} />
         <Path d="M15.8 13.5 L19.4 21.2 L16.4 20.6 L14.6 23 L12 16.6 Z" fill={RIBBON} />
         <Circle cx={12} cy={9.2} r={7.6} fill={MEDAL} />
-        {label && (
-          <SvgText x={12} y={11.6} fontSize={6.6} fontWeight="bold" fill={PR_COLORS.ink} textAnchor="middle">
-            {label}
-          </SvgText>
-        )}
       </Svg>
     </Animated.View>
   );

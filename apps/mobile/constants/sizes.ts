@@ -251,16 +251,6 @@ export const NAME_DIALOG_SIZES = {
   inputHeight: 52.9,
 };
 
-// app/nice-work.tsx
-export const NICE_WORK_SIZES = {
-  partyRight: 16,
-  partyWidth: 46,
-  partyHeight: 46,
-  dotWidth: 7,
-  dotHeight: 7,
-  doneHeight: 47.7,
-};
-
 // components/charts/PeriodNav.tsx
 export const PERIOD_NAV_SIZES = {
   rowHeight: 48,
@@ -377,18 +367,6 @@ export const SELECT_GYM_SIZES = {
 // app/settings.tsx
 export const SETTINGS_SIZES = {
   sectionHeight: 53,
-};
-
-// components/ShareCards.tsx
-export const SHARE_CARDS_SIZES = {
-  radarLabelWidth: 100,
-  weekCellHeight: 26,
-  tickWidth: 24,
-  tickHeight: 24,
-  noTickWidth: 14,
-  noTickHeight: 14,
-  weekCell: 31,
-  radarHalfWedge: 22, // degrees
 };
 
 // app/statistics/index.tsx

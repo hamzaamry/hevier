@@ -68,7 +68,6 @@ export interface MediaStripProps {
 
 export interface MedalProps {
   size?: number;
-  label?: string;
 }
 
 export interface PrToastProps {

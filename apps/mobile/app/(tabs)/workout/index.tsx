@@ -57,6 +57,7 @@ export default function WorkoutTab() {
   const routineById = useMemo(() => (overview ? routinesById(overview) : new Map<string, RoutineSummary>()), [overview]);
   const { drag, overlay, scrollRef, listRef } = useRoutineDrag({
     items,
+    covered: paddingBottom,
     // Shown in its new place at once, then saved.
     onDrop: (routineId, folderId, index) => {
       setOverview((o) => (o ? movedOverview(o, routineId, folderId, index) : o));

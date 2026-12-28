@@ -3,6 +3,7 @@
   "main": "expo-router/entry",
   "version": "1.0.0",
   "dependencies": {
+    "@expo-google-fonts/barlow-condensed": "^0.4.1",
     "@expo-google-fonts/figtree": "^0.4.1",
     "@hevier/catalogue": "workspace:*",
     "@hevier/shared": "workspace:*",

@@ -138,8 +138,7 @@ export const SECONDARY_WORD_OF: Partial<Record<MuscleGroup, string>> = {
   Quadriceps: 'quadriceps',
 };
 
-// The "Nice work!" radar card's body parts (lib/stats/stats.ts), clockwise from the
-// right.
+// The parts of the body muscles belong to (lib/stats/stats.ts).
 export const BODY_PARTS = ['Chest', 'Arms', 'Core', 'Shoulders', 'Back', 'Legs'] as const;
 
 export const BODY_PART_OF: Partial<Record<MuscleGroup, BodyPart>> = {
