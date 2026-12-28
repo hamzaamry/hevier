@@ -17,7 +17,7 @@ const TIMES = 3;
 const STEP_MINUTES = 5;
 
 // How long a routine usually takes: the middle one of its last 3 times (cards newest first).
-export function usualMinutes(cards: WorkoutCardData[], title: string): number | null {
+export function usualMinutes(cards: Pick<WorkoutCardData, 'title' | 'durationSeconds'>[], title: string): number | null {
   const minutes = cards
     .filter((c) => c.title === title && c.durationSeconds > 0)
     .slice(0, TIMES)

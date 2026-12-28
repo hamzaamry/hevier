@@ -1,5 +1,5 @@
 import { MS_PER_MINUTE } from '@/constants/time';
-import { startOfDay } from '@/lib/date';
+import { daysBetween, startOfDay } from '@/lib/date';
 import { plural } from '@/lib/format/text';
 import { shortDate } from '@/lib/format/date';
 
@@ -23,6 +23,20 @@ export function dayLabel(iso: string, now = new Date()): string {
   const t = new Date(iso);
   if (t >= new Date(now.getFullYear(), now.getMonth(), now.getDate())) return 'Today';
   return timeAgo(iso, now);
+}
+
+// "Today", "Yesterday", "8 days ago", then the date after a month: the routine cards.
+export function daysAgo(iso: string, now = new Date()): string {
+  const days = daysBetween(Date.parse(iso), now.getTime());
+  if (days < 1) return 'Today';
+  if (days === 1) return 'Yesterday';
+  return days <= 30 ? `${days} days ago` : shortDate(new Date(iso), now);
+}
+
+// "1 h 5 min", "45 min", "2 h": how long a routine usually takes.
+export function minutesLabel(minutes: number): string {
+  const hours = Math.floor(minutes / 60);
+  return [hours && `${hours} h`, minutes % 60 && `${minutes % 60} min`].filter(Boolean).join(' ');
 }
 
 // "1h 9min", "45min"

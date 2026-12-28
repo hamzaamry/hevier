@@ -67,6 +67,24 @@ describe('duplicateRoutine', () => {
   });
 });
 
+describe('getRoutineOverview', () => {
+  it('gives each routine its pictures in order and its planned sets, warm-ups left out', async () => {
+    raw.exec(`
+      UPDATE exercises SET catalogue_id = '0043' WHERE id = 'squat';
+      INSERT INTO routine_sets (id, routine_exercise_id, set_index, set_type) VALUES ('warm', 'ra1', 2, 'warmup');
+    `);
+    const { folders, unfiled } = await getRoutineOverview();
+    expect(folders[0].routines[0]).toMatchObject({
+      exercises: [
+        { name: 'Squat', catalogueId: '0043' },
+        { name: 'Leg Curl', catalogueId: null },
+      ],
+      sets: 3,
+    });
+    expect(unfiled[0]).toMatchObject({ exercises: [], sets: 0 });
+  });
+});
+
 describe('deleteRoutine', () => {
   it('removes its exercises and planned sets', async () => {
     await deleteRoutine('a');

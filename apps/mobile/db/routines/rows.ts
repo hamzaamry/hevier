@@ -16,6 +16,15 @@ export interface RoutineExerciseNameRow {
   name: string;
   folder_id: string | null;
   exercise: string | null;
+  catalogue_id: string | null;
+  sets: number;
+}
+
+// SELECT_ROUTINE_WORKOUT_TIMES
+export interface RoutineWorkoutTimeRow {
+  title: string;
+  start_time: string;
+  end_time: string | null;
 }
 
 // SELECT_NEXT_UNFILED_POSITION

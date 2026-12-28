@@ -12,6 +12,14 @@ export interface RoutineSummary {
   id: string;
   name: string;
   exerciseNames: string[];
+  exercises: { name: string; catalogueId: string | null }[]; // for their pictures
+  sets: number; // planned, warm-ups left out
+}
+
+// What the workouts named like a routine say about it (db/routines/history.ts).
+export interface RoutineHistory {
+  lastDone: string;
+  minutes: number | null; // usual length; null = never timed
 }
 
 // A folder's id and name, as made by createFolder (db/routines/folders.ts).

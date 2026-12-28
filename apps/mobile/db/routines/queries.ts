@@ -5,13 +5,22 @@
 // Every folder, top to bottom.
 export const SELECT_FOLDERS = 'SELECT id, name, collapsed FROM routine_folders ORDER BY position';
 
-// Every routine with its exercise names in order (a routine without exercises comes once, exercise null).
+// Every routine with its exercises in order (a routine without exercises comes once, exercise null)
+// and their planned sets, warm-ups left out.
 export const SELECT_ROUTINES_WITH_EXERCISES = `
-  SELECT r.id, r.name, r.folder_id, e.name AS exercise
+  SELECT r.id, r.name, r.folder_id, e.name AS exercise, e.catalogue_id,
+         (SELECT COUNT(*) FROM routine_sets rs WHERE rs.routine_exercise_id = re.id AND rs.set_type <> 'warmup') AS sets
   FROM routines r
   LEFT JOIN routine_exercises re ON re.routine_id = r.id
   LEFT JOIN exercises e ON e.id = re.exercise_id
   ORDER BY r.position, r.name, re.order_index`;
+
+// When every workout named like a routine started and ended, newest first.
+export const SELECT_ROUTINE_WORKOUT_TIMES = `
+  SELECT title, start_time, end_time
+  FROM workouts
+  WHERE title IN (SELECT name FROM routines)
+  ORDER BY start_time DESC`;
 
 // Fold or unfold one folder.
 export const UPDATE_FOLDER_COLLAPSED = 'UPDATE routine_folders SET collapsed = ? WHERE id = ?';

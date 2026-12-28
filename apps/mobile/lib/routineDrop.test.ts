@@ -33,7 +33,7 @@ describe('dropTarget', () => {
 });
 
 describe('drag list', () => {
-  const r = (id: string) => ({ id, name: id, exerciseNames: [] });
+  const r = (id: string) => ({ id, name: id, exerciseNames: [], exercises: [], sets: 0 });
   const overview: RoutineOverview = {
     folders: [
       { id: 'f1', name: 'Push', collapsed: false, routines: [r('A'), r('B')] },

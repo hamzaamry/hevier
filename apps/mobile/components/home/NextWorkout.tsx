@@ -7,6 +7,7 @@ import { Amount } from './Amount';
 import { Link } from './Link';
 import { Reveal } from './Reveal';
 import { COLORS, FONTS } from '@/constants/theme';
+import { minutesLabel } from '@/lib/format/feed';
 import { previousLabel, setValue } from '@/lib/format/setFormat';
 import { homeTextWidth } from '@/lib/home/layout';
 import { usePerHand } from '@/stores/perHand';
@@ -118,12 +119,6 @@ function Row({ exercise, name, best, at, scale: s, shown }: NextWorkoutProps['ex
       {best && <Amount text={format(exercise.type, best, perHand, unit)} size={18 * s} color={COLORS.text} />}
     </Animated.View>
   );
-}
-
-// "1 h 5 min", "45 min", "2 h"
-function minutesLabel(minutes: number): string {
-  const hours = Math.floor(minutes / 60);
-  return [hours && `${hours} h`, minutes % 60 && `${minutes % 60} min`].filter(Boolean).join(' ');
 }
 
 const styles = StyleSheet.create({
