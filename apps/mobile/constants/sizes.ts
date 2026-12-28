@@ -451,13 +451,18 @@ export const SYNC_SCAN_SIZES = {
 
 // components/ui/WorkoutPill.tsx
 export const WORKOUT_PILL_SIZES = {
-  workoutPillLeft: 12.4,
-  workoutPillRight: 12.4,
-  workoutPillHeight: 70.9,
-  pillButtonWidth: 46.6,
-  pillButtonHeight: 46.6,
-  pillDotWidth: 8.3,
-  pillDotHeight: 8.3,
+  margin: 12, // from the screen's edges
+  button: 44,
+};
+
+// components/ui/GlassTabBar.tsx, and the workout pill above it.
+export const TAB_BAR_SIZES = {
+  width: 270,
+  height: 60,
+  inset: 4, // between the bar's edge and the blue lens
+  icon: 26,
+  swell: 5, // how far the lens grows while a finger slides it
+  shrunkDrop: 7, // the icon moves down to the middle once its name is gone
 };
 
 // components/ui/TabHeader.tsx

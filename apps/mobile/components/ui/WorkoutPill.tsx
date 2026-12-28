@@ -1,52 +1,93 @@
-import { memo, useCallback, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { useRouter } from 'expo-router';
+import { memo, useCallback, useEffect, useRef, useState } from 'react';
+import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { useIsFocused, useRouter } from 'expo-router';
+import Animated, { useAnimatedStyle, useSharedValue, withDelay, withSpring } from 'react-native-reanimated';
 import { CaretUp } from 'phosphor-react-native/src/icons/CaretUp';
 import { TrashSimple } from 'phosphor-react-native/src/icons/TrashSimple';
 
 import { discardActiveWorkout, useActiveWorkoutSelect, useNow, useUntil } from '@/stores/activeWorkoutStore';
 import { ConfirmDialog } from './ConfirmDialog';
+import { Glass } from './Glass';
 import { clock, elapsedLabel } from '@/lib/format/duration';
 import { currentExerciseName, elapsedSeconds } from '@/lib/workout/activeWorkout';
 import { COLORS, TYPE } from '@/constants/theme';
 import { HIT_SLOPS, RADIUS, SPACE } from '@/constants/layout';
-import { ICON_SIZES, WORKOUT_PILL_SIZES } from '@/constants/sizes';
+import { TAB_BAR_MOTION } from '@/constants/motion';
+import { ICON_SIZES, TAB_BAR_SIZES, WORKOUT_PILL_SIZES } from '@/constants/sizes';
+import { useTabBarBottom } from '@/hooks/useTabBarSpace';
 import { secondsUntil } from '@/lib/date';
 import type { ActiveWorkout } from '@/types/workout';
-import type { PillTimeProps } from './types';
+import type { PillTimeProps, WorkoutPillProps } from './types';
 
-// The floating workout pill: it sits just above the tab bar, over the tab's
-// page, while a workout is running. Each tab screen draws it at its bottom
-// (Android's native tab bar has no room for it). ^ (or the text) reopens Log
-// Workout; the bin discards it after asking. Shows "Rest 02:45" during a rest.
-// It only follows what it shows (samePill), so typing in a set doesn't redraw it.
-export function WorkoutPill() {
+// The floating workout pill: glass like the tab bar, just above it while a workout runs, and
+// beside it once the bar is shrunk. ^ (or the text) reopens Log Workout; the bin discards it
+// after asking. Shows "Rest 02:45" during a rest. It only follows what it shows (samePill), so
+// typing in a set doesn't redraw it.
+export function WorkoutPill({ page, small }: WorkoutPillProps) {
   const router = useRouter();
   const workout = useActiveWorkoutSelect(wholeWorkout, samePill);
   const [discarding, setDiscarding] = useState(false);
   const resting = useUntil(workout?.restEndsAt ?? null);
   const open = useCallback(() => router.push('/log-workout'), [router]);
+  const { width: screen } = useWindowDimensions();
+  const bottom = useTabBarBottom();
+
+  // 0 inside the bar, 1 in its place. It leaves the bar once per workout, the first time the
+  // tabs are seen with it running.
+  const out = useSharedValue(0);
+  const seen = useIsFocused();
+  const started = workout?.startTime;
+  const shownFor = useRef<typeof started>(undefined);
+  useEffect(() => {
+    if (started === undefined) {
+      shownFor.current = undefined;
+      out.set(0);
+    } else if (seen && shownFor.current !== started) {
+      shownFor.current = started;
+      out.set(0);
+      out.set(withDelay(TAB_BAR_MOTION.splitDelayMs, withSpring(1, TAB_BAR_MOTION.split)));
+    }
+  }, [seen, started, out]);
+
+  const place = useAnimatedStyle(() => {
+    const s = small.get();
+    const o = out.get();
+    const beside = SPACE.lg + TAB_BAR_SIZES.height + SPACE.sm;
+    const left = WORKOUT_PILL_SIZES.margin + (beside - WORKOUT_PILL_SIZES.margin) * s;
+    const right = WORKOUT_PILL_SIZES.margin;
+    const barLeft = (screen - TAB_BAR_SIZES.width) / 2;
+    return {
+      left: barLeft + (left - barLeft) * o,
+      right: barLeft + (right - barLeft) * o,
+      bottom: bottom + (TAB_BAR_SIZES.height + SPACE.sm) * (1 - s) * o,
+      opacity: Math.min(1, o * 3),
+    };
+  });
+  const inside = useAnimatedStyle(() => ({ opacity: Math.min(1, Math.max(0, (out.get() - 0.5) * 2)) }));
+
   if (!workout) return null;
   return (
     <>
-      <View style={styles.workoutPill}>
-        <Pressable style={styles.pillButton} onPress={open} hitSlop={HIT_SLOPS.xs}>
-          <CaretUp size={ICON_SIZES.lg} color={COLORS.text} />
-        </Pressable>
-        <Pressable style={styles.pillText} onPress={open}>
-          <View style={styles.pillTitleRow}>
-            <View style={[styles.pillDot, resting && styles.pillDotRest]} />
-            <Text style={styles.pillTitle}>{resting ? 'Rest' : 'Workout'} </Text>
-            <PillTime workout={workout} resting={resting} />
-          </View>
-          <Text style={styles.pillExercise} numberOfLines={1}>
-            {(resting && workout.restExercise) || currentExerciseName(workout) || workout.title}
-          </Text>
-        </Pressable>
-        <Pressable style={styles.pillButton} onPress={() => setDiscarding(true)} hitSlop={HIT_SLOPS.xs}>
-          <TrashSimple size={ICON_SIZES.lg} color={DISCARD_RED} />
-        </Pressable>
-      </View>
+      <Animated.View style={[styles.workoutPill, place]}>
+        <Glass page={page} />
+        <Animated.View style={[styles.inside, inside]}>
+          <Pressable style={styles.pillButton} onPress={open} hitSlop={HIT_SLOPS.xs} accessibilityLabel="Open workout">
+            <CaretUp size={ICON_SIZES.lg} color={COLORS.text} />
+          </Pressable>
+          <Pressable style={styles.pillText} onPress={open}>
+            <View style={styles.pillTitleRow}>
+              <Text style={styles.pillTitle}>{resting ? 'Rest' : 'Workout'} </Text>
+              <PillTime workout={workout} resting={resting} />
+            </View>
+            <Text style={styles.pillExercise} numberOfLines={1}>
+              {(resting && workout.restExercise) || currentExerciseName(workout) || workout.title}
+            </Text>
+          </Pressable>
+          <Pressable style={styles.pillButton} onPress={() => setDiscarding(true)} hitSlop={HIT_SLOPS.xs} accessibilityLabel="Discard workout">
+            <TrashSimple size={ICON_SIZES.lg} color={COLORS.text} />
+          </Pressable>
+        </Animated.View>
+      </Animated.View>
       <ConfirmDialog
         visible={discarding}
         message="Are you sure you want to discard the workout in progress?"
@@ -92,49 +133,32 @@ function samePill(a: ActiveWorkout | null, b: ActiveWorkout | null) {
   );
 }
 
-const DISCARD_RED = COLORS.danger;
-
 const styles = StyleSheet.create({
-  // 12.4 from the screen edges, 71 tall, 8 above the tab bar (the bottom of the tab screen).
   workoutPill: {
     position: 'absolute',
-    left: WORKOUT_PILL_SIZES.workoutPillLeft,
-    right: WORKOUT_PILL_SIZES.workoutPillRight,
-    bottom: SPACE.sm,
-    height: WORKOUT_PILL_SIZES.workoutPillHeight,
-    borderRadius: RADIUS.pill,
-    paddingHorizontal: SPACE.sm,
+    height: TAB_BAR_SIZES.height,
+  },
+  inside: {
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: COLORS.surface,
-    elevation: 6,
+    paddingHorizontal: SPACE.sm,
   },
   pillButton: {
-    width: WORKOUT_PILL_SIZES.pillButtonWidth,
-    height: WORKOUT_PILL_SIZES.pillButtonHeight,
+    width: WORKOUT_PILL_SIZES.button,
+    height: WORKOUT_PILL_SIZES.button,
     borderRadius: RADIUS.pill,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: COLORS.raised,
+    backgroundColor: COLORS.glassButton,
   },
   pillText: {
     flex: 1,
-    marginLeft: SPACE.lg,
+    marginHorizontal: SPACE.md,
   },
   pillTitleRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginLeft: SPACE.xs,
-  },
-  pillDot: {
-    width: WORKOUT_PILL_SIZES.pillDotWidth,
-    height: WORKOUT_PILL_SIZES.pillDotHeight,
-    borderRadius: RADIUS.pill,
-    marginRight: SPACE.md,
-    backgroundColor: COLORS.done,
-  },
-  pillDotRest: {
-    backgroundColor: COLORS.primary,
   },
   pillTitle: {
     ...TYPE.calloutSemibold,
@@ -143,8 +167,7 @@ const styles = StyleSheet.create({
     ...TYPE.callout,
   },
   pillExercise: {
-    marginTop: SPACE.xxs,
     ...TYPE.callout,
-    color: COLORS.textSecondary,
+    color: COLORS.iconMuted,
   },
 });

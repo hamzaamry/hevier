@@ -64,8 +64,7 @@
           }
         }
       ],
-      "./plugins/withHevierRelease",
-      "./plugins/withHevierTabBar"
+      "./plugins/withHevierRelease"
     ],
     "experiments": {
       "typedRoutes": true

@@ -27,6 +27,7 @@ import { noop } from '@/lib/misc';
 import type { DragListItem, RoutineFolder, RoutineOverview, RoutineSummary } from '@/types/routine';
 import { Screen } from '@/components/ui/Screen';
 import { useScrolledDivider } from '@/hooks/useScrolledDivider';
+import { useTabBarSpace } from '@/hooks/useTabBarSpace';
 import { useAfterSheetClose } from '@/hooks/useAfterSheetClose';
 
 // The Workout tab: start a workout, the cycle, and the routines by folder.
@@ -35,6 +36,7 @@ export default function WorkoutTab() {
   const { start, dialog: startDialog } = useStartWorkout();
   const [overview, setOverview] = useState<RoutineOverview | null>(null);
   const { scrolled, onScroll } = useScrolledDivider();
+  const paddingBottom = useTabBarSpace();
   // Routine whose ⋯ sheet is open.
   const [menuRoutine, setMenuRoutine] = useState<RoutineSummary | null>(null);
   // Folder whose ⋯ sheet is open, the one waiting for delete confirmation, and the Create/Rename dialog.
@@ -185,7 +187,7 @@ export default function WorkoutTab() {
       <Animated.View ref={listRef} style={styles.list} collapsable={false} onLayout={drag.onListLayout}>
         <DragScrollView
           ref={scrollRef}
-          contentContainerStyle={styles.content}
+          contentContainerStyle={{ paddingBottom }}
           onContentSizeChange={drag.onContentSize}
           onScroll={onScroll}
           scrollEventThrottle={SCROLL_EVENTS.throttleMs}>
@@ -258,12 +260,8 @@ export default function WorkoutTab() {
 }
 
 const styles = StyleSheet.create({
-  // ~103dp of space under the last item when scrolled to the end.
   list: {
     flex: 1,
-  },
-  content: {
-    paddingBottom: 102.9,
   },
 
   startEmpty: {

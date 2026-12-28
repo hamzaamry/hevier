@@ -18,9 +18,9 @@ import { idKey, noop } from '@/lib/misc';
 import type { WorkoutCardData } from '@/types/feed';
 import type { Cycle } from '@/types/routine';
 import { Screen } from '@/components/ui/Screen';
-import { WorkoutPill } from '@/components/ui/WorkoutPill';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { useScrolledDivider } from '@/hooks/useScrolledDivider';
+import { useTabBarSpace } from '@/hooks/useTabBarSpace';
 import { useOnboardingGate } from '@/hooks/useOnboardingGate';
 
 // The Home feed: your own workouts as cards, newest first. No social
@@ -32,6 +32,7 @@ export default function HomeTab() {
   const [cycle, setCycle] = useState<Cycle | null>(null);
   const { start, dialog: startDialog } = useStartWorkout();
   const { scrolled, onScroll } = useScrolledDivider();
+  const paddingBottom = useTabBarSpace();
   useOnboardingGate();
 
   // "2h ago" is worked out from this, not from the (cached) cards: refreshed on every visit.
@@ -95,12 +96,12 @@ export default function HomeTab() {
           scrollEventThrottle={SCROLL_EVENTS.throttleMs}
           renderItem={renderItem}
           ListHeaderComponent={header}
+          contentContainerStyle={{ paddingBottom }}
           ListEmptyComponent={empty}
           {...LIST_RENDERING.feed}
           removeClippedSubviews
         />
       )}
-      <WorkoutPill />
       {menu}
       {startDialog}
     </Screen>

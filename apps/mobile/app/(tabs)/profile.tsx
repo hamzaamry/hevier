@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from 'react';
-import { FlatList, StyleSheet } from 'react-native';
+import { FlatList } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { Gear } from 'phosphor-react-native/src/icons/Gear';
 import { PencilSimple } from 'phosphor-react-native/src/icons/PencilSimple';
@@ -9,11 +9,9 @@ import { HeaderIconButton, TabHeader } from '@/components/ui/TabHeader';
 import { WorkoutCard } from '@/components/workout/WorkoutCard';
 import { useWorkoutMenu } from '@/components/workout/WorkoutMenu';
 import { Screen } from '@/components/ui/Screen';
-import { WorkoutPill } from '@/components/ui/WorkoutPill';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { ProfileHeader } from '@/components/profile/ProfileHeader';
 import { COLORS } from '@/constants/theme';
-import { SPACE } from '@/constants/layout';
 import { ICON_SIZES } from '@/constants/sizes';
 import { LIST_RENDERING } from '@/constants/limits';
 import { SCROLL_EVENTS } from '@/constants/motion';
@@ -22,6 +20,7 @@ import { getProfile } from '@/db/profile/profile';
 import { dayLabel } from '@/lib/format/feed';
 import { idKey } from '@/lib/misc';
 import { useScrolledDivider } from '@/hooks/useScrolledDivider';
+import { useTabBarSpace } from '@/hooks/useTabBarSpace';
 import { useProfilePhotoSheet } from '@/hooks/useProfilePhotoSheet';
 import type { WorkoutCardData } from '@/types/feed';
 import type { Profile } from '@/types/profile';
@@ -36,6 +35,7 @@ export default function ProfileTab() {
   const [workouts, setWorkouts] = useState<WorkoutCardData[]>([]);
   const { onAvatar, sheet: photoSheet } = useProfilePhotoSheet();
   const { scrolled, onScroll } = useScrolledDivider();
+  const paddingBottom = useTabBarSpace();
 
   // "Today" and the current week come from this, not from the (cached) data: refreshed on every visit.
   const [now, setNow] = useState(() => Date.now());
@@ -90,7 +90,7 @@ export default function ProfileTab() {
           data={workouts}
           keyExtractor={idKey}
           ListHeaderComponent={top}
-          contentContainerStyle={styles.list}
+          contentContainerStyle={{ paddingBottom }}
           onScroll={onScroll}
           scrollEventThrottle={SCROLL_EVENTS.throttleMs}
           renderItem={renderItem}
@@ -99,19 +99,11 @@ export default function ProfileTab() {
           removeClippedSubviews
         />
       )}
-
-      <WorkoutPill />
       {photoSheet}
       {menu}
     </Screen>
   );
 }
-
-const styles = StyleSheet.create({
-  list: {
-    paddingBottom: SPACE.xxl,
-  },
-});
 
 // Built once: an inline element would be a new ListEmptyComponent on every render.
 const empty = <EmptyState message="No workouts yet" />;

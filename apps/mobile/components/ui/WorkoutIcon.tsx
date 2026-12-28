@@ -1,8 +1,7 @@
 import Svg, { Path, Rect } from 'react-native-svg';
 import { ICON_SIZES } from '@/constants/sizes';
 
-// The dumbbell drawn for Hevier (Profile's "Exercises" tile). The tab bar
-// shows the same shape as an Android picture (plugins/android-res/drawable/tab_workout.xml).
+// The dumbbell drawn for Hevier (Profile's "Exercises" tile).
 export function WorkoutIcon({ color }: { color: string }) {
   return (
     <Svg
