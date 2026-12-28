@@ -46,8 +46,8 @@ export function buildRecap({ cards, sets, month, now }: RecapInput): RecapPage[]
 
   const pages: RecapPage[] = [{ key: 'title', words }];
   if (part) pages.push(part);
-  const then = cardsOf.get(index - 12)?.length ?? 0;
-  if (then > 0 && then < inMonth.length) pages.push({ key: 'lastYear', then, now: inMonth.length });
+  const before = cardsOf.get(index - 12)?.length ?? 0;
+  if (before > 0 && before < inMonth.length) pages.push({ key: 'lastYear', before, now: inMonth.length });
   const firsts = earlier.length > 0 ? firstTimes(index, compared, setsOf, inMonth) : null;
   if (firsts) pages.push(firsts);
   const run = longestRun(cards, index, compared.length > 0);
@@ -95,7 +95,7 @@ function firstTimes(
 // The longest run of days that ended in the month. One that went on belongs to the next.
 function longestRun(cards: WorkoutCardData[], index: number, compare: boolean): Extract<RecapPage, { key: 'run' }> | null {
   const runs: string[][] = [];
-  for (const day of [...new Set(cards.map((c) => dayKey(new Date(c.startTime))))].sort()) {
+  for (const day of [...new Set(cards.map((c) => dayKey(new Date(c.startTime))))].sort((a, b) => a.localeCompare(b))) {
     const run = runs.at(-1);
     if (run && run.at(-1) === dayKeyBefore(day)) run.push(day);
     else runs.push([day]);

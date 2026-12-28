@@ -35,7 +35,7 @@ export type RecapGoal =
 export type RecapPage =
   | { key: 'title'; words: string[] }
   | { key: 'part'; part: BodyPart; sets: number; last: number }
-  | { key: 'lastYear'; then: number; now: number }
+  | { key: 'lastYear'; before: number; now: number }
   | { key: 'firsts'; exercises: RecapExercise[]; different: number | null } // null = not the most in a month
   | { key: 'run'; days: string[]; ever: 'ties' | 'beats' | null } // dayKeys
   | { key: 'photo'; file: string; startTime: string }

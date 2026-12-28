@@ -32,9 +32,9 @@ export function partText({ sets, part, last }: Page<'part'>, month: RecapMonth):
 }
 
 // Under last year's number, and under this year's.
-export function lastYearText({ then }: Page<'lastYear'>, month: RecapMonth): [string, string] {
+export function lastYearText({ before }: Page<'lastYear'>, month: RecapMonth): [string, string] {
   const name = monthName(month);
-  const workouts = plural(then, 'workout');
+  const workouts = plural(before, 'workout');
   if (month.finished) return [`${workouts} in ${name} ${month.year - 1}`, `in ${name} ${month.year}`];
   return [`${workouts} last ${name}`, `this ${name}`];
 }
@@ -89,8 +89,8 @@ export function pageSummary(page: RecapPage, month: RecapMonth): string {
       return `${big.toLowerCase()}. ${under}`;
     }
     case 'lastYear': {
-      const [before, after] = lastYearText(page, month);
-      return `${page.then} ${before}, ${page.now} ${after}`;
+      const [was, is] = lastYearText(page, month);
+      return `${page.before} ${was}, ${page.now} ${is}`;
     }
     case 'firsts':
       return `${page.exercises.length} ${firstsText(page).join(' ')}`;

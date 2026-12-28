@@ -25,7 +25,7 @@ export function LastYear({ page, month }: RecapPageProps<'lastYear'>) {
     <View style={[shared.fill, { backgroundColor: C.paper }]}>
       <View style={[recap.at, styles.before, { top: top + HEAD }]}>
         <Caps size={BEFORE} color={C.ink}>
-          {String(page.then)}
+          {String(page.before)}
         </Caps>
         <Words color={C.ink} size={size}>
           {before}
@@ -35,7 +35,7 @@ export function LastYear({ page, month }: RecapPageProps<'lastYear'>) {
         <Words color={C.paper} size={size}>
           {after}
         </Words>
-        <CountUp to={page.now} from={page.then} ms={900} delay={1100} size={Math.min(fitSize(String(page.now), WIDTH - LEAN, 376), room / 0.7)} color={C.paper} />
+        <CountUp to={page.now} from={page.before} ms={900} delay={1100} size={Math.min(fitSize(String(page.now), WIDTH - LEAN, 376), room / 0.7)} color={C.paper} />
       </Move>
     </View>
   );

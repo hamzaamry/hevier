@@ -28,8 +28,8 @@ describe('recap text', () => {
   });
 
   it('names the years once the month is over', () => {
-    expect(lastYearText({ key: 'lastYear', then: 2, now: 14 }, now)).toEqual(['workouts last November', 'this November']);
-    expect(lastYearText({ key: 'lastYear', then: 1, now: 14 }, done)).toEqual(['workout in November 2025', 'in November 2026']);
+    expect(lastYearText({ key: 'lastYear', before: 2, now: 14 }, now)).toEqual(['workouts last November', 'this November']);
+    expect(lastYearText({ key: 'lastYear', before: 1, now: 14 }, done)).toEqual(['workout in November 2025', 'in November 2026']);
   });
 
   it('says how long the run is', () => {

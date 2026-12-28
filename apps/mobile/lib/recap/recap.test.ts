@@ -108,7 +108,7 @@ describe('the pages', () => {
 
   it('compares with the same month last year, only when this one has more', () => {
     const now = on('2026-11', [3, 10, 17]);
-    expect(page(recap([...on('2025-11', [4, 9]), ...now]), 'lastYear')).toEqual({ key: 'lastYear', then: 2, now: 3 });
+    expect(page(recap([...on('2025-11', [4, 9]), ...now]), 'lastYear')).toEqual({ key: 'lastYear', before: 2, now: 3 });
     expect(page(recap([...on('2025-11', [4, 9, 20]), ...now]), 'lastYear')).toBeUndefined();
     expect(page(recap(now), 'lastYear')).toBeUndefined();
   });
