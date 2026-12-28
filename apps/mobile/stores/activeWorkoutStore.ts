@@ -286,7 +286,7 @@ export function adjustRest(seconds: number) {
 
 // A finger slid along the rest bar: the end moves, the whole stays. Not once it is over.
 export function moveRest(seconds: number) {
-  updateActiveWorkout((w) =>
+  void updateActiveWorkout((w) =>
     w.restEndsAt === null || w.restEndsAt <= Date.now() ? w : { ...w, restEndsAt: w.restEndsAt + seconds * 1000 }
   );
 }
