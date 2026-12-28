@@ -107,6 +107,7 @@ const styles = StyleSheet.create({
   },
   cover: {
     marginTop: SPACE.md,
+    width: '100%', // with the margin alone, the ratio makes it narrower than the card
     aspectRatio: WORKOUT_CARD_SIZES.coverAspect,
     borderRadius: RADIUS.md,
     overflow: 'hidden',
