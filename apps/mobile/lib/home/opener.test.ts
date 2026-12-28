@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { MS_PER_DAY } from '@/constants/time';
 import type { CardExercise, CardSet, WorkoutCardData } from '@/types/feed';
-import { buildOpener } from './opener';
+import { buildOpener, tagWeight } from './opener';
 import { lastBest, shortNames, usualMinutes } from './next';
 
 const NOW = new Date(2026, 11, 28, 18);
@@ -176,6 +176,19 @@ describe('the opener', () => {
     expect(opener(cards).tags.map((t) => t.label)).toEqual(['Leg Press 130']);
   });
 
+  it('never shows two tags with the same name', () => {
+    const at = (name: string, weights: number[]) => weights.map((w) => lift(name, [set(w, 1)]));
+    const [bar, dumbbell] = [at('Curl (Barbell)', SQUAT), at('Curl (Dumbbell)', BENCH)];
+    const cards = history(bar).map((w, i) => ({ ...w, exercises: [bar[i], dumbbell[i]] }));
+    expect(opener(cards).tags.map((t) => t.label)).toEqual(['Curl 130']);
+  });
+
+  it('hides what converting kg leaves, not a real half pound', () => {
+    expect(tagWeight(110.23, 'lb')).toBe('110');
+    expect(tagWeight(182.5, 'lb')).toBe('182.5');
+    expect(tagWeight(62.25, 'kg')).toBe('62.25');
+  });
+
   it('keeps the workouts from before the line', () => {
     const o = opener([workout(new Date(2026, 5, 1), []), ...history(bench())]);
     expect(o.olderWorkouts).toEqual([new Date(2026, 5, 1).getTime()]);
@@ -187,6 +200,7 @@ describe('the next workout', () => {
   it('drops what is in brackets, unless two names would read the same', () => {
     expect(shortNames(['Upper 2 (back + chest)', 'Legs', '(rest)'])).toEqual(['Upper 2', 'Legs', '(rest)']);
     expect(shortNames(['Push (A)', 'Push (B)', 'Legs (A)'])).toEqual(['Push (A)', 'Push (B)', 'Legs']);
+    expect(shortNames(['Curl (Barbell)', 'Row (Cable)', 'Curl (Barbell)'])).toEqual(['Curl', 'Row', 'Curl']);
   });
 
   it('takes the median of its last 3 times, to 5 minutes', () => {
@@ -204,5 +218,14 @@ describe('the next workout', () => {
     ].reverse();
     expect(lastBest(cards, 'Bench')).toMatchObject({ weightKg: 75, reps: 8 });
     expect(lastBest(cards, 'Squat')).toBeNull();
+  });
+
+  it('takes the fastest of two equal distances, and the longest without one', () => {
+    const run = (distanceKm: number | null, durationSeconds: number | null): CardSet => ({ ...set(null, null), distanceKm, durationSeconds });
+    const best = (...sets: CardSet[]) => lastBest([workout(daysAgo(1), [lift('Run', sets)])], 'Run');
+    expect(best(run(5, 1500), run(5, 1800))).toMatchObject({ durationSeconds: 1500 });
+    expect(best(run(5, null), run(5, 1800))).toMatchObject({ durationSeconds: 1800 });
+    expect(best(run(5, 1500), run(6, 2400))).toMatchObject({ distanceKm: 6 });
+    expect(best(run(null, 60), run(null, 90))).toMatchObject({ durationSeconds: 90 });
   });
 });

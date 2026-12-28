@@ -55,22 +55,26 @@ function spring(ms: number) {
 
 // Home's first screen: the sentence, the line of the user's workouts and START on its tip.
 // `animate` plays it once from an empty screen, after `waitMs`; without it the finished picture shows.
-export const OpenerView = memo(function OpenerView({ opener, layout, width, animate, waitMs, routine, head, onStart }: OpenerViewProps) {
+export const OpenerView = memo(function OpenerView({ opener, layout, width, animate, waitMs, focused, routine, head, landed, onStart }: OpenerViewProps) {
   const { scale, height, sentence, start, line, tags } = layout;
   const still = useReducedMotion() || !animate;
-  const clock = useSharedValue(still ? END_MS : -waitMs);
+  const time = useSharedValue(still ? END_MS : -waitMs);
+  // Stops early, so only the dot is worked out while it runs.
+  const clock = useDerivedValue(() => Math.min(M.openedMs, time.get()));
+  const [over, setOver] = useState(false);
   // Counts frames, not time: a slow phone starting the app would skip most of the climb.
   const ticking = useFrameCallback(({ timeSincePreviousFrame }) => {
-    if (clock.get() < END_MS) clock.set(Math.min(END_MS, clock.get() + Math.min(M.frameMaxMs, timeSincePreviousFrame ?? 0)));
+    if (time.get() < END_MS) time.set(Math.min(END_MS, time.get() + Math.min(M.frameMaxMs, timeSincePreviousFrame ?? 0)));
   }, false);
   useEffect(() => {
-    if (still) clock.set(END_MS);
-    ticking.setActive(!still);
-  }, [clock, still, ticking]);
+    if (still) time.set(END_MS);
+    ticking.setActive(focused && !still && !over);
+  }, [time, still, focused, over, ticking]);
+  // `ticking` stays out of worklets: they freeze what they capture in dev, and it could not change any more.
   useAnimatedReaction(
-    () => clock.get() >= END_MS,
+    () => time.get() >= END_MS,
     (done) => {
-      if (done) scheduleOnRN(ticking.setActive, false);
+      if (done) scheduleOnRN(setOver, true);
     }
   );
 
@@ -82,11 +86,11 @@ export const OpenerView = memo(function OpenerView({ opener, layout, width, anim
   // At the tip while the line draws; then it runs up the line a few times.
   const dotSize = 12 * scale;
   const dot = useAnimatedStyle(() => {
-    const ms = clock.get();
+    const ms = time.get();
     const run = ms >= M.dotEveryMs ? (ms % M.dotEveryMs) / M.dotMs : 1;
     const running = run < 1 && ms < END_MS;
     const at = M.dotFrom + (1 - M.dotFrom) * Easing.inOut(Easing.cubic)(Math.min(1, run));
-    const x = running ? from + (start.x - from) * at : drawn.get();
+    const x = from + (start.x - from) * (running ? at : climb(between(ms, 0, M.drawMs)));
     return {
       opacity: running || ms < M.drawMs ? 1 : 0,
       transform: [{ translateX: x - dotSize / 2 }, { translateY: interpolate(x, xs, ys, 'clamp') - dotSize / 2 }],
@@ -99,6 +103,10 @@ export const OpenerView = memo(function OpenerView({ opener, layout, width, anim
     const t = between(clock.get(), M.startAtMs, M.ringMs);
     return { opacity: t === 0 ? 0 : 1 - t, transform: [{ scale: 0.9 + easeOut(t) }] };
   });
+  useAnimatedReaction(
+    () => between(clock.get(), M.startAtMs, M.ringMs),
+    (t) => landed.set(t)
+  );
   const under = useAnimatedStyle(() => ({ opacity: between(clock.get(), M.underAtMs, M.underMs) }));
 
   // Leaves START for the next workout, drawn by scrolling.
@@ -106,6 +114,10 @@ export const OpenerView = memo(function OpenerView({ opener, layout, width, anim
   const side = width - 30 * scale;
   const drop = height - start.y;
   const exitPath = `M${start.x} 0C${start.x + 80 * scale} 0 ${side} ${drop * 0.45} ${side} ${drop}`;
+  // Android keeps a bitmap as big as each Svg: only the part with the line in it.
+  const lineTop = Math.max(0, Math.floor(Math.min(...ys) - line.width));
+  const exitLeft = Math.floor(start.x - line.width);
+  const exitWidth = width - exitLeft;
 
   const label = `${opener.before}${opener.accent}${opener.after}`;
   const underWidth = 120 * scale;
@@ -116,14 +128,14 @@ export const OpenerView = memo(function OpenerView({ opener, layout, width, anim
   return (
     <View style={[styles.opener, { height, backgroundColor: layout.background }]}>
       <Reveal axis="x" width={start.x} height={height} shown={drawn}>
-        <Svg width={start.x} height={height}>
+        <Svg width={start.x} height={height - lineTop} viewBox={`0 ${lineTop} ${start.x} ${height - lineTop}`} style={{ marginTop: lineTop }}>
           <Path d={line.area} fill={line.fill} />
           <Path d={line.path} fill="none" stroke={line.color} strokeWidth={line.width} strokeLinecap="round" strokeLinejoin="round" />
         </Svg>
       </Reveal>
       <View style={[styles.exit, { top: start.y }]}>
         <Reveal axis="y" width={width} height={drop} shown={exit}>
-          <Svg width={width} height={drop}>
+          <Svg width={exitWidth} height={drop} viewBox={`${exitLeft} 0 ${exitWidth} ${drop}`} style={{ marginLeft: exitLeft }}>
             <Path d={exitPath} fill="none" stroke={line.color} strokeWidth={line.width} />
           </Svg>
         </Reveal>

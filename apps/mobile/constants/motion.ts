@@ -36,6 +36,7 @@ export const HOME_MOTION = {
   ringMs: 750,
   underAtMs: 1800, // the routine's name
   underMs: 300,
+  openedMs: 2600, // all but the dot is at rest
   dotEveryMs: 3600, // a dot runs up the line,
   dotMs: 900,
   dotRuns: 3, // then everything rests: nothing on Home loops for ever

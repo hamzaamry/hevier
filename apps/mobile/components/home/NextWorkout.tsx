@@ -1,7 +1,7 @@
 import { memo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { interpolate, useAnimatedStyle, useDerivedValue, type SharedValue } from 'react-native-reanimated';
-import Svg, { Circle, Path } from 'react-native-svg';
+import Svg, { Path } from 'react-native-svg';
 
 import { Amount } from './Amount';
 import { Link } from './Link';
@@ -18,9 +18,10 @@ const TITLE = { size: 36, min: 24, left: 22 };
 const FIRST_ROW = 178;
 const ROW = 58;
 const LINE_X = 36;
+const CURVE = 170; // the line's way over to the rows
 const LINKS_GAP = 70; // from the last row, once the line has turned back to the right
 const LINK = 40;
-const NO_ROWS = 58; // the links right under the title, above the tab bar
+const NO_ROWS = 58; // the links right under a one-line title, above the tab bar
 const GROWS = 1.2; // how much the phone's big text setting may grow a row
 
 export function nextWorkoutHeight(exercises: number, links: number, scale: number): number {
@@ -40,33 +41,47 @@ export const NextWorkout = memo(function NextWorkout(props: NextWorkoutProps) {
   const side = width - 30 * s;
   const left = LINE_X * s;
   const last = (FIRST_ROW + (exercises.length - 1) * ROW) * s;
-  const line = exercises.length
-    ? `M${side} 0C${side} ${150 * s} ${left} ${70 * s} ${left} ${170 * s}L${left} ${last}C${left} ${last + 70 * s} ${side} ${last + 10 * s} ${side} ${last + 110 * s}L${side} ${height}`
-    : `M${side} 0L${side} ${height}`;
+  const curve = CURVE * s;
+  const thick = 2.5 * s;
+  const dot = 12.5 * s;
 
   return (
     <View style={[styles.section, { height }]}>
       <Reveal axis="y" width={width} height={height} shown={shown}>
-        <Svg width={width} height={height}>
-          <Path d={line} fill="none" stroke={COLORS.primary} strokeWidth={2.5 * s} />
-          {exercises.map((_, i) => (
-            <Circle key={i} cx={left} cy={(FIRST_ROW + i * ROW) * s} r={5 * s} fill={COLORS.background} stroke={COLORS.white} strokeWidth={2.5 * s} />
-          ))}
-        </Svg>
+        {exercises.length ? (
+          // Straight parts are views: Android keeps a bitmap as big as each Svg.
+          <View style={{ height }}>
+            <Svg width={width} height={curve}>
+              <Path d={`M${side} 0C${side} ${150 * s} ${left} ${70 * s} ${left} ${curve}`} fill="none" stroke={COLORS.primary} strokeWidth={thick} />
+            </Svg>
+            <View style={[styles.line, { left: left - thick / 2, width: thick, top: curve - 1, height: last - curve + 2 }]} />
+            <Svg width={width} height={height - last} style={[styles.back, { top: last }]}>
+              <Path d={`M${left} 0C${left} ${70 * s} ${side} ${10 * s} ${side} ${110 * s}L${side} ${height - last}`} fill="none" stroke={COLORS.primary} strokeWidth={thick} />
+            </Svg>
+            {exercises.map((_, i) => (
+              <View
+                key={i}
+                style={[styles.dot, { left: left - dot / 2, top: (FIRST_ROW + i * ROW) * s - dot / 2, width: dot, height: dot, borderRadius: dot / 2, borderWidth: thick }]}
+              />
+            ))}
+          </View>
+        ) : (
+          <View style={[styles.line, { left: side - thick / 2, width: thick, top: 0, height }]} />
+        )}
       </Reveal>
       <Pressable style={{ height: exercises.length ? last + (ROW / 2) * s : undefined }} onPress={onOpen} disabled={name === null} accessibilityRole="button">
         <View style={{ marginTop: 9 * s, marginHorizontal: TITLE.left * s }}>
-          <Text allowFontScaling={false} numberOfLines={fits < TITLE.min ? 2 : 1} style={[styles.title, { fontSize: size, lineHeight: size * 1.15, letterSpacing: -0.032 * size }]}>
+          <Text allowFontScaling={false} numberOfLines={fits < TITLE.min && exercises.length ? 2 : 1} style={[styles.title, { fontSize: size, lineHeight: size * 1.15, letterSpacing: -0.032 * size }]}>
             {title}
           </Text>
-          {minutes !== null && (
+          {minutes !== null && exercises.length > 0 && (
             <Text maxFontSizeMultiplier={GROWS} style={[styles.minutes, { fontSize: 17 * s }]}>
               About {minutesLabel(minutes)}.
             </Text>
           )}
         </View>
-        {exercises.map(({ exercise, best }, i) => (
-          <Row key={i} exercise={exercise} best={best} at={(FIRST_ROW + i * ROW) * s} scale={s} shown={shown} />
+        {exercises.map(({ exercise, name: short, best }, i) => (
+          <Row key={i} exercise={exercise} name={short} best={best} at={(FIRST_ROW + i * ROW) * s} scale={s} shown={shown} />
         ))}
       </Pressable>
       <View style={[styles.links, { left: TITLE.left * s, bottom: exercises.length ? 0 : 24 * s }]}>
@@ -86,7 +101,7 @@ export const NextWorkout = memo(function NextWorkout(props: NextWorkoutProps) {
   );
 });
 
-function Row({ exercise, best, at, scale: s, shown }: NextWorkoutProps['exercises'][number] & { at: number; scale: number; shown: SharedValue<number> }) {
+function Row({ exercise, name, best, at, scale: s, shown }: NextWorkoutProps['exercises'][number] & { at: number; scale: number; shown: SharedValue<number> }) {
   const unit = useWeightUnit(exercise.id);
   const perHand = usePerHand(exercise.id) === true;
   const format = exercise.type === 'weight_reps' && best?.weightKg ? previousLabel : setValue;
@@ -98,7 +113,7 @@ function Row({ exercise, best, at, scale: s, shown }: NextWorkoutProps['exercise
   return (
     <Animated.View style={[styles.row, { top: at - (ROW / 2) * s, height: ROW * s, left: 66 * s, right: TITLE.left * s }, style]}>
       <Text maxFontSizeMultiplier={GROWS} numberOfLines={1} style={[styles.name, { fontSize: 18 * s }]}>
-        {exercise.name.replace(/ ?\([^()]*\)/g, '').trim() || exercise.name}
+        {name}
       </Text>
       {best && <Amount text={format(exercise.type, best, perHand, unit)} size={18 * s} color={COLORS.text} />}
     </Animated.View>
@@ -115,6 +130,19 @@ const styles = StyleSheet.create({
   section: {
     backgroundColor: COLORS.background,
     overflow: 'hidden',
+  },
+  line: {
+    position: 'absolute',
+    backgroundColor: COLORS.primary,
+  },
+  back: {
+    position: 'absolute',
+    left: 0,
+  },
+  dot: {
+    position: 'absolute',
+    backgroundColor: COLORS.background,
+    borderColor: COLORS.white,
   },
   title: {
     fontFamily: FONTS.bold,

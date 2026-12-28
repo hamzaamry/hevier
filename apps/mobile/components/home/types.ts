@@ -21,8 +21,10 @@ export interface OpenerViewProps {
   width: number;
   animate: boolean;
   waitMs: number; // before it plays
+  focused: boolean; // it waits while another screen covers Home
   routine: string | null; // the next one, under START
   head: SharedValue<number>; // how far down the page the line is drawn
+  landed: SharedValue<number>; // it sets this: 0 to 1 once START is on the tip
   onStart: () => void;
 }
 
@@ -33,7 +35,7 @@ export interface NextWorkoutProps {
   head: SharedValue<number>;
   name: string | null; // null: no cycle
   minutes: number | null;
-  exercises: { exercise: CycleExercise; best: CardSet | null }[];
+  exercises: { exercise: CycleExercise; name: string; best: CardSet | null }[];
   skipTo: string | null;
   onOpen: () => void;
   onSkip: () => void;

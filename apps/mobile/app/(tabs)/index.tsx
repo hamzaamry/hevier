@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AppState, FlatList, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
-import { useIsFocused, useRouter } from 'expo-router';
+import { useIsFocused, useNavigation, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import Animated, {
   Easing,
@@ -27,11 +27,13 @@ import { SPACE } from '@/constants/layout';
 import { COLORS, TYPE } from '@/constants/theme';
 import { getWorkoutCards } from '@/db/feed/cards';
 import { loadOpener } from '@/db/home/opener';
+import { needsOnboarding } from '@/db/onboarding/onboarding';
 import { getCycle, skipCycle } from '@/db/rotation/cycle';
 import { useOnboardingGate } from '@/hooks/useOnboardingGate';
 import { useScrolledDivider } from '@/hooks/useScrolledDivider';
 import { useStartWorkout } from '@/hooks/useStartWorkout';
 import { useTabBarSpace } from '@/hooks/useTabBarSpace';
+import { daysBetween } from '@/lib/date';
 import { dayLabel, durationLabel } from '@/lib/format/feed';
 import { volumeLabel } from '@/lib/format/weight';
 import { openerLayout } from '@/lib/home/layout';
@@ -50,13 +52,14 @@ interface HomeData {
   opener: Opener;
   workouts: WorkoutCardData[]; // newest first
   cycle: Cycle | null;
-  now: Date;
+  now: Date; // the same one all day, or every row would be drawn again on each visit
   plays: number; // how many times the opening has played: a new one starts it again
 }
 
 // Home: your strength as a line with START on its tip, the next workout, then every workout.
 export default function HomeTab() {
   const router = useRouter();
+  const navigation = useNavigation();
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const paddingBottom = useTabBarSpace();
@@ -76,18 +79,31 @@ export default function HomeTab() {
     const now = new Date();
     const read = ++reads.current;
     try {
-      const [opener, workouts, cycle] = await Promise.all([loadOpener(now), getWorkoutCards(), cycleOrNone()]);
+      const [opener, workouts, cycle, asking] = await Promise.all([
+        loadOpener(now),
+        getWorkoutCards(),
+        readCycle(),
+        read === 1 && needsOnboarding().catch(() => false), // its questions are about to cover Home
+      ]);
       // A slower, older read would bring back what changed since (a skipped routine).
       if (read !== reads.current) return;
+      // Covered, the opening would play unseen: Home reads again on the next visit.
+      if (asking || !navigation.isFocused()) return;
       const play = shouldPlay(workouts.length, away.current);
       away.current = 0;
       if (play) list.current?.scrollToOffset({ offset: 0, animated: false });
-      setData((old) => ({ opener, workouts, cycle, now, plays: (old?.plays ?? 0) + (play ? 1 : 0) }));
+      setData((old) => ({
+        opener,
+        workouts,
+        cycle: cycle === undefined ? (old?.cycle ?? null) : cycle,
+        now: old && daysBetween(old.now.getTime(), now.getTime()) === 0 ? old.now : now,
+        plays: (old?.plays ?? 0) + (play ? 1 : 0),
+      }));
     } catch (e) {
       console.warn('[home] load failed', e);
       setFailed(true);
     }
-  }, [list]);
+  }, [list, navigation]);
 
   // Read again on every visit, and when the app comes back to the front on Home.
   useEffect(() => {
@@ -135,10 +151,11 @@ export default function HomeTab() {
   );
   const scale = layout?.scale ?? 1;
   const workouts = data?.workouts;
-  const exercises = useMemo(
-    () => (cycle?.nextExercises ?? []).map((exercise) => ({ exercise, best: lastBest(workouts ?? [], exercise.id) })),
-    [cycle, workouts]
-  );
+  const exercises = useMemo(() => {
+    const routine = cycle?.nextExercises ?? [];
+    const short = shortNames(routine.map((e) => e.name));
+    return routine.map((exercise, i) => ({ exercise, name: short[i], best: lastBest(workouts ?? [], exercise.id) }));
+  }, [cycle, workouts]);
   const minutes = useMemo(() => (next && workouts ? usualMinutes(workouts, next.name) : null), [next, workouts]);
   const names = useMemo(() => shortNames(cycle?.routines.map((r) => r.name) ?? []), [cycle]);
   const name = cycle && names[cycle.next];
@@ -150,11 +167,14 @@ export default function HomeTab() {
   const scrollY = useScrollOffset(list);
   const startY = layout?.start.y ?? 0;
   const hasWorkouts = !!workouts?.length;
-  const drawsAll = still || !hasWorkouts; // too short a page to scroll through
+  const landed = useSharedValue(0);
   const listAt = Math.max(60 * scale, listTop - height);
   const head = useDerivedValue(() => {
     const y = scrollY.get();
-    return drawsAll ? Number.MAX_SAFE_INTEGER : y + interpolate(y, [0, listAt], [startY, height], 'clamp');
+    if (still) return Number.MAX_SAFE_INTEGER;
+    if (hasWorkouts) return y + interpolate(y, [0, listAt], [startY, height], 'clamp');
+    // Too short a page to scroll through: the line runs down it when START lands.
+    return landed.get() < 1 ? startY + landed.get() * (height - startY) : Number.MAX_SAFE_INTEGER;
   });
 
   // START's circle grows over the page, then Log Workout covers it.
@@ -184,14 +204,19 @@ export default function HomeTab() {
   // White icons can't be read on the white list.
   const [overWhite, setOverWhite] = useState(false);
   const [barOverWhite, setBarOverWhite] = useState(false);
+  const scrolledTo = useRef(0);
+  const seeWhite = useCallback(() => {
+    setOverWhite(hasWorkouts && scrolledTo.current > listTop - insets.top / 2);
+    setBarOverWhite(hasWorkouts && scrolledTo.current + height > listTop);
+  }, [listTop, insets.top, hasWorkouts, height]);
+  useEffect(seeWhite, [seeWhite]); // the list also moves without a scroll: Skip, another screen size
   const onScroll = useCallback(
     (e: NativeSyntheticEvent<NativeScrollEvent>) => {
       onListScroll(e);
-      const { y } = e.nativeEvent.contentOffset;
-      setOverWhite(y > listTop - insets.top / 2);
-      setBarOverWhite(hasWorkouts && y + height > listTop);
+      scrolledTo.current = e.nativeEvent.contentOffset.y;
+      seeWhite();
     },
-    [onListScroll, listTop, insets.top, hasWorkouts, height]
+    [onListScroll, seeWhite]
   );
   useEffect(() => {
     setTabBarOverWhite(focused && barOverWhite);
@@ -227,7 +252,7 @@ export default function HomeTab() {
   const first = data.workouts.at(-1);
   return (
     <View style={styles.page}>
-      {focused && <StatusBar style={overWhite && first ? 'dark' : 'light'} />}
+      {focused && <StatusBar style={overWhite ? 'dark' : 'light'} />}
       <Animated.FlatList
         ref={list}
         data={data.workouts}
@@ -244,8 +269,10 @@ export default function HomeTab() {
               width={width}
               animate={data.plays > 0}
               waitMs={data.plays === 1 ? HOME_MOTION.splashFadeMs : 0}
+              focused={focused}
               routine={name}
               head={head}
+              landed={landed}
               onStart={begin}
             />
             <NextWorkout
@@ -289,11 +316,11 @@ export default function HomeTab() {
   );
 }
 
-// START works without the cycle too: it opens the Workout tab.
-function cycleOrNone(): Promise<Cycle | null> {
+// undefined when it can't be read. START works without the cycle too: it opens the Workout tab.
+function readCycle(): Promise<Cycle | null | undefined> {
   return getCycle().catch((e) => {
     console.warn('[home] cycle failed', e);
-    return null;
+    return undefined;
   });
 }
 

@@ -1,9 +1,16 @@
 import type { CardSet, WorkoutCardData } from '@/types/feed';
 
-// "Upper 2 (back thickness + chest)" -> "Upper 2", unless two routines would read the same.
+// "Upper 2 (back thickness + chest)" -> "Upper 2"
+export function shortName(name: string): string {
+  return name.replace(/ ?\([^()]*\)/g, '').trim() || name;
+}
+
+// Short, unless two different names would read the same.
 export function shortNames(names: string[]): string[] {
-  const short = names.map((n) => n.replace(/ ?\([^()]*\)/g, '').trim() || n);
-  return short.map((n, i) => (short.indexOf(n) === short.lastIndexOf(n) ? n : names[i]));
+  return names.map((name) => {
+    const short = shortName(name);
+    return names.some((other) => other !== name && shortName(other) === short) ? name : short;
+  });
 }
 
 const TIMES = 3;
@@ -22,7 +29,7 @@ export function usualMinutes(cards: WorkoutCardData[], title: string): number | 
 }
 
 // The best set of the last time an exercise was done: heaviest, then most reps,
-// then longest and farthest for the ones without.
+// then farthest, then fastest (or longest without a distance).
 export function lastBest(cards: WorkoutCardData[], exerciseId: string): CardSet | null {
   for (const card of cards) {
     const sets = card.exercises.filter((e) => e.exerciseId === exerciseId).flatMap((e) => e.sets.filter((s) => s.setType !== 'warmup'));
@@ -32,9 +39,10 @@ export function lastBest(cards: WorkoutCardData[], exerciseId: string): CardSet 
 }
 
 function compareSets(a: CardSet, b: CardSet): number {
-  for (const key of ['weightKg', 'reps', 'distanceKm', 'durationSeconds'] as const) {
+  for (const key of ['weightKg', 'reps', 'distanceKm'] as const) {
     const diff = (a[key] ?? 0) - (b[key] ?? 0);
     if (diff !== 0) return diff;
   }
-  return 0;
+  const longer = (a.durationSeconds ?? 0) - (b.durationSeconds ?? 0);
+  return a.distanceKm && a.durationSeconds && b.durationSeconds ? -longer : longer;
 }

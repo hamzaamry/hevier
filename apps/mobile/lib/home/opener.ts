@@ -1,4 +1,6 @@
 import { daysBetween, startOfMonth } from '@/lib/date';
+import type { WeightUnit } from '@/lib/format/weightUnit';
+import { shortName } from '@/lib/home/next';
 import { epley1RM } from '@/lib/stats/records';
 import type { CardExercise, WorkoutCardData } from '@/types/feed';
 import type { LinePoint, Opener, OpenerTag } from '@/types/home';
@@ -139,18 +141,23 @@ function strengthAt(lift: Compared, at: number): number {
 function tagsOf(lifts: Compared[], points: LinePoint[], weightText: (exerciseId: string, kg: number) => string): OpenerTag[] {
   return [...lifts]
     .sort((a, b) => b.gain - a.gain)
-    // A machine used at two gyms is two lifts, but one name.
-    .filter((lift, i, all) => all.findIndex((l) => l.exerciseId === lift.exerciseId) === i)
+    // One tag per name: a machine used at two gyms is two lifts, and so are two kinds of curl.
+    .filter((lift, i, all) => all.findIndex((l) => shortName(l.name) === shortName(lift.name)) === i)
     .flatMap((lift) => {
-      const name = lift.name.replace(/ ?\([^()]*\)/g, '').trim();
+      const name = shortName(lift.name);
       const top = lift.sessions.reduce((a, b) => (b.weightKg > a.weightKg ? b : a), lift.sessions[0]);
       // First lifted after the start it is compared with: more reps alone get no tag.
       const heavier = lift.sessions.indexOf(top) >= lift.startSessions;
-      if (!name || name.length > TAG_NAME_MAX || lift.gain <= 1 || !heavier) return [];
+      if (name.length > TAG_NAME_MAX || lift.gain <= 1 || !heavier) return [];
       const point = points.find((p) => p.at === top.at)!;
       return [{ label: `${name} ${weightText(lift.exerciseId, top.weightKg)}`, ...point }];
     })
     .slice(0, TAGS);
+}
+
+// A weight logged in kg turns into 110.23 lb: shown whole. A real 182.5 lb stays.
+export function tagWeight(weight: number, unit: WeightUnit): string {
+  return String(unit === 'lb' && weight % 0.5 !== 0 ? Math.round(weight) : weight);
 }
 
 // "September", or "September 2025" when it isn't this year.
