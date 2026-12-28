@@ -40,6 +40,19 @@ export interface NextWorkoutProps {
   onCycle: () => void;
 }
 
+export interface ClockStripProps {
+  height: number;
+  scrollY: SharedValue<number>;
+  openerEnd: number;
+  listTop: number; // Infinity: no list
+}
+
+export interface AmountProps {
+  text: string;
+  size: number;
+  color: string;
+}
+
 export interface LinkProps {
   label: string;
   size: number;

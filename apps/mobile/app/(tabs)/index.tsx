@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AppState, FlatList, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { AppState, FlatList, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useIsFocused, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import Animated, {
@@ -15,13 +15,16 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { ClockStrip } from '@/components/home/ClockStrip';
 import { NextWorkout, nextWorkoutHeight } from '@/components/home/NextWorkout';
 import { OpenerView } from '@/components/home/Opener';
 import { WorkoutRow, WorkoutsEnd, WorkoutsTitle } from '@/components/home/Workouts';
+import { Button } from '@/components/ui/Button';
 import { useWorkoutMenu } from '@/components/workout/WorkoutMenu';
 import { LIST_RENDERING } from '@/constants/limits';
 import { HOME_MOTION, SCROLL_EVENTS } from '@/constants/motion';
-import { COLORS } from '@/constants/theme';
+import { SPACE } from '@/constants/layout';
+import { COLORS, TYPE } from '@/constants/theme';
 import { getWorkoutCards } from '@/db/feed/cards';
 import { loadOpener } from '@/db/home/opener';
 import { getCycle, skipCycle } from '@/db/rotation/cycle';
@@ -66,17 +69,23 @@ export default function HomeTab() {
 
   const list = useAnimatedRef<FlatList<WorkoutCardData>>();
   const [data, setData] = useState<HomeData | null>(null);
+  const [failed, setFailed] = useState(false);
   const away = useRef(0); // the longest time out of the app since Home was last read
+  const reads = useRef(0);
   const load = useCallback(async () => {
     const now = new Date();
+    const read = ++reads.current;
     try {
-      const [opener, workouts, cycle] = await Promise.all([loadOpener(now), getWorkoutCards(), getCycle()]);
+      const [opener, workouts, cycle] = await Promise.all([loadOpener(now), getWorkoutCards(), cycleOrNone()]);
+      // A slower, older read would bring back what changed since (a skipped routine).
+      if (read !== reads.current) return;
       const play = shouldPlay(workouts.length, away.current);
       away.current = 0;
       if (play) list.current?.scrollToOffset({ offset: 0, animated: false });
       setData((old) => ({ opener, workouts, cycle, now, plays: (old?.plays ?? 0) + (play ? 1 : 0) }));
     } catch (e) {
       console.warn('[home] load failed', e);
+      setFailed(true);
     }
   }, [list]);
 
@@ -111,14 +120,13 @@ export default function HomeTab() {
     skipping.current = true;
     try {
       await skipCycle(cycle);
-      const skipped = await getCycle();
-      setData((old) => old && { ...old, cycle: skipped });
+      await load();
     } catch (e) {
       console.warn('Skip failed', e);
     } finally {
       skipping.current = false;
     }
-  }, [cycle]);
+  }, [cycle, load]);
 
   const opener = data?.opener;
   const layout = useMemo(
@@ -136,15 +144,17 @@ export default function HomeTab() {
   const name = cycle && names[cycle.next];
   const skipTo = cycle && names.length > 1 ? names[(cycle.next + 1) % names.length] : null;
 
-  // How far down the page the line is drawn: from START, then ahead of the scroll.
+  const listTop = layout ? layout.height + nextWorkoutHeight(exercises.length, next && !skipTo ? 1 : 2, scale) : 0;
+  // How far down the page the line is drawn: from START, and all that is on screen once the
+  // list comes in, whose rows have their line already.
   const scrollY = useScrollOffset(list);
   const startY = layout?.start.y ?? 0;
   const hasWorkouts = !!workouts?.length;
   const drawsAll = still || !hasWorkouts; // too short a page to scroll through
+  const listAt = Math.max(60 * scale, listTop - height);
   const head = useDerivedValue(() => {
     const y = scrollY.get();
-    const reach = 560 * scale;
-    return drawsAll ? Number.MAX_SAFE_INTEGER : y + interpolate(y, [0, 300 * scale], [startY, reach], 'clamp');
+    return drawsAll ? Number.MAX_SAFE_INTEGER : y + interpolate(y, [0, listAt], [startY, height], 'clamp');
   });
 
   // START's circle grows over the page, then Log Workout covers it.
@@ -171,27 +181,21 @@ export default function HomeTab() {
     transform: [{ translateY: -scrollY.get() }, { scale: 1 + (cover - 1) * flood.get() }],
   }));
 
-  const listTop = layout ? layout.height + nextWorkoutHeight(exercises.length, next && !skipTo ? 1 : 2, scale) : 0;
-  // Behind the clock, in the colour of the part under it: text never runs through the icons.
-  const barStyle = useAnimatedStyle(() => {
-    const y = scrollY.get() + insets.top / 2;
-    const { height: openerEnd = 0 } = layout ?? {};
-    return { backgroundColor: y < openerEnd ? COLORS.primary : y < listTop || !hasWorkouts ? COLORS.background : COLORS.white };
-  });
   // White icons can't be read on the white list.
   const [overWhite, setOverWhite] = useState(false);
+  const [barOverWhite, setBarOverWhite] = useState(false);
   const onScroll = useCallback(
     (e: NativeSyntheticEvent<NativeScrollEvent>) => {
       onListScroll(e);
       const { y } = e.nativeEvent.contentOffset;
       setOverWhite(y > listTop - insets.top / 2);
-      setTabBarOverWhite(hasWorkouts && y + height - paddingBottom > listTop);
+      setBarOverWhite(hasWorkouts && y + height > listTop);
     },
-    [onListScroll, listTop, insets.top, hasWorkouts, height, paddingBottom]
+    [onListScroll, listTop, insets.top, hasWorkouts, height]
   );
   useEffect(() => {
-    if (!focused) setTabBarOverWhite(false);
-  }, [focused]);
+    setTabBarOverWhite(focused && barOverWhite);
+  }, [focused, barOverWhite]);
 
   const now = data?.now;
   const renderItem = useCallback(
@@ -208,7 +212,18 @@ export default function HomeTab() {
     [scale, now, unit, openWorkout, openMenu]
   );
 
-  if (!data || !layout) return <View style={[styles.page, styles.loading]} />;
+  if (!data || !layout) {
+    return (
+      <View style={[styles.page, styles.loading]}>
+        {failed && (
+          <>
+            <Text style={TYPE.titleSemibold}>Your workouts couldn’t be read.</Text>
+            <Button label="Try again" variant="secondary" onPress={load} />
+          </>
+        )}
+      </View>
+    );
+  }
   const first = data.workouts.at(-1);
   return (
     <View style={styles.page}>
@@ -256,9 +271,9 @@ export default function HomeTab() {
         }
         ListFooterComponentStyle={{ paddingBottom, backgroundColor: first ? COLORS.white : COLORS.background }}
         showsVerticalScrollIndicator={false}
-        {...LIST_RENDERING.feed}
+        {...LIST_RENDERING.homeRows}
       />
-      <Animated.View style={[styles.clock, { height: insets.top }, barStyle]} pointerEvents="none" />
+      <ClockStrip height={insets.top} scrollY={scrollY} openerEnd={layout.height} listTop={first ? listTop : Infinity} />
       <Animated.View
         style={[
           styles.flood,
@@ -273,6 +288,14 @@ export default function HomeTab() {
   );
 }
 
+// START works without the cycle too: it opens the Workout tab.
+function cycleOrNone(): Promise<Cycle | null> {
+  return getCycle().catch((e) => {
+    console.warn('[home] cycle failed', e);
+    return null;
+  });
+}
+
 const wait = (ms: number) => new Promise<void>((done) => setTimeout(done, ms));
 
 const styles = StyleSheet.create({
@@ -282,13 +305,10 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.background,
   },
   loading: {
+    justifyContent: 'center',
+    padding: SPACE.xl,
+    gap: SPACE.xl,
     backgroundColor: COLORS.primary,
-  },
-  clock: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    top: 0,
   },
   flood: {
     position: 'absolute',

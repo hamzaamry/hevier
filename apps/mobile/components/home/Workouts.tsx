@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useDerivedValue } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
 
+import { Amount } from './Amount';
 import { Link } from './Link';
 import { Reveal } from './Reveal';
 import { COLORS, FONTS, HOME_COLORS } from '@/constants/theme';
@@ -39,7 +40,9 @@ export const WorkoutRow = memo(function WorkoutRow({ workout, scale: s, day, amo
     <Pressable
       style={({ pressed }) => [styles.white, styles.row, { height: ROW * s, paddingLeft: 66 * s, paddingRight: 22 * s }, pressed && styles.pressed]}
       onPress={() => onOpen(workout.id)}
-      onLongPress={() => onMenu(workout.id)}>
+      onLongPress={() => onMenu(workout.id)}
+      accessibilityRole="button"
+      accessibilityHint="Hold for its menu">
       <View style={[styles.line, { left: (LINE_X - 1.25) * s, width: 2.5 * s, height: ROW * s + 1 }]} />
       <View style={[styles.dot, dotAt(5, s)]} />
       <View style={styles.words}>
@@ -50,10 +53,7 @@ export const WorkoutRow = memo(function WorkoutRow({ workout, scale: s, day, amo
           {day}
         </Text>
       </View>
-      {/* One line: Android can measure it a hair too narrow and wrap "1h 0min". */}
-      <Text maxFontSizeMultiplier={GROWS} numberOfLines={1} ellipsizeMode="clip" style={[styles.name, { fontSize: 18 * s }]}>
-        {amount}
-      </Text>
+      <Amount text={amount} size={18 * s} color={HOME_COLORS.ink} />
     </Pressable>
   );
 });

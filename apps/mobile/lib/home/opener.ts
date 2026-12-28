@@ -105,12 +105,15 @@ function liftsOf(workouts: TimedCard[]): Lift[] {
 }
 
 // More weight on an assisted machine is more help, and +5 to +15 kg on a pull-up isn't
-// three times stronger: both would make the number false.
+// three times stronger: both would make the number false. Same for a plate held in a crunch,
+// but not for a crunch machine.
 function isComparable({ type, name, equipment }: CardExercise): boolean {
+  const held = !['leverage machine', 'sled machine', 'smith machine', 'cable'].includes(equipment ?? '');
   return (
     type === 'weight_reps' &&
     !['body weight', 'assisted', 'weighted'].includes(equipment ?? '') &&
-    !/assist|\b(pull|chin|push|muscle)[ -]?ups?\b|\bdips?\b/i.test(name)
+    !/assist|\b(pull|chin|push|muscle)[ -]?ups?\b|\bdips?\b/i.test(name) &&
+    !(held && /hyperextension|back extension|crunch|sit[ -]?up/i.test(name))
   );
 }
 
@@ -136,11 +139,13 @@ function strengthAt(lift: Compared, at: number): number {
 function tagsOf(lifts: Compared[], points: LinePoint[], weightText: (exerciseId: string, kg: number) => string): OpenerTag[] {
   return [...lifts]
     .sort((a, b) => b.gain - a.gain)
+    // A machine used at two gyms is two lifts, but one name.
+    .filter((lift, i, all) => all.findIndex((l) => l.exerciseId === lift.exerciseId) === i)
     .flatMap((lift) => {
       const name = lift.name.replace(/ ?\([^()]*\)/g, '').trim();
       const top = lift.sessions.reduce((a, b) => (b.weightKg > a.weightKg ? b : a));
-      // Heavier than every session it started from: more reps alone get no tag.
-      const heavier = lift.sessions.filter((s) => s.at < top.at).length >= MIN_SESSIONS_AT_START;
+      // First lifted after the start it is compared with: more reps alone get no tag.
+      const heavier = lift.sessions.indexOf(top) >= lift.startSessions;
       if (!name || name.length > TAG_NAME_MAX || lift.gain <= 1 || !heavier) return [];
       const point = points.find((p) => p.at === top.at)!;
       return [{ label: `${name} ${weightText(lift.exerciseId, top.weightKg)}`, ...point }];

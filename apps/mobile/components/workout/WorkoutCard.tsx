@@ -22,7 +22,7 @@ import { Stat } from '@/components/ui/Stat';
 import type { WorkoutCardProps, WorkoutSummaryProps } from './types';
 import type { MediaItem } from '@/types/workout';
 
-// A workout card (Home feed, Profile).
+// A workout card (Profile).
 
 // Memoized with id-based callbacks, so a long list doesn't redraw every card.
 export const WorkoutCard = memo(function WorkoutCard({
@@ -32,7 +32,6 @@ export const WorkoutCard = memo(function WorkoutCard({
   when,
   onOpen,
   onMenu,
-  band = false,
 }: WorkoutCardProps) {
   const more = workout.exercises.length - WORKOUT_CARD_LIMITS.shownExercises;
   return (
@@ -64,7 +63,7 @@ export const WorkoutCard = memo(function WorkoutCard({
         </Text>
       )}
 
-      <View style={band ? styles.band : [styles.divider, styles.bottomDivider]} />
+      <View style={[styles.divider, styles.bottomDivider]} />
     </Pressable>
   );
 });
@@ -249,11 +248,5 @@ const styles = StyleSheet.create({
   },
   bottomDivider: {
     marginTop: SPACE.lg,
-  },
-  band: {
-    height: WORKOUT_CARD_SIZES.bandHeight,
-    marginTop: SPACE.lg,
-    marginHorizontal: -LAYOUT.screenMargin,
-    backgroundColor: COLORS.surface,
   },
 });

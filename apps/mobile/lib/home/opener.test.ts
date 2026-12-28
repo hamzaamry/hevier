@@ -137,6 +137,8 @@ describe('the opener', () => {
     expect(text(history(bench({ equipment: 'weighted' }, 'Hyperextension')))).toBe(count);
     expect(text(history(bench({ equipment: null }, 'Pull Up (Weighted)')))).toBe(count);
     expect(text(history(bench({ equipment: 'weighted' }, 'Triceps Dip')))).toBe(count);
+    expect(text(history(bench({ equipment: 'weight plate' }, 'Plate Hyperextension')))).toBe(count);
+    expect(text(history(bench({ equipment: 'leverage machine' }, 'Crunch (Machine)')))).toBe('You’re 20% stronger than in September.');
     expect(text(history(bench({ equipment: 'cable' }, 'Lat Pulldown (Cable)')))).toBe('You’re 20% stronger than in September.');
   });
 
@@ -159,6 +161,19 @@ describe('the opener', () => {
     const reps = [1, 1, 3, 6].map((r) => lift('Curl', [set(20, r)]));
     const long = SQUAT.map((w) => lift('Seated Cable Row Wide (Cable)', [set(w, 1)]));
     expect(opener(history(reps, long))).toMatchObject({ kind: 'stronger', tags: [] });
+  });
+
+  it('has no tag for a weight already lifted in the sessions it starts from', () => {
+    const days = [inSep(1), inSep(4), inSep(8), daysAgo(9), daysAgo(2)];
+    const o = opener(days.map((d, i) => workout(d, [lift('A', [set([60, 60, 70, 70, 70][i], i === 4 ? 8 : 1)]), lift('B', [set([60, 60, 70, 70, 80][i], 1)])])));
+    expect(o.tags.map((t) => t.label)).toEqual(['B 80']);
+  });
+
+  it('tags a machine used at two gyms once', () => {
+    const days = [inSep(1), inSep(4), daysAgo(9), daysAgo(2)];
+    const at = (gym: string, w: number) => lift('Leg Press', [set(w, 1)], { equipment: 'sled machine', recordKey: gym });
+    const cards = days.flatMap((d, i) => [workout(d, [at('one', SQUAT[i])]), workout(new Date(d.getTime() + 1000), [at('two', BENCH[i])])]);
+    expect(opener(cards).tags.map((t) => t.label)).toEqual(['Leg Press 130']);
   });
 
   it('keeps the workouts from before the line', () => {

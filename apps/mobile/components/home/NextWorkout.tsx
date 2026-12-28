@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { interpolate, useAnimatedStyle, useDerivedValue, type SharedValue } from 'react-native-reanimated';
 import Svg, { Circle, Path } from 'react-native-svg';
 
+import { Amount } from './Amount';
 import { Link } from './Link';
 import { Reveal } from './Reveal';
 import { COLORS, FONTS } from '@/constants/theme';
@@ -99,11 +100,7 @@ function Row({ exercise, best, at, scale: s, shown }: NextWorkoutProps['exercise
       <Text maxFontSizeMultiplier={GROWS} numberOfLines={1} style={[styles.name, { fontSize: 18 * s }]}>
         {exercise.name.replace(/ ?\([^()]*\)/g, '').trim() || exercise.name}
       </Text>
-      {best && (
-        <Text maxFontSizeMultiplier={GROWS} numberOfLines={1} ellipsizeMode="clip" style={[styles.best, { fontSize: 18 * s }]}>
-          {format(exercise.type, best, perHand, unit)}
-        </Text>
-      )}
+      {best && <Amount text={format(exercise.type, best, perHand, unit)} size={18 * s} color={COLORS.text} />}
     </Animated.View>
   );
 }
@@ -136,10 +133,6 @@ const styles = StyleSheet.create({
   },
   name: {
     flex: 1,
-    fontFamily: FONTS.bold,
-    color: COLORS.text,
-  },
-  best: {
     fontFamily: FONTS.bold,
     color: COLORS.text,
   },

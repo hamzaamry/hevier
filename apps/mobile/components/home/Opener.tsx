@@ -124,8 +124,8 @@ export const OpenerView = memo(function OpenerView({ opener, layout, width, anim
         accessibilityLabel={label}>
         {sentence.lines.map((words, i) => (
           <View key={i} style={[styles.line, { height: sentence.lineHeight, gap: homeTextWidth(' ', sentence.size, sentence.spacing / sentence.size) }]}>
-            {words.map((word) => (
-              <Word key={word.text} word={word} index={wordIndex++} count={opener.count} clock={clock} sentence={sentence} />
+            {words.map((word, j) => (
+              <Word key={j} word={word} index={wordIndex++} count={opener.count} clock={clock} sentence={sentence} />
             ))}
           </View>
         ))}

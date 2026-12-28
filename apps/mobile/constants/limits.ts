@@ -51,8 +51,10 @@ export const WORKOUT_PAGE_LIMITS = {
 // many screens' worth it keeps around (FlatList initialNumToRender /
 // maxToRenderPerBatch / windowSize). Tuned per list; spread onto the list.
 export const LIST_RENDERING = {
-  // Home feed and Profile: cards built a few at a time after the first draw, not 10 at once.
+  // Profile: cards built a few at a time after the first draw, not 10 at once.
   feed: { initialNumToRender: 4, maxToRenderPerBatch: 3, windowSize: 7 },
+  // Home: short rows, enough at once to keep up with a fast fling.
+  homeRows: { initialNumToRender: 4, maxToRenderPerBatch: 14, windowSize: 11 },
   // Calendar months: built 2 at a time off screen; the default 10 at once froze the screen ~0.6 s.
   calendarMonths: { initialNumToRender: 3, maxToRenderPerBatch: 2, windowSize: 9 },
   calendarYears: { initialNumToRender: 2, windowSize: 5 },

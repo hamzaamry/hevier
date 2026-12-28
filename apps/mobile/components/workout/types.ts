@@ -89,7 +89,6 @@ export interface WorkoutCardProps {
   when: string;
   onOpen: (id: string) => void;
   onMenu: (id: string) => void;
-  band?: boolean; // Home: a 16 grey band under each post instead of a line
 }
 
 export interface WorkoutSummaryProps {
