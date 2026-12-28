@@ -143,7 +143,7 @@ function tagsOf(lifts: Compared[], points: LinePoint[], weightText: (exerciseId:
     .filter((lift, i, all) => all.findIndex((l) => l.exerciseId === lift.exerciseId) === i)
     .flatMap((lift) => {
       const name = lift.name.replace(/ ?\([^()]*\)/g, '').trim();
-      const top = lift.sessions.reduce((a, b) => (b.weightKg > a.weightKg ? b : a));
+      const top = lift.sessions.reduce((a, b) => (b.weightKg > a.weightKg ? b : a), lift.sessions[0]);
       // First lifted after the start it is compared with: more reps alone get no tag.
       const heavier = lift.sessions.indexOf(top) >= lift.startSessions;
       if (!name || name.length > TAG_NAME_MAX || lift.gain <= 1 || !heavier) return [];

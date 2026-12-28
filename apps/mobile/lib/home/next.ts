@@ -26,7 +26,7 @@ export function usualMinutes(cards: WorkoutCardData[], title: string): number | 
 export function lastBest(cards: WorkoutCardData[], exerciseId: string): CardSet | null {
   for (const card of cards) {
     const sets = card.exercises.filter((e) => e.exerciseId === exerciseId).flatMap((e) => e.sets.filter((s) => s.setType !== 'warmup'));
-    if (sets.length) return sets.reduce((a, b) => (compareSets(a, b) < 0 ? b : a));
+    if (sets.length) return sets.reduce((a, b) => (compareSets(a, b) < 0 ? b : a), sets[0]);
   }
   return null;
 }
