@@ -20,6 +20,7 @@ export interface OpenerViewProps {
   layout: OpenerLayout;
   width: number;
   animate: boolean;
+  waitMs: number; // before it plays
   routine: string | null; // the next one, under START
   head: SharedValue<number>; // how far down the page the line is drawn
   onStart: () => void;

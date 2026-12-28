@@ -24,6 +24,8 @@ export const CLOCK_TICKS = {
 
 // components/home/Opener.tsx: one clock runs the whole opening, in ms from its start.
 export const HOME_MOTION = {
+  splashFadeMs: 400, // the logo fades out over Home (expo-splash-screen's default)
+  frameMaxMs: 34, // what one slow frame can move the opening on
   drawMs: 1650, // the line, with the number counting up
   wordMs: 500,
   wordStepMs: 35,

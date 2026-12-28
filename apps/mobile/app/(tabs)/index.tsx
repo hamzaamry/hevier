@@ -243,6 +243,7 @@ export default function HomeTab() {
               layout={layout}
               width={width}
               animate={data.plays > 0}
+              waitMs={data.plays === 1 ? HOME_MOTION.splashFadeMs : 0}
               routine={name}
               head={head}
               onStart={begin}

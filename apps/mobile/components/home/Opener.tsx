@@ -6,6 +6,7 @@ import Animated, {
   useAnimatedReaction,
   useAnimatedStyle,
   useDerivedValue,
+  useFrameCallback,
   useReducedMotion,
   useSharedValue,
   withTiming,
@@ -53,14 +54,25 @@ function spring(ms: number) {
 }
 
 // Home's first screen: the sentence, the line of the user's workouts and START on its tip.
-// `animate` plays it once from an empty screen; without it the finished picture shows.
-export const OpenerView = memo(function OpenerView({ opener, layout, width, animate, routine, head, onStart }: OpenerViewProps) {
+// `animate` plays it once from an empty screen, after `waitMs`; without it the finished picture shows.
+export const OpenerView = memo(function OpenerView({ opener, layout, width, animate, waitMs, routine, head, onStart }: OpenerViewProps) {
   const { scale, height, sentence, start, line, tags } = layout;
   const still = useReducedMotion() || !animate;
-  const clock = useSharedValue(still ? END_MS : 0);
+  const clock = useSharedValue(still ? END_MS : -waitMs);
+  // Counts frames, not time: a slow phone starting the app would skip most of the climb.
+  const ticking = useFrameCallback(({ timeSincePreviousFrame }) => {
+    if (clock.get() < END_MS) clock.set(Math.min(END_MS, clock.get() + Math.min(M.frameMaxMs, timeSincePreviousFrame ?? 0)));
+  }, false);
   useEffect(() => {
-    clock.set(still ? END_MS : withTiming(END_MS, { duration: END_MS, easing: Easing.linear }));
-  }, [clock, still]);
+    if (still) clock.set(END_MS);
+    ticking.setActive(!still);
+  }, [clock, still, ticking]);
+  useAnimatedReaction(
+    () => clock.get() >= END_MS,
+    (done) => {
+      if (done) scheduleOnRN(ticking.setActive, false);
+    }
+  );
 
   const from = line.points[0].x;
   const drawn = useDerivedValue(() => from + (start.x - from) * climb(between(clock.get(), 0, M.drawMs)));
