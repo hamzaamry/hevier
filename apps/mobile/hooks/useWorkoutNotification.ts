@@ -14,7 +14,8 @@ import { stillUri } from '@/components/exercises/ExerciseThumb';
 import { mediaIdFor } from '@/lib/domain/drawings';
 import { currentDrawings } from '@/stores/drawings';
 import { perHandOn } from '@/stores/perHand';
-import { nextSet, notificationContent, sameNotification } from '@/lib/workoutNotification';
+import { notificationContent, sameNotification } from '@/lib/workoutNotification';
+import { nextSet } from '@/lib/workout/nextSet';
 import type { ActiveWorkout } from '@/types/workout';
 import { weightUnitOf } from '@/stores/weightUnits';
 
@@ -45,7 +46,7 @@ function onButton(action: NotificationAction) {
 // Waits for the draft to load: the button can be the first thing after the app opens.
 async function completeNextSet() {
   const workout = await getActiveWorkout();
-  const next = workout && nextSet(workout);
+  const next = workout && nextSet(workout.exercises, workout.lastTicked);
   if (!next) return;
   await completeSet(next.exercise.key, next.set.key);
 }

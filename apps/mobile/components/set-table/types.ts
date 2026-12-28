@@ -65,6 +65,8 @@ export interface SetInputsProps {
   layout: SetTableLayout;
   // A ticked set's boxes have no border.
   done?: boolean;
+  // White edges: the set to do now.
+  lit?: boolean;
   // Shown instead of the TIME box (Log Workout's running ▶ stopwatch).
   timer?: ReactNode;
   onChange: (change: Partial<SetText>) => void;

@@ -40,6 +40,9 @@ export const LogExercise = memo(function LogExercise({
   lifting,
   inHand,
   lively,
+  next: nextKey,
+  go,
+  nextRow,
 }: LogExerciseProps) {
   const fields = SET_FIELDS[exercise.type];
   // Dumbbell weight per hand (db/perHand/perHand.ts): its own row switches it; null = no switch.
@@ -102,6 +105,8 @@ export const LogExercise = memo(function LogExercise({
             lively={lively}
             showPlay={exercise.type === 'duration' && settings.inlineTimer}
             timerStartedAt={timer?.setKey === set.key ? timer.startedAt : null}
+            go={go && set.key === nextKey}
+            rowRef={set.key === nextKey ? nextRow : undefined}
             actions={actions}
           />
         ))}

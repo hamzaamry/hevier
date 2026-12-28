@@ -4,7 +4,7 @@ import { epley1RM } from '@/lib/stats/records';
 import type { Bests } from '@/types/records';
 import type { EditorSet } from '@/types/routine';
 import type { ActiveSet } from '@/types/workout';
-import { burningFields, hitCount, setGain, setInHand, setProgress } from './progress';
+import { burningFields, hitCount, setGain, setProgress } from './progress';
 
 const set = (weight: string, reps: string, extra: Partial<ActiveSet> = {}): ActiveSet => ({
   key: `${weight}x${reps}`,
@@ -90,12 +90,5 @@ describe('what a tick is worth', () => {
     const at = lift(set('80', '9'));
     expect(burningFields('weight_reps', setProgress(at, '80x9', false, 'kg'))).toEqual(['reps']);
     expect(burningFields('weight_reps', setProgress({ ...at, previous: [] }, '80x9', false, 'kg'))).toEqual(['weight', 'reps']);
-  });
-
-  it('waits on the set being edited, else the first open one', () => {
-    const exercises = [lift(set('1', '1', { done: true }), set('2', '2')), lift(set('3', '3'))];
-    expect(setInHand(exercises, '3x3')).toBe('3x3');
-    expect(setInHand(exercises, '1x1')).toBe('2x2');
-    expect(setInHand([], null)).toBeNull();
   });
 });

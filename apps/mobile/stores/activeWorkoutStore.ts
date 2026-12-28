@@ -156,16 +156,21 @@ function workoutSettings(): Promise<WorkoutSettings> {
 }
 
 // ✓ on a set (Log Workout, or Complete Set in the notification); ticking it
-// starts the exercise's rest timer. rest: seconds, null/0 = off.
+// starts the exercise's rest timer, or ends the one running after a routine's
+// last set: nothing is left to rest for (an empty workout grows set by set).
+// rest: seconds, null/0 = off.
 function setSetDone(exerciseKey: string, setKey: string, done: boolean, rest: number | null) {
   updateActiveWorkout((w) => {
     const exercise = w.exercises.find((e) => e.key === exerciseKey);
+    const left = w.routineId === null || w.exercises.some((e) => e.sets.some((s) => !s.done && s.key !== setKey));
     return {
       ...w,
       exercises: w.exercises.map((e) =>
         e.key === exerciseKey ? { ...e, sets: e.sets.map((s) => (s.key === setKey ? { ...s, done } : s)) } : e
       ),
-      ...(done && rest
+      ...(done ? { lastTicked: setKey } : {}),
+      ...(done && !left ? { restEndsAt: null, restTotal: null } : {}),
+      ...(done && left && rest
         ? { restEndsAt: Date.now() + rest * 1000, restTotal: rest, restExercise: exercise?.name ?? null }
         : {}),
     };
@@ -267,15 +272,23 @@ export async function stopSetTimer() {
 }
 
 // The rest timer's -15 / +15 in Log Workout. -15 past zero ends the rest, as
-// Skip does (the notification's buttons follow the same rule).
+// Skip does (the notification's buttons follow the same rule). The whole only
+// grows, so -15 fills the bar rather than emptying it.
 export function adjustRest(seconds: number) {
   updateActiveWorkout((w) => {
     if (w.restEndsAt === null) return w;
     const restEndsAt = w.restEndsAt + seconds * 1000;
     return restEndsAt <= Date.now() + 500
       ? { ...w, restEndsAt: null, restTotal: null }
-      : { ...w, restEndsAt, restTotal: Math.max(1, (w.restTotal ?? 0) + seconds) };
+      : { ...w, restEndsAt, restTotal: Math.max(w.restTotal ?? 1, Math.round((restEndsAt - Date.now()) / 1000)) };
   });
+}
+
+// A finger slid along the rest bar: the end moves, the whole stays. Not once it is over.
+export function moveRest(seconds: number) {
+  void updateActiveWorkout((w) =>
+    w.restEndsAt === null || w.restEndsAt <= Date.now() ? w : { ...w, restEndsAt: w.restEndsAt + seconds * 1000 }
+  );
 }
 
 // The notification's Skip / -15s / +15s: it already worked out the new rest.

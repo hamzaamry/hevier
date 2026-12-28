@@ -77,6 +77,7 @@ export interface ActiveWorkout {
   restEndsAt: number | null;
   restTotal: number | null;
   restExercise?: string | null; // name shown in the pill while resting
+  lastTicked?: string; // key of the last set ticked: the next one follows it (lib/workout/nextSet.ts)
   // ▶ on a timed set: a stopwatch from 0; ■ writes its time into TIME and completes the set.
   setTimer?: { setKey: string; startedAt: number } | null;
   // Pause Workout Timer: when the current pause began, and earlier pauses in total.

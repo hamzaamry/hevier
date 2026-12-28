@@ -1,5 +1,12 @@
 import type { SetRecord } from './records';
 import type { SetFieldKey } from './setFields';
+import type { ActiveSet } from './workout';
+
+// A set still to do, with its exercise.
+export interface NextSet<T> {
+  exercise: T;
+  set: ActiveSet;
+}
 
 // A number of a set going up, as its box shows it (per hand, in the exercise's unit).
 export interface Climb {

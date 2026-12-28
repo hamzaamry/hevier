@@ -162,6 +162,46 @@ describe('activeWorkoutStore', () => {
     expect(s.peekActiveWorkout()!.restEndsAt).toBeNull();
   });
 
+  it("✓ on a routine's very last set starts no rest, and ends the one running", async () => {
+    const s = await store(workout({ routineId: 'r' }));
+    await s.toggleSetDone('e1', 's1');
+    expect(s.peekActiveWorkout()!.restEndsAt).not.toBeNull();
+    await s.toggleSetDone('e1', 's2');
+    expect(s.peekActiveWorkout()!).toMatchObject({ restEndsAt: null, restTotal: null });
+  });
+
+  it('✓ on the last set so far of an empty workout still rests: more sets may come', async () => {
+    const s = await store();
+    await s.toggleSetDone('e1', 's1');
+    await s.toggleSetDone('e1', 's2');
+    expect(s.peekActiveWorkout()!.restTotal).toBe(120);
+  });
+
+  it('-15 keeps the whole rest, +15 grows it only past the whole', async () => {
+    const s = await store();
+    await s.toggleSetDone('e1', 's1');
+    s.adjustRest(-15);
+    expect(s.peekActiveWorkout()!.restTotal).toBe(120);
+    s.adjustRest(15);
+    expect(s.peekActiveWorkout()!.restTotal).toBe(120);
+    s.adjustRest(15);
+    expect(s.peekActiveWorkout()!.restTotal).toBe(135);
+  });
+
+  it('sliding the rest bar moves the end, not the whole; nothing without a rest', async () => {
+    const s = await store();
+    await s.toggleSetDone('e1', 's1');
+    s.moveRest(-75);
+    expect(s.peekActiveWorkout()!.restTotal).toBe(120);
+    expect(Math.round((s.peekActiveWorkout()!.restEndsAt! - Date.now()) / 1000)).toBe(45);
+    s.setRest(5000, 60);
+    s.moveRest(45);
+    expect(s.peekActiveWorkout()!.restEndsAt).toBe(5000);
+    s.skipRest();
+    s.moveRest(45);
+    expect(s.peekActiveWorkout()!.restEndsAt).toBeNull();
+  });
+
   it('Complete Set in the notification: a record buzzes, only with PR alerts on', async () => {
     let s = await store();
     db.records = 1;
