@@ -39,6 +39,8 @@ export const SetRow = memo(function SetRow({
   lively,
   showPlay,
   timerStartedAt,
+  go,
+  rowRef,
   actions,
 }: SetRowProps) {
   const timing = timerStartedAt !== null;
@@ -62,7 +64,8 @@ export const SetRow = memo(function SetRow({
   return (
     <Animated.View style={knocked}>
       <SwipeToDelete rowStyle={[styles.row, set.done && styles.rowDone, record && styles.rowRecord]} onDelete={() => actions.deleteSet(exerciseKey, set.key)}>
-        <View style={styles.inner}>
+        {/* Not on the Animated.View: it doesn't follow a ref that moves to another row. */}
+        <View ref={rowRef} style={styles.inner}>
           <Pressable
             style={[styles.setBox, SET_COLUMNS.log.set, set.done && styles.setBoxDone]}
             onPress={() => actions.setMenu(exerciseKey, set.key)}>
@@ -97,6 +100,7 @@ export const SetRow = memo(function SetRow({
             unit={unit}
             layout="log"
             done={set.done}
+            lit={go}
             timer={timing ? <SetTimerText startedAt={timerStartedAt} /> : undefined}
             onChange={change}
           />

@@ -198,11 +198,12 @@ export const LOG_WORKOUT_SIZES = {
   repsLeftChipWidth: 44,
   repsLeftChipHeight: 32,
   addExerciseHeight: 40.4,
-  restLineHeight: 4,
-  restLineFillHeight: 4,
-  restButtonHeight: 38,
-  restButtonMinWidth: 54,
-  skipMinWidth: 62.8,
+};
+
+// components/log-workout/RestBar.tsx
+export const REST_BAR_SIZES = {
+  laneHeight: 84,
+  buttonHeight: 40,
 };
 
 // components/workout/MediaStrip.tsx

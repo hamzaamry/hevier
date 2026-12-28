@@ -5,7 +5,7 @@ import type { WorkoutSettings } from '@/types/workoutSettings';
 import type { WeightUnit } from '@/lib/format/weightUnit';
 import type { Climb, SetWin } from '@/types/progress';
 import type { SetFieldKey } from '@/types/setFields';
-import type { ReactNode } from 'react';
+import type { ReactNode, RefObject } from 'react';
 import type { TextStyle, View } from 'react-native';
 import type { SharedValue } from 'react-native-reanimated';
 import type { FireProps } from '@/components/workout/types';
@@ -68,6 +68,10 @@ export interface LogExerciseProps {
   // Its set waiting for the tick, which burns if it would be a record; null: another exercise's, or no fire.
   inHand: string | null;
   lively: boolean;
+  // Its set to do next, null when that is another exercise's; `go`: the rest before it is over.
+  next: string | null;
+  go: boolean;
+  nextRow: RefObject<View | null>;
 }
 
 export interface SetRowProps {
@@ -90,6 +94,10 @@ export interface SetRowProps {
   // ▶ beside a lone TIME box.
   showPlay: boolean;
   timerStartedAt: number | null;
+  // The rest is over and this set is next: its boxes light up.
+  go: boolean;
+  // Set on the next set's row, for the rest bar to scroll to.
+  rowRef?: RefObject<View | null>;
   actions: ExerciseActions;
 }
 
@@ -97,11 +105,16 @@ export interface SetTimerTextProps {
   startedAt: number;
 }
 
-export interface RestBarProps {
-  restEndsAt: number | null;
-  restTotal: number | null;
+export interface RestBarProps extends Pick<ActiveWorkout, 'exercises' | 'lastTicked' | 'restEndsAt' | 'restTotal'> {
+  up: boolean;
+  go: boolean;
   insetBottom: number;
-  onAdjust: (seconds: number) => void;
+  onShowSet: () => void;
+}
+
+export interface RestTimeProps extends Pick<RestBarProps, 'exercises' | 'lastTicked' | 'go' | 'onShowSet'> {
+  restEndsAt: number;
+  restTotal: number;
 }
 
 export interface ExerciseMenuSheetProps {

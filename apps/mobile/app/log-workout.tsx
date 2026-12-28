@@ -1,13 +1,12 @@
 import { unitSwitchFor } from '@/stores/weightUnits';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { useAnimatedStyle, useReducedMotion } from 'react-native-reanimated';
 import { Stack, useFocusEffect, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Plus } from 'phosphor-react-native/src/icons/Plus';
 
 import {
-  adjustRest,
   discardActiveWorkout,
   endWin,
   peekActiveWorkout,
@@ -32,7 +31,7 @@ import { useWinFeel } from '@/components/log-workout/useWinFeel';
 import { SupersetBlocks } from '@/components/workout/SupersetBlocks';
 import { LogHeader } from '@/components/log-workout/LogHeader';
 import { RepsLeftInfoSheet } from '@/components/log-workout/RepsLeftInfoSheet';
-import { RestBar } from '@/components/log-workout/RestBar';
+import { RestBar, restBarHeight } from '@/components/log-workout/RestBar';
 import { WorkoutStatsRow } from '@/components/log-workout/WorkoutStatsRow';
 import {
   addSet,
@@ -56,10 +55,11 @@ import { LAYOUT, SPACE } from '@/constants/layout';
 import { ICON_SIZES } from '@/constants/sizes';
 import { DEFAULT_WORKOUT_SETTINGS } from '@/constants/defaults';
 import { KEEP_AWAKE_TAGS } from '@/constants/storage';
+import { REST_MOTION } from '@/constants/motion';
 import { restOf } from '@/db/workoutSettings';
 import { useKeepAwake } from '@/hooks/useKeepAwake';
 import { hasCompletedSets, workoutStats } from '@/lib/workout/activeWorkout';
-import { setInHand } from '@/lib/workout/progress';
+import { nextSet, setInHand } from '@/lib/workout/nextSet';
 import { loadWinSounds } from '@/lib/prFeedback';
 import { openSheets } from '@/modules/pixel-fire';
 import { FIRE_CLIPS } from '@/constants/fireClips';
@@ -72,6 +72,7 @@ import type { WorkoutSettings } from '@/types/workoutSettings';
 export default function LogWorkout() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const { height: windowHeight } = useWindowDimensions();
   const keyboard = useKeyboardHeight();
   const workout = useActiveWorkout();
   const [restFor, setRestFor] = useState<string | null>(null);
@@ -152,7 +153,18 @@ export default function LogWorkout() {
   );
   const openDuration = useCallback(() => setDurationOpen(true), []);
 
-  const resting = useUntil(workout?.restEndsAt ?? null);
+  // The rest bar stays a moment after the rest, to say Go.
+  const restEndsAt = workout?.restEndsAt ?? null;
+  const resting = useUntil(restEndsAt);
+  const restUp = useUntil(restEndsAt === null ? null : restEndsAt + REST_MOTION.goMs);
+  const go = restUp && !resting;
+  // A tap on the rest bar: its set comes up to the middle of the page.
+  const scroll = useRef<ScrollView>(null);
+  const nextRow = useRef<View>(null);
+  const showNextSet = useCallback(() => {
+    if (!root.current) return;
+    nextRow.current?.measureLayout(root.current, (_x, y) => scroll.current?.scrollTo({ y: Math.max(0, y - windowHeight * 0.4), animated: true }));
+  }, [windowHeight]);
 
   if (!workout) {
     return <Screen />;
@@ -161,7 +173,8 @@ export default function LogWorkout() {
   const done = workoutStats(workout).sets;
   const totalSets = workout.exercises.reduce((n, e) => n + e.sets.length, 0);
   const setTimer = workout.setTimer ?? null;
-  const inHand = setInHand(workout.exercises, edited);
+  const inHand = setInHand(workout.exercises, edited, workout.lastTicked);
+  const next = nextSet(workout.exercises, workout.lastTicked)?.set.key ?? null;
   const lively = settings.prAlert && !still;
 
   // Finish opens Save Workout, which saves it (app/save-workout.tsx).
@@ -197,7 +210,8 @@ export default function LogWorkout() {
         <Divider />
 
         <ScrollView
-          contentContainerStyle={{ paddingBottom: resting ? 120 : 48 }}
+          ref={scroll}
+          contentContainerStyle={{ paddingBottom: restUp ? restBarHeight(insets.bottom) + SPACE.xl : 48 }}
           keyboardShouldPersistTaps="handled"
           onScroll={(e) => {
             scrollY.current = e.nativeEvent.contentOffset.y;
@@ -218,6 +232,9 @@ export default function LogWorkout() {
                 lifting={lifting && exercise.sets.some((s) => s.key === show?.setKey)}
                 inHand={exercise.sets.some((s) => s.key === inHand) ? inHand : null}
                 lively={lively}
+                next={exercise.sets.some((s) => s.key === next) ? next : null}
+                go={go && exercise.sets.some((s) => s.key === next)}
+                nextRow={nextRow}
               />
             )}
           />
@@ -248,10 +265,16 @@ export default function LogWorkout() {
           </View>
         </ScrollView>
 
-        {resting && (
-          <RestBar restEndsAt={workout.restEndsAt} restTotal={workout.restTotal} insetBottom={insets.bottom} onAdjust={adjustRest} />
-        )}
-
+        <RestBar
+          up={restUp}
+          go={go}
+          exercises={workout.exercises}
+          lastTicked={workout.lastTicked}
+          restEndsAt={workout.restEndsAt}
+          restTotal={workout.restTotal}
+          insetBottom={insets.bottom}
+          onShowSet={showNextSet}
+        />
       </Animated.View>
 
       {lifting && show?.heaviest && liftedRow && (

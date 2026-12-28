@@ -103,6 +103,21 @@ export const WIN_MOTION = {
   glowMs: 2200, // one breath of the flame's glow
 };
 
+// components/log-workout/RestBar.tsx
+export const REST_MOTION = {
+  enter: { damping: 30, stiffness: 260, mass: 0.8 }, // no overshoot: the page would show under the bar
+  leaveMs: 220,
+  glideMs: 180, // the blue to its new place after -15, +15 or a slide
+  countFrom: 5, // the last seconds: one big digit, with a bump
+  buzzFrom: 3,
+  bump: 1.28,
+  bumpMs: 70,
+  settle: { damping: 11, stiffness: 320, mass: 0.6 },
+  goMs: 2600, // how long it says Go
+  slideFrom: 8, // dp a finger moves before the time follows
+  slideStep: 5, // seconds
+};
+
 // components/ui/ReorderList.tsx: the dragged row settles into its slot.
 export const REORDER_LIST_MOTION = {
   settleSpring: { speed: 30, bounciness: 0 },

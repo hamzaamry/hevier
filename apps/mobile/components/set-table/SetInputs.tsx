@@ -57,7 +57,7 @@ function SetTextBox(props: TextInputProps & { value: string }) {
 
 // The value boxes of one set (KG and REPS, KM and TIME, …), in their columns.
 // Not memo: the set row around it is, so typing redraws only that row.
-export function SetInputs({ type, set, perHand, unit, layout, done, timer, onChange }: SetInputsProps) {
+export function SetInputs({ type, set, perHand, unit, layout, done, lit, timer, onChange }: SetInputsProps) {
   const fields = SET_FIELDS[type];
   return (
     <>
@@ -75,7 +75,7 @@ export function SetInputs({ type, set, perHand, unit, layout, done, timer, onCha
           return (
             <WeightInput
               key={f.field}
-              style={[styles.input, column, done && styles.done]}
+              style={[styles.input, column, done && styles.done, lit && styles.lit]}
               value={set.weight}
               perHand={perHand}
               unit={unit}
@@ -91,7 +91,7 @@ export function SetInputs({ type, set, perHand, unit, layout, done, timer, onCha
         return (
           <SetTextBox
             key={f.field}
-            style={[styles.input, column, done && styles.done]}
+            style={[styles.input, column, done && styles.done, lit && styles.lit]}
             value={set[f.field]}
             onChangeText={(text) => onChange({ [f.field]: f.field === 'time' ? typeClock(text) : text })}
             keyboardType={f.field === 'time' || f.field === 'reps' ? 'number-pad' : 'decimal-pad'}
@@ -133,6 +133,10 @@ const styles = StyleSheet.create({
   done: {
     borderColor: 'transparent',
     fontFamily: FONTS.semibold,
+  },
+  // The rest before it is over.
+  lit: {
+    borderColor: COLORS.text,
   },
   timer: {
     alignItems: 'center',

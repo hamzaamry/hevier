@@ -93,12 +93,6 @@ export function setProgress(
   };
 }
 
-// The set the fire waits on: the one being edited, else the first one still open.
-export function setInHand(exercises: Pick<ActiveExercise, 'sets'>[], edited: string | null): string | null {
-  const open = exercises.flatMap((e) => e.sets).filter((s) => !s.done);
-  return (open.find((s) => s.key === edited) ?? open[0])?.key ?? null;
-}
-
 // The boxes that burn before the tick.
 export function burningFields(type: ExerciseType, { gain }: SetProgress): SetFieldKey[] {
   return gain?.fields ?? SET_FIELDS[type].map((f) => f.field);

@@ -37,7 +37,8 @@ object RestController {
     if (id != BUTTON_SKIP && ends != null) {
       val delta = if (id == BUTTON_PLUS_15) REST_STEP_SECONDS else -REST_STEP_SECONDS
       newEnds = ends + delta * 1000L
-      newTotal = ((s.restTotal ?: 0) + delta).coerceAtLeast(1)
+      // The whole only grows, as in the app (adjustRest): -15s fills the bar.
+      newTotal = maxOf(s.restTotal ?: 1, (newEnds - now + 500) / 1000)
       // -15s past zero ends the rest, like Skip (no chime).
       if (newEnds <= now + REST_END_TOLERANCE_MS) {
         newEnds = null
