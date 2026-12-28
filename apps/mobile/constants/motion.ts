@@ -80,6 +80,30 @@ export const SYNC_TIMEOUTS = {
 // app/sync-scan.tsx: how long the camera ignores a code the user said no to.
 export const SYNC_SCAN_RETRY_MS = 5000;
 
+// components/ui/GlassTabBar.tsx, WorkoutPill.tsx and stores/tabBarStore.ts
+export const TAB_BAR_MOTION = {
+  lead: { stiffness: 480, damping: 36, mass: 1 }, // the lens's front side
+  trail: { stiffness: 170, damping: 21, mass: 1 }, // its back side, catching up
+  follow: { stiffness: 700, damping: 45, mass: 1 }, // under a sliding finger
+  swell: { stiffness: 380, damping: 24, mass: 1 },
+  shrink: { stiffness: 230, damping: 24, mass: 1 }, // the bar to one button and back
+  split: { stiffness: 210, damping: 21, mass: 1 }, // the workout pill leaves the bar
+  splitDelayMs: 250, // after Log Workout has slid away
+  thinning: 0.085, // height lost per dp the lens is stretched
+  hopDelayMs: 90,
+  hopMs: 90,
+  hop: { stiffness: 330, damping: 13, mass: 1 }, // the icon settles after landing
+  // Per tab: the house hops, the barbell is lifted, the person tilts.
+  landings: [
+    { lift: 4, turn: 0 },
+    { lift: 3, turn: 9 },
+    { lift: 0, turn: 9 },
+  ],
+  slideSlack: 8, // dp before a touch counts as sliding
+  scrollSlack: 3, // dp per scroll event that count as scrolling
+  openNearTop: 12, // this close to the top the bar is always open
+};
+
 // How often a scrolling list reports its position: about once a frame.
 export const SCROLL_EVENTS = {
   throttleMs: 16,

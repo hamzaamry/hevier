@@ -6,6 +6,7 @@ import { InnerHeader } from '@/components/ui/InnerHeader';
 import { MoreButton } from '@/components/routines/RoutineList';
 import { RoutineMenu } from '@/components/routines/RoutineMenu';
 import { useStartWorkout } from '@/hooks/useStartWorkout';
+import { useTabBarSpace } from '@/hooks/useTabBarSpace';
 import { Screen } from '@/components/ui/Screen';
 import { SCREEN_STYLES } from '@/components/ui/screenStyles';
 import { RoutineChart } from '@/components/routine-page/RoutineChart';
@@ -21,6 +22,7 @@ import type { RoutinePage } from '@/types/routine';
 // exercise blocks live in components/routine-page/.
 
 export default function RoutineScreen() {
+  const paddingBottom = useTabBarSpace();
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const { start, dialog: startDialog } = useStartWorkout();
@@ -44,7 +46,7 @@ export default function RoutineScreen() {
         }
       />
       {page && (
-        <ScrollView contentContainerStyle={SCREEN_STYLES.content}>
+        <ScrollView contentContainerStyle={[SCREEN_STYLES.content, { paddingBottom }]}>
           <Text style={styles.name}>{page.name}</Text>
           <Pressable style={({ pressed }) => [styles.start, pressed && styles.pressed]} onPress={() => start(page.id)}>
             <Text style={TYPE.bodyMedium}>Start Routine</Text>

@@ -1,7 +1,9 @@
 import type { ReorderItem } from '@/types/ui';
 import type { ActiveWorkout } from '@/types/workout';
-import type { ReactNode } from 'react';
-import type { KeyboardTypeOptions, StyleProp, ViewProps, ViewStyle } from 'react-native';
+import type { SharedValue } from 'react-native-reanimated';
+import type { IconProps } from 'phosphor-react-native';
+import type { ComponentType, ReactNode, RefObject } from 'react';
+import type { KeyboardTypeOptions, StyleProp, View, ViewProps, ViewStyle } from 'react-native';
 import type { BUTTON_SIZES, BUTTON_VARIANTS, STAT_SIZES } from '@/constants/ui';
 
 // Props of the shared screen pieces in components/ui/.
@@ -195,6 +197,34 @@ export interface SwipeToDeleteProps {
   onDelete: () => void;
   rowStyle?: ViewStyle | (ViewStyle | false | null | undefined)[];
   children: ReactNode;
+}
+
+export interface GlassProps {
+  page: RefObject<View | null>; // what the glass blurs (a BlurTargetView)
+}
+
+export type GlassTabBarProps = GlassProps;
+
+export interface TabButtonProps {
+  name: 'index' | 'workout' | 'profile';
+  index: number;
+  selected: boolean;
+  onTouch: (index: number) => void;
+}
+
+export interface TabFaceProps {
+  Icon: ComponentType<IconProps>;
+  label: string;
+  index: number;
+  filled: boolean;
+  selected: boolean;
+  small: SharedValue<number>; // 1 when the bar is shrunk to one button
+  lens: SharedValue<{ left: number; width: number; top: number }>;
+  hop: SharedValue<number>; // 1 at the top of the icon's little move
+}
+
+export interface WorkoutPillProps extends GlassProps {
+  small: SharedValue<number>;
 }
 
 export interface PillTimeProps {

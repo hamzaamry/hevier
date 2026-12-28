@@ -23,6 +23,7 @@ import type { Box, DragItemProps, RoutineDrag, RoutineDragOptions, RoutineDragRe
 
 export function useRoutineDrag({
   items,
+  covered,
   onDrop,
   renderGhost,
 }: RoutineDragOptions): RoutineDragResult {
@@ -172,8 +173,10 @@ export function useRoutineDrag({
     const fromTop = finger.get() - listTop.get();
     let step = 0;
     if (fromTop < ROUTINE_DRAG_SIZES.edge) step = -ROUTINE_DRAG_SIZES.maxStep * (1 - Math.max(0, fromTop) / ROUTINE_DRAG_SIZES.edge);
-    else if (fromTop > listHeight.get() - ROUTINE_DRAG_SIZES.edge)
-      step = ROUTINE_DRAG_SIZES.maxStep * Math.min(1, (fromTop - (listHeight.get() - ROUTINE_DRAG_SIZES.edge)) / ROUTINE_DRAG_SIZES.edge);
+    else {
+      const past = fromTop - (listHeight.get() - covered - ROUTINE_DRAG_SIZES.edge);
+      if (past > 0) step = ROUTINE_DRAG_SIZES.maxStep * Math.min(1, past / ROUTINE_DRAG_SIZES.edge);
+    }
     if (step !== 0) {
       const max = Math.max(0, contentHeight.get() - listHeight.get());
       const next = Math.min(max, Math.max(0, scroll.get() + step));

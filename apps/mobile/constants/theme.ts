@@ -5,10 +5,12 @@ export const COLORS = {
   background: '#000000',
   black: '#000000', // shadows, see-through overlays (with withAlpha)
   white: '#FFFFFF', // white shapes that aren't text: toggle knob, picture backgrounds, icon strokes
-  surface: '#1C1C1E', // cards, tab bar, inner-page headers, icon circles, the running-workout pill
+  surface: '#1C1C1E', // cards, inner-page headers, icon circles
   raised: '#2C2C2E', // things that sit on a surface: PR toast, buttons inside the workout pill
   primary: '#008CFF', // buttons, active tab, links
-  tabIndicator: '#00192F', // pill behind the active tab icon
+  glassEdge: 'rgba(255, 255, 255, 0.18)', // rim of the floating tab bar and workout pill
+  glassLens: 'rgba(0, 140, 255, 0.5)', // blue glass over the open tab
+  glassButton: 'rgba(255, 255, 255, 0.12)', // round buttons on glass
   text: '#FFFFFF',
   textSecondary: '#84898F', // section labels, routine exercise lists, sheet grab bar, last period on charts
   iconMuted: '#ACAFB4', // the small "i" info glyph

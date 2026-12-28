@@ -72,6 +72,7 @@ export interface RoutineDrag {
 // the copy under the finger.
 export interface RoutineDragOptions {
   items: DragListItem[];
+  covered: number; // how much of the list's bottom the floating tab bar hides
   onDrop: (routineId: string, folderId: string | null, index: number) => void;
   renderGhost: (routineId: string) => ReactNode;
 }

@@ -139,6 +139,7 @@ export const SHARE_RECORD_LABELS: Record<RecordKind, string> = {
 
 // components/ui/TabBar.tsx: the bottom tabs, by route name.
 export const TAB_LABELS = {
+  open: 'Show tabs',
   index: 'Home',
   workout: 'Workout',
   profile: 'Profile',

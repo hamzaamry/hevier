@@ -1,32 +1,39 @@
-import { NativeTabs } from 'expo-router/unstable-native-tabs';
+import { useRef } from 'react';
+import { StyleSheet, type View } from 'react-native';
+import { BlurTargetView } from 'expo-blur';
+import { TabList, TabSlot, TabTrigger, Tabs } from 'expo-router/ui';
 
-import { TAB_LABELS } from '@/constants/labels';
-import { COLORS, TYPE } from '@/constants/theme';
+import { GlassTabBar } from '@/components/ui/GlassTabBar';
+import { COLORS } from '@/constants/theme';
 
-const label = { ...TYPE.miniMedium, color: COLORS.text };
-const selectedLabel = { ...label, color: COLORS.primary };
-
+// The page runs to the bottom edge and the glass bar floats over it, blurring what it covers.
 export default function TabLayout() {
+  const page = useRef<View>(null);
   return (
-    <NativeTabs
-      backgroundColor={COLORS.surface}
-      indicatorColor={COLORS.tabIndicator}
-      iconColor={COLORS.text}
-      labelStyle={label}
-      labelVisibilityMode="labeled"
-      rippleColor="transparent">
-      <NativeTabs.Trigger name="index">
-        <NativeTabs.Trigger.Icon drawable={{ default: 'tab_home', selected: 'tab_home_active' }} selectedColor={COLORS.primary} />
-        <NativeTabs.Trigger.Label selectedStyle={selectedLabel}>{TAB_LABELS.index}</NativeTabs.Trigger.Label>
-      </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="workout">
-        <NativeTabs.Trigger.Icon drawable={{ default: 'tab_workout', selected: 'tab_workout_active' }} selectedColor={COLORS.primary} />
-        <NativeTabs.Trigger.Label selectedStyle={selectedLabel}>{TAB_LABELS.workout}</NativeTabs.Trigger.Label>
-      </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="profile">
-        <NativeTabs.Trigger.Icon drawable={{ default: 'tab_profile', selected: 'tab_profile_active' }} selectedColor={COLORS.primary} />
-        <NativeTabs.Trigger.Label selectedStyle={selectedLabel}>{TAB_LABELS.profile}</NativeTabs.Trigger.Label>
-      </NativeTabs.Trigger>
-    </NativeTabs>
+    <Tabs style={styles.tabs}>
+      <BlurTargetView ref={page} style={styles.page}>
+        <TabSlot />
+      </BlurTargetView>
+      {/* Only declares the routes; GlassTabBar draws them. */}
+      <TabList style={styles.routes}>
+        <TabTrigger name="index" href="/" />
+        <TabTrigger name="workout" href="/workout" />
+        <TabTrigger name="profile" href="/profile" />
+      </TabList>
+      <GlassTabBar page={page} />
+    </Tabs>
   );
 }
+
+const styles = StyleSheet.create({
+  tabs: {
+    flex: 1,
+    backgroundColor: COLORS.background,
+  },
+  page: {
+    flex: 1,
+  },
+  routes: {
+    display: 'none',
+  },
+});
