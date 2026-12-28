@@ -3,19 +3,20 @@ import { Image, StyleSheet, View } from 'react-native';
 import { Caps, Move, STAGE_WIDTH, UP, useStage } from '@/components/after-workout/Stage';
 import { poster as shared } from '@/components/after-workout/styles';
 import { stillUri } from '@/components/exercises/ExerciseThumb';
-import { FIRSTS_SHOWN } from '@/constants/recap';
+import { FIRSTS_FROM, FIRSTS_SHOWN } from '@/constants/recap';
 import { POSTER_COLORS as C } from '@/constants/theme';
-import { fitSize } from '@/lib/afterWorkout/text';
+import { fitSize, posterName } from '@/lib/afterWorkout/text';
 import { mediaIdFor } from '@/lib/domain/drawings';
 import { pictureGrid } from '@/lib/recap/layout';
 import { firstsText } from '@/lib/recap/text';
 import { mediaUri } from '@/lib/workoutMedia';
 import { useDrawings } from '@/stores/drawings';
-import { EDGE, HEAD } from './styles';
+import { EDGE, HEAD, recap } from './styles';
 import type { RecapPageProps } from './types';
 import { Words, WORDS_LINE, wordsSize } from './Words';
 
 const WORDS_WIDTH = 186; // beside the number
+const NAME_ROW = 34; // at least, per name
 const FOOT = 3 * WORDS_LINE + 2 * EDGE;
 
 // The exercises never done before this month, one after the other.
@@ -35,13 +36,17 @@ export function FirstTimes({ page }: RecapPageProps<'firsts'>) {
   const { across, size } = pictureGrid(pictures.length, STAGE_WIDTH, room);
   return (
     <View style={[shared.fill, { backgroundColor: C.paper }]}>
-      <View style={[styles.pictures, { top: top + HEAD, height: room, paddingHorizontal: (STAGE_WIDTH - across * size) / 2 }]}>
-        {pictures.map((uri, i) => (
-          <Move key={i} by={UP} ms={450} delay={300 + i * 70} style={[styles.picture, { width: size, height: size }]}>
-            <Image source={{ uri }} style={StyleSheet.absoluteFill} resizeMode="contain" />
-          </Move>
-        ))}
-      </View>
+      {pictures.length >= FIRSTS_FROM ? (
+        <View style={[styles.pictures, { top: top + HEAD, height: room, paddingHorizontal: (STAGE_WIDTH - across * size) / 2 }]}>
+          {pictures.map((uri, i) => (
+            <Move key={i} by={UP} ms={450} delay={300 + i * 70} style={{ width: size, height: size }}>
+              <Image source={{ uri }} style={styles.picture} resizeMode="contain" />
+            </Move>
+          ))}
+        </View>
+      ) : (
+        <Names names={page.exercises.map((e) => posterName(e.name))} top={top + HEAD} room={room} />
+      )}
       <View style={[styles.foot, { height: FOOT + bottom, paddingBottom: bottom }]}>
         <Caps size={fitSize(count, 122, 144)} color={C.paper}>
           {count}
@@ -58,6 +63,23 @@ export function FirstTimes({ page }: RecapPageProps<'firsts'>) {
   );
 }
 
+// Without the pictures (they don't come with the app), the exercises' names.
+function Names({ names, top, room }: { names: string[]; top: number; room: number }) {
+  const shown = names.slice(0, Math.floor(room / NAME_ROW));
+  const row = Math.min(62, room / shown.length);
+  return (
+    <View style={[recap.at, { top }]}>
+      {shown.map((name, i) => (
+        <Move key={i} by={UP} ms={450} delay={300 + i * 70} style={{ height: row }}>
+          <Caps size={fitSize(name, STAGE_WIDTH - 2 * EDGE, row)} color={C.ink}>
+            {name}
+          </Caps>
+        </Move>
+      ))}
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   pictures: {
     position: 'absolute',
@@ -69,7 +91,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   picture: {
-    padding: 4,
+    flex: 1,
+    margin: 4,
   },
   foot: {
     position: 'absolute',
