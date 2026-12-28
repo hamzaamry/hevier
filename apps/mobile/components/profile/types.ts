@@ -3,6 +3,7 @@ import type { StyleProp, View, ViewStyle } from 'react-native';
 import type { SharedValue } from 'react-native-reanimated';
 
 import type { Profile, ProfileSession } from '@/types/profile';
+import type { RecapMonth } from '@/types/recap';
 
 // Props and local types of the Profile tab pieces (components/profile/).
 
@@ -24,7 +25,13 @@ export interface ProfilePhotoProps extends Pick<Scrolled, 'scrollY'> {
   name: string;
   width: number;
   height: number;
+  recap: RecapMonth | null; // no button while there is nothing to tell
   onPhoto: () => void;
+}
+
+export interface RecapButtonProps {
+  month: RecapMonth;
+  onBlue: boolean; // on the page without a photo
 }
 
 export interface ProfileBarProps extends Scrolled {

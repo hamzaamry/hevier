@@ -6,6 +6,7 @@ import { LAYOUT, SPACE } from '@/constants/layout';
 import { PROFILE_TAB_SIZES as S } from '@/constants/sizes';
 import { COLORS, FONTS, FONT_SIZES, LINE_HEIGHTS, TYPE } from '@/constants/theme';
 import { profileLine } from '@/lib/profile';
+import { recapMonth } from '@/lib/recap/month';
 import { streakWeeks, totalHours } from '@/lib/stats/profileCharts';
 import { ProfileChart } from './ProfileChart';
 import { ProfileLinks } from './ProfileLinks';
@@ -20,6 +21,7 @@ export const ProfileHeader = memo(function ProfileHeader({ profile, now, width, 
     () => profileLine(sessions.length, totalHours(sessions), streakWeeks(sessions, new Date(now))),
     [sessions, now]
   );
+  const recap = useMemo(() => recapMonth(sessions.map((s) => s.startTime), new Date(now)), [sessions, now]);
   // Square by the time it meets the bar.
   const corners = useAnimatedStyle(() => {
     const radius = interpolate(scrollY.get(), [covered - 2 * S.corner, covered], [S.corner, 0], 'clamp');
@@ -27,7 +29,7 @@ export const ProfileHeader = memo(function ProfileHeader({ profile, now, width, 
   });
   return (
     <>
-      <ProfilePhoto name={name} width={width} height={photoHeight} scrollY={scrollY} onPhoto={onPhoto} />
+      <ProfilePhoto name={name} width={width} height={photoHeight} scrollY={scrollY} recap={recap} onPhoto={onPhoto} />
       <View style={styles.sheet}>
         {/* Only this strip changes shape: the sheet is far too tall to redraw on every frame. */}
         <Animated.View style={[styles.corners, corners]} />

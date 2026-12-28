@@ -1,9 +1,9 @@
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { useAnimatedStyle } from 'react-native-reanimated';
-import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Camera } from 'phosphor-react-native/src/icons/Camera';
 
+import { Shade } from '@/components/ui/Shade';
 import { SPACE } from '@/constants/layout';
 import { ICON_SIZES, PROFILE_TAB_SIZES as S } from '@/constants/sizes';
 import { COLORS, FONTS, withAlpha } from '@/constants/theme';
@@ -11,10 +11,11 @@ import { homeTextWidth } from '@/lib/home/layout';
 import { initials } from '@/lib/profile';
 import { useProfilePhoto, useProfilePhotoRead } from '@/stores/profilePhoto';
 import { PhotoPill } from './PhotoPill';
+import { RecapButton } from './RecapButton';
 import type { ProfilePhotoProps } from './types';
 
 // The top of Profile: the photo, or the initials on blue. It stays still while the sheet slides over it.
-export function ProfilePhoto({ name, width, height, scrollY, onPhoto }: ProfilePhotoProps) {
+export function ProfilePhoto({ name, width, height, scrollY, recap, onPhoto }: ProfilePhotoProps) {
   const insets = useSafeAreaInsets();
   const photo = useProfilePhoto();
   const read = useProfilePhotoRead();
@@ -32,15 +33,7 @@ export function ProfilePhoto({ name, width, height, scrollY, onPhoto }: ProfileP
           <>
             <Image source={{ uri: photo }} style={{ width, height: width }} />
             {/* The clock stays readable on a bright photo. */}
-            <Svg style={styles.shade} width={width} height={insets.top + SPACE.xl}>
-              <Defs>
-                <LinearGradient id="shade" x1="0" y1="0" x2="0" y2="1">
-                  <Stop offset="0" stopColor={COLORS.black} stopOpacity={0.45} />
-                  <Stop offset="1" stopColor={COLORS.black} stopOpacity={0} />
-                </LinearGradient>
-              </Defs>
-              <Rect width="100%" height="100%" fill="url(#shade)" />
-            </Svg>
+            <Shade from="top" width={width} height={insets.top + SPACE.xl} style={styles.shade} />
           </>
         )}
         {read && !photo && (
@@ -55,6 +48,7 @@ export function ProfilePhoto({ name, width, height, scrollY, onPhoto }: ProfileP
         )}
       </Pressable>
       <View style={styles.pills} pointerEvents="box-none">
+        {read && recap && <RecapButton month={recap} onBlue={!photo} />}
         {read && !photo && (
           <PhotoPill icon={<Camera size={ICON_SIZES.lg} color={COLORS.white} />} label="Add photo" color={withAlpha(COLORS.black, 0.3)} onPress={onPhoto} style={styles.add} />
         )}
