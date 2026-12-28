@@ -46,7 +46,10 @@ export function ProfilePhoto({ name, width, height, scrollY, recap, onPhoto }: P
             <Text
               allowFontScaling={false}
               numberOfLines={1}
-              style={{ fontFamily: FONTS.semibold, fontSize: size, letterSpacing: size * S.initialsSpacing, color: COLORS.white }}>
+              // The size is only a guess for letters the width table doesn't know (Arabic, Chinese, emoji).
+              adjustsFontSizeToFit
+              minimumFontScale={0.2}
+              style={{ fontFamily: FONTS.semibold, fontSize: size, letterSpacing: size * S.initialsSpacing, color: COLORS.white, textAlign: 'center' }}>
               {letters}
             </Text>
           </View>
@@ -73,7 +76,7 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: S.corner + SPACE.lg + S.pill,
-    alignItems: 'center',
+    paddingHorizontal: SPACE.xl,
     justifyContent: 'center',
   },
   pills: {

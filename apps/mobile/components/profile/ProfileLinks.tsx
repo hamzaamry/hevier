@@ -29,7 +29,7 @@ function Link({ icon: picture, label, onPress }: ProfileLinkProps) {
   return (
     <Pressable style={({ pressed }) => [styles.link, pressed && styles.pressed]} onPress={onPress} accessibilityRole="button" accessibilityLabel={label}>
       <View style={styles.icon}>{picture}</View>
-      <Text style={TYPE.captionMedium} numberOfLines={1} maxFontSizeMultiplier={1.4}>
+      <Text style={[TYPE.captionMedium, styles.label]} numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={1.4}>
         {label}
       </Text>
     </Pressable>
@@ -50,6 +50,10 @@ const styles = StyleSheet.create({
   },
   pressed: {
     opacity: PRESSED_OPACITY,
+  },
+  label: {
+    alignSelf: 'stretch',
+    textAlign: 'center',
   },
   icon: {
     height: PROFILE_TAB_SIZES.linkIcon,
