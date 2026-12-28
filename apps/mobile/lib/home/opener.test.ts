@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { MS_PER_DAY } from '@/constants/time';
 import type { CardExercise, CardSet, WorkoutCardData } from '@/types/feed';
 import { buildOpener } from './opener';
-import { lastBest, usualMinutes } from './next';
+import { lastBest, shortNames, usualMinutes } from './next';
 
 const NOW = new Date(2026, 11, 28, 18);
 
@@ -88,6 +88,14 @@ describe('the opener', () => {
     expect(text(cards)).toBe('You’re 10% stronger than in September.');
   });
 
+  it('starts the line at the start it compares with, not under it', () => {
+    const weights = [80, 90, 100, 100, 110];
+    const days = [inSep(1), inSep(4), inSep(8), daysAgo(9), daysAgo(2)];
+    const o = opener(days.map((d, i) => workout(d, [lift('A', [set(weights[i], 1)]), lift('B', [set(weights[i], 1)])])));
+    expect(o.count).toBe(10);
+    expect(o.points.map((p) => p.value)).toEqual([1, 1, 1, 1, 1.1]);
+  });
+
   it('names the first workout’s month when there are not 3 months yet', () => {
     const days = [new Date(2026, 10, 3), new Date(2026, 10, 10), daysAgo(9), daysAgo(2)];
     const cards = days.map((d, i) => workout(d, [lift('A', [set(BENCH[i], 1)]), lift('B', [set(SQUAT[i], 1)])]));
@@ -161,6 +169,11 @@ describe('the opener', () => {
 });
 
 describe('the next workout', () => {
+  it('drops what is in brackets, unless two names would read the same', () => {
+    expect(shortNames(['Upper 2 (back + chest)', 'Legs', '(rest)'])).toEqual(['Upper 2', 'Legs', '(rest)']);
+    expect(shortNames(['Push (A)', 'Push (B)', 'Legs (A)'])).toEqual(['Push (A)', 'Push (B)', 'Legs']);
+  });
+
   it('takes the median of its last 3 times, to 5 minutes', () => {
     const times = [20, 62, 90, 66].map((m, i) => workout(daysAgo(20 - i), [], 'Upper B', m));
     const cards = [...times, workout(daysAgo(2), [], 'Lower', 30), workout(daysAgo(1), [], 'Upper B', 0)].reverse();

@@ -178,7 +178,6 @@ function Word({ word, index, count, clock, sentence }: WordProps) {
     return { opacity: Math.min(1, t * 1.5), transform: [{ translateY: (1 - easeOut(t)) * M.wordRise }] };
   });
   const text = {
-    marginTop: (lineHeight - size * TEXT_LINE) / 2,
     fontFamily: FONTS.bold,
     fontSize: size,
     lineHeight: size * TEXT_LINE,
@@ -187,7 +186,8 @@ function Word({ word, index, count, clock, sentence }: WordProps) {
   };
   return (
     // The number keeps the width it ends with, so the words after it don't move.
-    <Animated.View style={[word.counts && { minWidth: word.width }, style]}>
+    // Its height is set: fitted into the shorter line, a "g" would lose its tail.
+    <Animated.View style={[{ height: size * TEXT_LINE, marginTop: (lineHeight - size * TEXT_LINE) / 2 }, word.counts && { minWidth: word.width }, style]}>
       {word.counts && count !== null ? (
         <CountUp to={count} suffix={word.text.replace(/^\d+/, '')} clock={clock} style={text} />
       ) : (
@@ -259,6 +259,7 @@ const styles = StyleSheet.create({
   },
   line: {
     flexDirection: 'row',
+    alignItems: 'flex-start',
   },
   word: {
     includeFontPadding: false,

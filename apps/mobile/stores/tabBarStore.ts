@@ -6,6 +6,7 @@ import { TAB_BAR_MOTION } from '@/constants/motion';
 // shrinks it, scrolling up (or reaching the top) opens it again.
 
 let shrunk = false;
+let overWhite = false; // the page is white under it (the end of Home)
 const listeners = new Set<() => void>();
 
 function set(next: boolean) {
@@ -24,6 +25,12 @@ export function openTabBar() {
   set(false);
 }
 
+export function setTabBarOverWhite(next: boolean) {
+  if (next === overWhite) return;
+  overWhite = next;
+  for (const l of listeners) l();
+}
+
 export function isTabBarShrunk() {
   return shrunk;
 }
@@ -37,4 +44,8 @@ function subscribe(l: () => void) {
 
 export function useTabBarShrunk() {
   return useSyncExternalStore(subscribe, isTabBarShrunk);
+}
+
+export function useTabBarOverWhite() {
+  return useSyncExternalStore(subscribe, () => overWhite);
 }

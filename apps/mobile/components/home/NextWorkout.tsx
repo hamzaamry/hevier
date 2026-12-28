@@ -19,10 +19,11 @@ const ROW = 58;
 const LINE_X = 36;
 const LINKS_GAP = 70; // from the last row, once the line has turned back to the right
 const LINK = 40;
+const NO_ROWS = 58; // the links right under the title, above the tab bar
 const GROWS = 1.2; // how much the phone's big text setting may grow a row
 
 export function nextWorkoutHeight(exercises: number, links: number, scale: number): number {
-  return (exercises ? FIRST_ROW + (exercises - 1) * ROW + LINKS_GAP + links * LINK : 100 + links * LINK) * scale;
+  return (exercises ? FIRST_ROW + (exercises - 1) * ROW + LINKS_GAP + links * LINK : NO_ROWS + links * LINK + 24) * scale;
 }
 
 // The routine to do now: what's in it, and last time's best set of each exercise.
@@ -67,7 +68,7 @@ export const NextWorkout = memo(function NextWorkout(props: NextWorkoutProps) {
           <Row key={i} exercise={exercise} best={best} at={(FIRST_ROW + i * ROW) * s} scale={s} shown={shown} />
         ))}
       </Pressable>
-      <View style={[styles.links, { left: TITLE.left * s, bottom: 0 }]}>
+      <View style={[styles.links, { left: TITLE.left * s, bottom: exercises.length ? 0 : 24 * s }]}>
         {name === null ? (
           <>
             <Link label="Pick a workout" size={17 * s} onPress={onOther} />
@@ -99,7 +100,7 @@ function Row({ exercise, best, at, scale: s, shown }: NextWorkoutProps['exercise
         {exercise.name.replace(/ ?\([^()]*\)/g, '').trim() || exercise.name}
       </Text>
       {best && (
-        <Text maxFontSizeMultiplier={GROWS} style={[styles.best, { fontSize: 18 * s }]}>
+        <Text maxFontSizeMultiplier={GROWS} numberOfLines={1} ellipsizeMode="clip" style={[styles.best, { fontSize: 18 * s }]}>
           {format(exercise.type, best, perHand, unit)}
         </Text>
       )}

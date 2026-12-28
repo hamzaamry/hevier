@@ -40,6 +40,7 @@ export const HOME_MOTION = {
   dotFrom: 0.39, // of the line
   pressMs: 120,
   floodMs: 420, // START fills the screen
+  floodLeadMs: 200, // Log Workout starts loading meanwhile
   floodStaysMs: 700, // until Log Workout covers it
 };
 

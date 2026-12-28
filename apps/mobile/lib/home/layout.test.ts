@@ -80,6 +80,16 @@ describe('openerLayout', () => {
     expect(l.line.points[0].y).toBeGreaterThan(l.start.y);
   });
 
+  it('rises less for a small gain than for a big one', () => {
+    const rise = (gain: number) => {
+      const { points } = openerLayout(phone(), { ...CLIMB, points: [day(0, 1), day(40, 1 + gain)], tags: [] }).line;
+      return points[0].y - points[1].y;
+    };
+    expect(rise(0.04)).toBeCloseTo(190 / 3);
+    expect(rise(0.12)).toBeCloseTo(190);
+    expect(rise(0.4)).toBeCloseTo(190);
+  });
+
   it('places points by date, so a break is a flat stretch', () => {
     const { points } = openerLayout(phone(), count([day(0, 1), day(10, 2), day(31, 2), day(42, 3)])).line;
     expect(points[2].x - points[1].x).toBeCloseTo((266 * 21) / 42);

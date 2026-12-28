@@ -1,5 +1,11 @@
 import type { CardSet, WorkoutCardData } from '@/types/feed';
 
+// "Upper 2 (back thickness + chest)" -> "Upper 2", unless two routines would read the same.
+export function shortNames(names: string[]): string[] {
+  const short = names.map((n) => n.replace(/ ?\([^()]*\)/g, '').trim() || n);
+  return short.map((n, i) => (short.indexOf(n) === short.lastIndexOf(n) ? n : names[i]));
+}
+
 const TIMES = 3;
 const STEP_MINUTES = 5;
 

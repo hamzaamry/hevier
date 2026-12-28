@@ -40,7 +40,7 @@ export const WorkoutRow = memo(function WorkoutRow({ workout, scale: s, day, amo
       style={({ pressed }) => [styles.white, styles.row, { height: ROW * s, paddingLeft: 66 * s, paddingRight: 22 * s }, pressed && styles.pressed]}
       onPress={() => onOpen(workout.id)}
       onLongPress={() => onMenu(workout.id)}>
-      <View style={[styles.line, { left: (LINE_X - 1.25) * s, width: 2.5 * s, height: ROW * s }]} />
+      <View style={[styles.line, { left: (LINE_X - 1.25) * s, width: 2.5 * s, height: ROW * s + 1 }]} />
       <View style={[styles.dot, dotAt(5, s)]} />
       <View style={styles.words}>
         <Text maxFontSizeMultiplier={GROWS} numberOfLines={1} style={[styles.name, { fontSize: 18 * s }]}>
@@ -50,7 +50,8 @@ export const WorkoutRow = memo(function WorkoutRow({ workout, scale: s, day, amo
           {day}
         </Text>
       </View>
-      <Text maxFontSizeMultiplier={GROWS} style={[styles.name, { fontSize: 18 * s }]}>
+      {/* One line: Android can measure it a hair too narrow and wrap "1h 0min". */}
+      <Text maxFontSizeMultiplier={GROWS} numberOfLines={1} ellipsizeMode="clip" style={[styles.name, { fontSize: 18 * s }]}>
         {amount}
       </Text>
     </Pressable>
@@ -61,7 +62,7 @@ export function WorkoutsEnd({ scale: s, day, onTop }: WorkoutsEndProps) {
   return (
     <View style={styles.white}>
       <View style={[styles.row, { height: ROW * s, paddingLeft: 66 * s }]}>
-        <View style={[styles.line, { left: (LINE_X - 1.25) * s, width: 2.5 * s, height: (ROW / 2) * s }]} />
+        <View style={[styles.line, { left: (LINE_X - 1.25) * s, width: 2.5 * s, height: (ROW / 2) * s + 1 }]} />
         <View style={[styles.dot, styles.end, dotAt(6, s)]} />
         <View>
           <Text maxFontSizeMultiplier={GROWS} style={[styles.name, { fontSize: 18 * s }]}>
@@ -103,7 +104,7 @@ const styles = StyleSheet.create({
   },
   line: {
     position: 'absolute',
-    top: 0,
+    top: -1, // no gap where two rows meet between pixels
     backgroundColor: COLORS.primary,
   },
   dot: {

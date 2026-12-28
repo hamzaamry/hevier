@@ -26,6 +26,7 @@ interface Lift {
 
 interface Compared extends Lift {
   start: number;
+  startSessions: number;
   gain: number; // 1.12 = 12% stronger
 }
 
@@ -115,20 +116,21 @@ function isComparable({ type, name, equipment }: CardExercise): boolean {
 
 function compare(lift: Lift, monthEnd: number, now: number): Compared | null {
   const { sessions } = lift;
-  const atStart = sessions.filter((s) => s.at < monthEnd);
+  const atStart = sessions.filter((s) => s.at < monthEnd).slice(0, SESSIONS);
   if (atStart.length < MIN_SESSIONS_AT_START || sessions.length < MIN_SESSIONS) return null;
   if (daysBetween(sessions.at(-1)!.at, now) > RECENT_DAYS) return null;
-  const start = best(atStart.slice(0, SESSIONS));
-  return { ...lift, start, gain: best(sessions.slice(-SESSIONS)) / start };
+  const start = best(atStart);
+  return { ...lift, start, startSessions: atStart.length, gain: best(sessions.slice(-SESSIONS)) / start };
 }
 
 const best = (sessions: Session[]) => Math.max(...sessions.map((s) => s.strength));
 const average = (numbers: number[]) => numbers.reduce((a, b) => a + b, 0) / numbers.length;
 
-// How strong the lift was after the workout at `at`. Before its first session it counts as that one.
-function strengthAt(lift: Lift, at: number): number {
+// How strong the lift was after the workout at `at`. The sessions its start comes from count
+// as that start, so the line climbs exactly as much as the number says.
+function strengthAt(lift: Compared, at: number): number {
   const done = lift.sessions.filter((s) => s.at <= at);
-  return best(done.length ? done.slice(-SESSIONS) : lift.sessions.slice(0, 1));
+  return done.length <= lift.startSessions ? lift.start : best(done.slice(-SESSIONS));
 }
 
 function tagsOf(lifts: Compared[], points: LinePoint[], weightText: (exerciseId: string, kg: number) => string): OpenerTag[] {

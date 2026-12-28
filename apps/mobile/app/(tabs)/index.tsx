@@ -32,10 +32,11 @@ import { useTabBarSpace } from '@/hooks/useTabBarSpace';
 import { dayLabel, durationLabel } from '@/lib/format/feed';
 import { volumeLabel } from '@/lib/format/weight';
 import { openerLayout } from '@/lib/home/layout';
-import { lastBest, usualMinutes } from '@/lib/home/next';
+import { lastBest, shortNames, usualMinutes } from '@/lib/home/next';
 import { shouldPlay } from '@/lib/home/opening';
 import { idKey } from '@/lib/misc';
 import { getActiveWorkout } from '@/stores/activeWorkoutStore';
+import { setTabBarOverWhite } from '@/stores/tabBarStore';
 import { useAppUnit } from '@/stores/weightUnits';
 import type { WorkoutCardData } from '@/types/feed';
 import type { Opener } from '@/types/home';
@@ -131,12 +132,15 @@ export default function HomeTab() {
     [cycle, workouts]
   );
   const minutes = useMemo(() => (next && workouts ? usualMinutes(workouts, next.name) : null), [next, workouts]);
-  const skipTo = cycle && cycle.routines.length > 1 ? cycle.routines[(cycle.next + 1) % cycle.routines.length].name : null;
+  const names = useMemo(() => shortNames(cycle?.routines.map((r) => r.name) ?? []), [cycle]);
+  const name = cycle && names[cycle.next];
+  const skipTo = cycle && names.length > 1 ? names[(cycle.next + 1) % names.length] : null;
 
   // How far down the page the line is drawn: from START, then ahead of the scroll.
   const scrollY = useScrollOffset(list);
   const startY = layout?.start.y ?? 0;
-  const drawsAll = still || !workouts?.length; // too short a page to scroll through
+  const hasWorkouts = !!workouts?.length;
+  const drawsAll = still || !hasWorkouts; // too short a page to scroll through
   const head = useDerivedValue(() => {
     const y = scrollY.get();
     const reach = 560 * scale;
@@ -153,7 +157,7 @@ export default function HomeTab() {
     // With a workout running there is a question to answer first.
     if (!still && !(await getActiveWorkout())) {
       flood.set(withTiming(1, { duration: HOME_MOTION.floodMs, easing: Easing.in(Easing.quad) }));
-      await wait(HOME_MOTION.floodMs);
+      await wait(HOME_MOTION.floodLeadMs);
     }
     await start(next.id);
     await wait(HOME_MOTION.floodStaysMs);
@@ -167,16 +171,27 @@ export default function HomeTab() {
     transform: [{ translateY: -scrollY.get() }, { scale: 1 + (cover - 1) * flood.get() }],
   }));
 
-  // White icons can't be read on the white list.
   const listTop = layout ? layout.height + nextWorkoutHeight(exercises.length, next && !skipTo ? 1 : 2, scale) : 0;
+  // Behind the clock, in the colour of the part under it: text never runs through the icons.
+  const barStyle = useAnimatedStyle(() => {
+    const y = scrollY.get() + insets.top / 2;
+    const { height: openerEnd = 0 } = layout ?? {};
+    return { backgroundColor: y < openerEnd ? COLORS.primary : y < listTop || !hasWorkouts ? COLORS.background : COLORS.white };
+  });
+  // White icons can't be read on the white list.
   const [overWhite, setOverWhite] = useState(false);
   const onScroll = useCallback(
     (e: NativeSyntheticEvent<NativeScrollEvent>) => {
       onListScroll(e);
-      setOverWhite(e.nativeEvent.contentOffset.y > listTop - insets.top / 2);
+      const { y } = e.nativeEvent.contentOffset;
+      setOverWhite(y > listTop - insets.top / 2);
+      setTabBarOverWhite(hasWorkouts && y + height - paddingBottom > listTop);
     },
-    [onListScroll, listTop, insets.top]
+    [onListScroll, listTop, insets.top, hasWorkouts, height, paddingBottom]
   );
+  useEffect(() => {
+    if (!focused) setTabBarOverWhite(false);
+  }, [focused]);
 
   const now = data?.now;
   const renderItem = useCallback(
@@ -213,7 +228,7 @@ export default function HomeTab() {
               layout={layout}
               width={width}
               animate={data.plays > 0}
-              routine={next?.name ?? null}
+              routine={name}
               head={head}
               onStart={begin}
             />
@@ -222,7 +237,7 @@ export default function HomeTab() {
               width={width}
               top={layout.height}
               head={head}
-              name={next?.name ?? null}
+              name={name}
               minutes={minutes}
               exercises={exercises}
               skipTo={skipTo}
@@ -240,8 +255,10 @@ export default function HomeTab() {
           )
         }
         ListFooterComponentStyle={{ paddingBottom, backgroundColor: first ? COLORS.white : COLORS.background }}
+        showsVerticalScrollIndicator={false}
         {...LIST_RENDERING.feed}
       />
+      <Animated.View style={[styles.clock, { height: insets.top }, barStyle]} pointerEvents="none" />
       <Animated.View
         style={[
           styles.flood,
@@ -266,6 +283,12 @@ const styles = StyleSheet.create({
   },
   loading: {
     backgroundColor: COLORS.primary,
+  },
+  clock: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    top: 0,
   },
   flood: {
     position: 'absolute',

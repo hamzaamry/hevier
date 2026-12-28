@@ -10,5 +10,9 @@ import type { Opener } from '@/types/home';
 export async function loadOpener(now: Date): Promise<Opener> {
   const [cards, units, perHand] = await Promise.all([getWorkoutCards(), getUnitSettings(), getPerHand()]);
   const each = new Set(perHand.on);
-  return buildOpener(cards, now, (id, kg) => String(shownWeight(kg, each.has(id), exerciseUnit(id, units))));
+  return buildOpener(cards, now, (id, kg) => {
+    const unit = exerciseUnit(id, units);
+    const weight = shownWeight(kg, each.has(id), unit);
+    return String(unit === 'lb' ? Math.round(weight) : weight); // weights logged in kg turn into 110.23 lb
+  });
 }

@@ -23,7 +23,8 @@ const S = {
   under: 40, // for the routine's name under START
   lineWidth: 2.5,
   lineFrom: -8, // starts off the screen
-  climb: 190,
+  climb: 190, // the most the line rises to START
+  fullGain: 0.12, // strength gained that rises that much: 2% must not look like a cliff
   lineGap: 8, // between the sentence and the line's highest point
   pointGap: 2,
   tag: 14,
@@ -31,6 +32,7 @@ const S = {
   tagY: 5,
   tagGap: 10,
   tagStep: 12,
+  tagApart: 6,
   tagTries: 6,
   edge: 8,
 };
@@ -132,7 +134,8 @@ function placer(opener: Opener, start: ScreenPoint, from: number, room: { above:
   const values = points.map((p) => p.value);
   const drop = last ? Math.max(...values) - last.value : 0;
   const climb = last ? last.value - Math.min(...values) : 0;
-  const perValue = Math.min(climb ? room.below / climb : Infinity, drop ? room.above / drop : Infinity);
+  const least = opener.kind === 'stronger' ? S.fullGain : 0;
+  const perValue = Math.min(room.below / Math.max(climb, least), drop ? room.above / drop : Infinity);
   const begin = points[0]?.at ?? 0;
   const span = (last?.at ?? 0) - begin;
   return ({ at, value }: LinePoint): ScreenPoint => ({
@@ -167,7 +170,9 @@ function placeTags(tags: (ScreenPoint & { label: string })[], line: ScreenPoint[
     const left = Math.max(S.edge * scale, Math.min(x, circle.left) - S.tagGap * scale - width);
     for (let i = 0; i < S.tagTries; i++) {
       const rect = { left, top: y - (S.tagGap + i * S.tagStep) * scale - height, width, height };
-      if ([circle, sentence, ...placed].some((o) => overlap(o, rect)) || crosses(line, rect)) continue;
+      const apart = S.tagApart * scale;
+      const around = { left, top: rect.top - apart, width, height: height + 2 * apart };
+      if ([circle, sentence, ...placed].some((o) => overlap(o, around)) || crosses(line, rect)) continue;
       placed.push({ label, x, y, size, ...rect });
       break;
     }
