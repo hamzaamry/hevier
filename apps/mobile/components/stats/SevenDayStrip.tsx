@@ -15,8 +15,9 @@ export function SevenDayStrip({ days, lit, onDay }: SevenDayStripProps) {
           key={date.getTime()}
           style={styles.day}
           disabled={!trained}
-          onPress={() => onDay(i)}
+          onPress={() => onDay(date)}
           accessibilityRole={trained ? 'button' : 'text'}
+          accessibilityState={{ selected: lit[i] }}
           accessibilityLabel={`${weekdayLong(date)} ${date.getDate()}, ${trained ? 'trained' : 'no workout'}`}>
           <Text style={styles.letter}>{weekdayLetter(date)}</Text>
           <View style={[styles.circle, trained && styles.trained, lit[i] && styles.lit]}>

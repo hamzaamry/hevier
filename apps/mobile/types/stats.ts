@@ -167,9 +167,8 @@ export interface PeriodSummary {
 // What the Statistics body map shows: one of BODY_VIEWS (hard sets or recovery).
 export type BodyView = (typeof BODY_VIEWS)[number]['key'];
 
-// The Conditioning card (lib/training/conditioning.ts).
+// The cardio line on Statistics (lib/training/conditioning.ts).
 export interface Conditioning {
   thisWeek: number; // minutes, Monday to now
   metWeeks: number; // of the CARDIO_WEEKS_LOOKBACK full weeks before this one
-  gamesThisMonth: number;
 }

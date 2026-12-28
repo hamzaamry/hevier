@@ -11,7 +11,11 @@ export const MINUTES_PER_HOUR = 60;
 export const HOURS_PER_DAY = 24;
 export const HOURS_ON_CLOCK = 12;
 
+export const HOURS_ONLY_FROM = 10; // Muscle distribution's Time box: minutes say little past this
+
 export const DAYS_PER_WEEK = 7;
+
+export const STATS_FRESH_MS = 5 * MS_PER_MINUTE; // hooks/useStatSets.ts: "now" may be this old
 
 // Short month names, January first (matches Date.getMonth()).
 export const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];

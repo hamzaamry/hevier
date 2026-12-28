@@ -43,13 +43,6 @@ export function withAlpha(color: string, alpha: number): string {
 // Clearly different blues; the top one vivid rather than near-navy.
 export const ZONE_COLORS = ['#B8DCFF', '#4DA8FF', '#0A66FF'] as const;
 
-// Body map: a muscle with nothing to show, and a workout's main / helper muscles.
-export const BODY_MAP_COLORS = {
-  base: '#C8C8C8',
-  primaryMuscle: '#2F8CFF',
-  secondaryMuscle: '#8CC4FF',
-};
-
 // The Statistics pages (components/stats/).
 export const STATS_COLORS = {
   top: ['#121213', '#26262A', '#414146'], // the grey behind the top of a page

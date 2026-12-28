@@ -8,6 +8,7 @@ import { RADIUS, SPACE } from '@/constants/layout';
 import { STATISTICS_LIMITS } from '@/constants/limits';
 import { STATISTICS_MOTION } from '@/constants/motion';
 import { STATISTICS_SIZES } from '@/constants/sizes';
+import { plural } from '@/lib/format/text';
 import { weightLabel } from '@/lib/format/weight';
 import { upDown } from '@/lib/stats/words';
 import { useAppUnit } from '@/stores/weightUnits';
@@ -34,7 +35,7 @@ export function LiftChart({ lifts, before, month, gymOf }: LiftChartProps) {
   const room = liftHeight + liftThumb + SPACE.sm;
   const above = up ? room : liftThumb;
   const below = down ? room : liftThumb;
-  const said = ({ kg, reps }: LiftSet) => (kg ? `${weightLabel(kg, unit)} × ${reps}` : `${reps} reps`);
+  const said = ({ kg, reps }: LiftSet) => (kg ? `${weightLabel(kg, unit)} × ${reps}` : `${reps} ${plural(reps, 'rep')}`);
   const change = ({ percent }: { percent: number }) => (percent === 0 ? 'same' : `${percent > 0 ? '+' : '−'}${Math.abs(percent)}%`);
   const nameOf = (l: typeof lift) => (l.gym === null ? l.name : `${l.name}, ${gymOf(l.gym)}`);
   const detailOf = (l: typeof lift) => `${said(l.before)} in ${before}, ${said(l.now)} ${month ? `in ${month}` : 'now'}`;

@@ -9,7 +9,7 @@ import type { RoundedSheetProps } from './types';
 export function RoundedSheet({ scrollY, covered, style, children }: RoundedSheetProps) {
   // Square by the time it meets the bar.
   const corners = useAnimatedStyle(() => {
-    const radius = interpolate(scrollY.get(), [covered - 2 * SHEET_CORNER, covered], [SHEET_CORNER, 0], 'clamp');
+    const radius = interpolate(scrollY.get(), [Math.max(0, covered - 2 * SHEET_CORNER), Math.max(1, covered)], [SHEET_CORNER, 0], 'clamp');
     return { borderTopLeftRadius: radius, borderTopRightRadius: radius };
   });
   return (

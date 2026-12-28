@@ -14,6 +14,7 @@ import { SPACE } from '@/constants/layout';
 import { getWorkoutCards } from '@/db/feed/cards';
 import { getGymTimeline } from '@/db/gym/gym';
 import { useStatSets } from '@/hooks/useStatSets';
+import { startOfMonth } from '@/lib/date';
 import { monthLong, monthYear } from '@/lib/format/date';
 import { shortVolumeLabel } from '@/lib/format/weight';
 import { gymName } from '@/lib/gym/timeline';
@@ -30,8 +31,9 @@ export default function MonthlyReportScreen() {
   const unit = useAppUnit();
   const loaded = useStatSets();
   const [history, setHistory] = useState<{ cards: WorkoutCardData[]; gyms: GymTimeline } | null>(null);
-  const [today] = useState(() => new Date());
-  const [first, setFirst] = useState(() => new Date(today.getFullYear(), today.getMonth(), 1)); // of the month shown
+  const [opened] = useState(() => new Date());
+  const today = loaded?.now ?? opened;
+  const [first, setFirst] = useState(() => startOfMonth(opened)); // of the month shown
 
   useFocusEffect(
     useCallback(() => {
@@ -48,15 +50,16 @@ export default function MonthlyReportScreen() {
     if (!loaded || !history) return null;
     const { sets } = loaded;
     const { cards } = history;
+    const compared = comparable(sets, before);
     // A month under way is compared with the same days of the one before.
     const through = underWay ? today.getDate() : undefined;
     const [y, m] = [before.getFullYear(), before.getMonth()];
     return {
       now: { ...monthReport(sets, year, month), records: recordsIn(cards, year, month) },
-      was: comparable(sets, before) ? { ...monthReport(sets, y, m, through), records: recordsIn(cards, y, m, through) } : null,
-      lifts: liftChanges(cards, year, month),
+      was: compared ? { ...monthReport(sets, y, m, through), records: recordsIn(cards, y, m, through) } : null,
+      lifts: compared ? liftChanges(cards, year, month) : [],
       heavier: heaviest(cards, year, month),
-      days: monthDays(cards, year, month),
+      days: monthDays(cards, sets, year, month),
     };
   }, [loaded, history, year, month, before, underWay, today]);
 

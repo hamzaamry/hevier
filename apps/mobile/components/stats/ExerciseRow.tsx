@@ -30,7 +30,7 @@ export const ExerciseRow = memo(function ExerciseRow({
       accessibilityLabel={[name, detail, value].filter(Boolean).join(', ')}>
       <ExerciseThumb catalogueId={catalogueId} media={media} size={size} />
       <View style={styles.text}>
-        <Text style={styles.name} numberOfLines={2}>
+        <Text style={styles.name} numberOfLines={4}>
           {name}
         </Text>
         {detail && <Text style={STATS_STYLES.quiet}>{detail}</Text>}

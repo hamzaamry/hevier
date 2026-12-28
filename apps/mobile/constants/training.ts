@@ -55,7 +55,7 @@ export const RECOVERY_WINDOWS = [
 // A muscle trained this recently, and recovered, shows as "ready".
 export const RECENTLY_TRAINED_DAYS = 7;
 
-// --- Conditioning card (lib/training/conditioning.ts) ----------------------------------
+// --- Cardio line (lib/training/conditioning.ts) ----------------------------------
 // WHO 2020: 75–150 min of vigorous activity a week, or twice that moderate.
 // Football is vigorous; other cardio counts as moderate, so half.
 export const WEEKLY_CARDIO_TARGET_MIN = 75;

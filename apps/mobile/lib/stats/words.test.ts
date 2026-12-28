@@ -33,10 +33,10 @@ describe('Statistics sentences', () => {
   });
 
   it('put cardio against its goal', () => {
-    expect(cardioGoal({ thisWeek: 81, metWeeks: 3, gamesThisMonth: 4 })).toBe('Goal of 75 met, as in 3 of the last 4 weeks');
-    expect(cardioGoal({ thisWeek: 75, metWeeks: 0, gamesThisMonth: 0 })).toBe('Goal of 75 met');
-    expect(cardioGoal({ thisWeek: 30, metWeeks: 1, gamesThisMonth: 0 })).toBe('45 min to the goal of 75, met in 1 of the last 4 weeks');
-    expect(cardioGoal({ thisWeek: 0, metWeeks: 0, gamesThisMonth: 0 })).toBe('75 min to the goal of 75');
+    expect(cardioGoal({ thisWeek: 81, metWeeks: 3 })).toBe('Goal of 75 met, as in 3 of the last 4 weeks');
+    expect(cardioGoal({ thisWeek: 75, metWeeks: 0 })).toBe('Goal of 75 met');
+    expect(cardioGoal({ thisWeek: 30, metWeeks: 1 })).toBe('45 min to the goal of 75, met in 1 of the last 4 weeks');
+    expect(cardioGoal({ thisWeek: 0, metWeeks: 0 })).toBe('75 min to the goal of 75');
   });
 
   it('keep time short', () => {

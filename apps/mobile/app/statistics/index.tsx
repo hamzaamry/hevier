@@ -30,7 +30,7 @@ import type { BodyView, StatsLinks as Links, StripDay } from '@/types/stats';
 export default function StatisticsScreen() {
   const loaded = useStatSets();
   const [view, setView] = useState<BodyView>(VIEW_DEFAULTS.statisticsBody);
-  const [picked, setPicked] = useState<Picked>(null);
+  const [tapped, setPicked] = useState<Picked>(null);
 
   const week = useMemo(() => {
     if (!loaded) return null;
@@ -43,6 +43,8 @@ export default function StatisticsScreen() {
       cardio: sets.some((s) => cardioMinutes(s) > 0) ? conditioning(sets, now) : null,
     };
   }, [loaded]);
+  // A day tapped yesterday may have left the week.
+  const picked = tapped && 'day' in tapped && !week?.days.some((d) => +d.date === +tapped.day) ? null : tapped;
   const played = useWeekPlayback(week?.days ?? null);
   const shown = picked ? null : played;
 
@@ -54,20 +56,20 @@ export default function StatisticsScreen() {
     let muscles: MuscleGroup[] | null = null;
     if (picked && 'muscle' in picked) muscles = [picked.muscle];
     else if (picked) {
-      part = hardSets(sets, weights, ...hardWindow([days[picked.day]]));
-      muscles = dayMuscles(sets, weights, days[picked.day].date).map((m) => m.muscle);
+      part = hardSets(sets, weights, ...hardWindow([{ date: picked.day, trained: true }]));
+      muscles = dayMuscles(sets, weights, picked.day).map((m) => m.muscle);
     } else if (shown !== null && shown < days.length) {
       part = shown > 0 ? hardSets(sets, weights, ...hardWindow(days.slice(0, shown))) : new Map();
     }
     return {
       shades: view === 'hard' ? volumeShades(part) : recoveryShades(states),
       focus: muscles && { muscles, fade: true },
-      lit: picked && 'muscle' in picked ? muscleDays(sets, picked.muscle, days) : days.map((d, i) => d.trained && (picked ? i === picked.day : i < (shown ?? 0))),
+      lit: picked && 'muscle' in picked ? muscleDays(sets, picked.muscle, days) : days.map((d, i) => d.trained && (picked ? +d.date === +picked.day : i < (shown ?? 0))),
     };
   }, [loaded, week, picked, shown, view]);
 
   const onMuscle = useCallback((muscle: MuscleGroup) => setPicked((was) => (was && 'muscle' in was && was.muscle === muscle ? null : { muscle })), []);
-  const onDay = useCallback((day: number) => setPicked((was) => (was && 'day' in was && was.day === day ? null : { day })), []);
+  const onDay = useCallback((day: Date) => setPicked((was) => (was && 'day' in was && +was.day === +day ? null : { day })), []);
   const onAround = useCallback(() => setPicked(null), []);
   const links = useLinks(loaded);
 

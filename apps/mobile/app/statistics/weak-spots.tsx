@@ -11,9 +11,11 @@ import { SheetPage } from '@/components/ui/SheetPage';
 import { SPACE } from '@/constants/layout';
 import { STATISTICS_SIZES } from '@/constants/sizes';
 import { ZONE_COLORS } from '@/constants/theme';
-import { GROWTH_SETS } from '@/constants/training';
+import { GROWTH_SETS, WEAK_SPOTS } from '@/constants/training';
 import { useStatSets } from '@/hooks/useStatSets';
+import { fullWeeks } from '@/lib/stats/muscles';
 import { shadeLabels, weakSentence, weakSpots } from '@/lib/stats/weakSpots';
+import { startMsOf } from '@/lib/training/effort';
 import type { MuscleGroup } from '@/types/muscles';
 
 // Statistics → Weak spots: how many of the last 8 full weeks gave each muscle enough work.
@@ -25,9 +27,10 @@ export default function WeakSpotsScreen() {
   const focus = useMemo(() => open && { muscles: [open], fade: false }, [open]);
 
   if (!loaded || !weak || !shades) {
+    const early = !loaded?.sets.length || fullWeeks(WEAK_SPOTS.minWeeks, startMsOf(loaded.sets[0]), loaded.now).length < WEAK_SPOTS.minWeeks;
     return (
       <SheetPage title="Weak spots" top={null}>
-        {loaded && <EmptyState message="Two full weeks of workouts and this page fills up." />}
+        {loaded && <EmptyState message={early ? 'Two full weeks of workouts and this page fills up.' : 'A strength workout and this page fills up.'} />}
       </SheetPage>
     );
   }

@@ -32,7 +32,7 @@ export function WeekGrid({ sets, weights, weak, open, onOpen }: WeekGridProps) {
     <View>
       <View style={[styles.columns, styles.dates]} importantForAccessibility="no-hide-descendants">
         {weeks.map((w, i) => (
-          <Text key={w.getTime()} style={styles.date} maxFontSizeMultiplier={1.2}>
+          <Text key={w.getTime()} style={styles.date} maxFontSizeMultiplier={1}>
             {i > 0 && w.getMonth() === weeks[i - 1].getMonth() ? '' : monthName(w)}
             {'\n'}
             {w.getDate()}
@@ -77,7 +77,7 @@ function Inside({ sets, weights, weeks, muscle, perWeek }: Pick<WeekGridProps, '
     <View style={styles.inside}>
       <View style={styles.columns} accessible accessibilityLabel={`Sets week by week: ${perWeek.join(', ')}`}>
         {perWeek.map((n, i) => (
-          <Text key={i} style={styles.date} maxFontSizeMultiplier={1.2}>
+          <Text key={i} style={styles.date} maxFontSizeMultiplier={1}>
             {n}
           </Text>
         ))}

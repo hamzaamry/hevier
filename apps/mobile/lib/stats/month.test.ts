@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { heaviest, liftChanges, monthDays, recordsIn } from './month';
 import type { CardExercise, CardSet, WorkoutCardData } from '@/types/feed';
+import type { StatSet } from '@/types/stats';
 
 const s = (weightKg: number | null, reps: number | null, extra: Partial<CardSet> = {}): CardSet => ({
   setType: 'normal', weightKg, reps, durationSeconds: null, distanceKm: null, record: false, ...extra,
@@ -46,6 +47,9 @@ describe('lifts against the month before', () => {
     const list = liftChanges(cards(card(oct(1), [at('a', 200)]), card(oct(2), [at('b', 100)]), card(nov(1), [at('a', 210)]), card(nov(2), [at('b', 90)])), 2026, 10);
     expect(list.map((l) => [l.gym, l.percent])).toEqual([['a', 5], ['b', -10]]);
     expect(liftChanges(cards(card(oct(1), [at('a', 200)]), card(nov(1), [at('b', 100)])), 2026, 10)).toEqual([]);
+    // Another gym long ago: no doubt which one is meant.
+    const moved = liftChanges(cards(card(new Date(2026, 2, 1), [at('old', 200)]), card(oct(1), [at('a', 200)]), card(nov(1), [at('a', 210)])), 2026, 10);
+    expect(moved.map((l) => l.gym)).toEqual([null]);
   });
 
   it('never compare a weight with bare reps, nor cardio', () => {
@@ -74,9 +78,27 @@ describe('records of a month', () => {
     expect(recordsIn(list, 2026, 9, 6)).toBe(0);
   });
 
+  it('time a day of cardio by its cardio, any other day by its workout', () => {
+    const timed = (id: string, d: number) => card(nov(d), [], { id, volumeKg: 0 });
+    const log = (workoutId: string, name: string, primary: StatSet['primary'], seconds: number | null) => ({ workoutId, name, primary, seconds, durationSeconds: 3600, startTime: nov(1).toISOString() }) as StatSet;
+    const days = monthDays(
+      cards(timed('game', 1), timed('blank', 2), timed('planks', 3), timed('both', 4)),
+      [
+        log('game', 'Warm Up', 'Full Body', 600), log('game', 'Football', 'Cardio', 3000),
+        log('blank', 'Warm Up', 'Full Body', 600), log('blank', 'Football', 'Cardio', null),
+        log('planks', 'Plank', 'Abdominals', 120),
+        log('both', 'Running', 'Cardio', 600), log('both', 'Pull Up', 'Lats', null),
+      ],
+      2026,
+      10
+    );
+    expect([1, 2, 3, 4].map((d) => days.get(d)!.seconds)).toEqual([3000, 3600, 3600, 3600]);
+  });
+
   it('show on their days', () => {
     const days = monthDays(
-      cards(...list, card(nov(6), [ex('Curl', [s(30, 10)])], { id: 'b', title: 'Arms', startTime: new Date(2026, 10, 6, 20).toISOString() }), card(nov(25), [ex('Football', [s(null, null, { durationSeconds: 4860 })], { type: 'duration' })], { title: 'Football', volumeKg: 0 })),
+      cards(...list, card(nov(6), [ex('Curl', [s(30, 10)])], { id: 'b', title: 'Arms', startTime: new Date(2026, 10, 6, 20).toISOString() }), card(nov(25), [ex('Football', [s(null, null, { durationSeconds: 4860 })], { type: 'duration' })], { id: 'f', title: 'Football', volumeKg: 0 })),
+      [{ workoutId: 'f', name: 'Football', primary: 'Cardio', seconds: 4860, durationSeconds: 3600, startTime: nov(25).toISOString() } as StatSet],
       2026,
       10
     );

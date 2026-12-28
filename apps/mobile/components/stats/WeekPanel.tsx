@@ -7,8 +7,7 @@ import { COLORS, LINE_HEIGHTS, STATS_COLORS, TYPE, ZONE_COLORS } from '@/constan
 import { RECOVERY_LABELS } from '@/constants/labels';
 import { HIT_SLOPS, SPACE } from '@/constants/layout';
 import { RECOVERY_STATES } from '@/constants/stats';
-import { RECENTLY_TRAINED_DAYS, MAX_SETS_PER_SESSION, ZONES } from '@/constants/training';
-import { MS_PER_DAY } from '@/constants/time';
+import { MAX_SETS_PER_SESSION, ZONES } from '@/constants/training';
 import { shortDate, weekdayLong } from '@/lib/format/date';
 import { dayMuscles, exercisesFor, isMuscle, round1 } from '@/lib/stats/muscles';
 import { between, hardWindow } from '@/lib/stats/stats';
@@ -28,7 +27,7 @@ export function WeekPanel(props: WeekPanelProps) {
   const { picked, view, hard, states, onPick } = props;
   const reader = useScreenReader();
   if (picked && 'muscle' in picked) return <MusclePanel {...props} muscle={picked.muscle} />;
-  if (picked) return <DayPanel {...props} day={picked.day} />;
+  if (picked) return <DayPanel {...props} date={picked.day} />;
   const sentence = view === 'hard' ? leadSentence(hard) : restSentence(states);
   return (
     <View>
@@ -71,7 +70,7 @@ function MusclePanel({ sets, weights, now, days, hard, states, view, onPick, mus
     return found && new Date(startMsOf(found));
   }, [sets, muscle]);
   const total = round1(hard.get(muscle) ?? 0);
-  const recent = last && now.getTime() - last.getTime() < RECENTLY_TRAINED_DAYS * MS_PER_DAY;
+  const recent = last && last >= days[0].date;
   const when = last ? `last trained ${recent ? weekdayLong(last) : shortDate(last, now)}` : 'not trained yet';
   const state = states.get(muscle);
   const count = total > 0 ? `${setsLabel(total)} in 7 days` : `No sets in 7 days, ${when}`;
@@ -90,8 +89,7 @@ function MusclePanel({ sets, weights, now, days, hard, states, view, onPick, mus
   );
 }
 
-function DayPanel({ sets, weights, days, onPick, day }: WeekPanelProps & { day: number }) {
-  const { date } = days[day];
+function DayPanel({ sets, weights, onPick, date }: WeekPanelProps & { date: Date }) {
   const { titles, muscles, cardio } = useMemo(() => {
     const done = between(sets, date, new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1));
     return {

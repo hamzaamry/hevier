@@ -18,8 +18,10 @@ import { RADAR_MUSCLES } from '@/constants/muscles';
 import { PERIODS } from '@/constants/periods';
 import { ICON_SIZES } from '@/constants/sizes';
 import { DISTRIBUTION_COLORS, LINE_HEIGHTS, TYPE } from '@/constants/theme';
+import { HOURS_ONLY_FROM, SECONDS_PER_HOUR } from '@/constants/time';
 import { SAME_SETS, TREND_WEEKS } from '@/constants/training';
 import { useStatSets } from '@/hooks/useStatSets';
+import { durationLabel } from '@/lib/format/feed';
 import { shortVolumeLabel } from '@/lib/format/weight';
 import { comparable, fullWeeks, round1, trends } from '@/lib/stats/muscles';
 import { periods } from '@/lib/stats/stats';
@@ -92,6 +94,7 @@ export default function DistributionScreen() {
 
   const { load, before, rows, push, pull, scale, summary: s, summaryBefore: b, warning } = shown;
   const up = rows.filter((r) => r.change! > SAME_SETS).length;
+  const time = s.durationSeconds >= HOURS_ONLY_FROM * SECONDS_PER_HOUR ? hoursLabel : durationLabel;
   const down = rows.filter((r) => r.change! < -SAME_SETS).length;
   return (
     <SheetPage
@@ -106,7 +109,7 @@ export default function DistributionScreen() {
       <StatBoxes
         boxes={[
           { title: 'Workouts', value: String(s.workouts), change: b && s.workouts - b.workouts, format: String },
-          { title: 'Time', value: hoursLabel(s.durationSeconds), change: b && s.durationSeconds - b.durationSeconds, format: hoursLabel },
+          { title: 'Time', value: time(s.durationSeconds), change: b && s.durationSeconds - b.durationSeconds, format: time },
           { title: 'Lifted', value: shortVolumeLabel(s.volumeKg, unit), change: b && Math.round(s.volumeKg - b.volumeKg), format: (kg) => shortVolumeLabel(kg, unit) },
           { title: 'Sets', value: String(s.sets), change: b && s.sets - b.sets, format: String },
         ]}

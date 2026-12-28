@@ -1,6 +1,9 @@
+import { FOOTBALL } from '@/constants/cardio';
+import { WARM_UP_EXERCISE } from '@/constants/training';
 import { epley1RM } from '@/lib/stats/records';
+import { between } from '@/lib/stats/stats';
 import type { CardExercise, WorkoutCardData } from '@/types/feed';
-import type { HeavierLift, LiftChange, LiftSet, MonthDay } from '@/types/stats';
+import type { HeavierLift, LiftChange, LiftSet, MonthDay, StatSet } from '@/types/stats';
 
 // The Monthly report's lifts and records. A machine's lifts are kept per gym, as its records are.
 
@@ -14,8 +17,9 @@ function inMonth(cards: WorkoutCardData[], year: number, month: number, throughD
 
 const keyOf = (e: CardExercise) => `${e.exerciseId}|${e.recordKey}`;
 
-// The exercises done at more than one gym: only those need its name.
-function severalGyms(cards: WorkoutCardData[]): (e: CardExercise) => string | null {
+// Done at more than one gym this month and the one before: only those need the gym's name.
+function severalGyms(all: WorkoutCardData[], year: number, month: number): (e: CardExercise) => string | null {
+  const cards = [...inMonth(all, year, month), ...inMonth(all, year, month - 1)];
   const gyms = new Map<string, Set<string>>();
   for (const c of cards) for (const e of c.exercises) gyms.set(e.exerciseId, (gyms.get(e.exerciseId) ?? new Set()).add(e.recordKey));
   return (e) => (gyms.get(e.exerciseId)!.size > 1 ? e.recordKey : null);
@@ -51,7 +55,7 @@ const percent = (now: number, before: number) => Math.round((now / before - 1) *
 // Each lift's best set against the month before, most up first.
 export function liftChanges(cards: WorkoutCardData[], year: number, month: number): LiftChange[] {
   const before = bests(inMonth(cards, year, month - 1));
-  const gymOf = severalGyms(cards);
+  const gymOf = severalGyms(cards, year, month);
   const list: LiftChange[] = [];
   for (const [key, { exercise, weight, reps }] of bests(inMonth(cards, year, month))) {
     const was = before.get(key);
@@ -65,7 +69,7 @@ export function liftChanges(cards: WorkoutCardData[], year: number, month: numbe
 
 // The lifts that beat their heaviest weight, from before the month to its last record.
 export function heaviest(cards: WorkoutCardData[], year: number, month: number): HeavierLift[] {
-  const gymOf = severalGyms(cards);
+  const gymOf = severalGyms(cards, year, month);
   const found = new Map<string, HeavierLift>();
   for (const c of inMonth(cards, year, month).reverse()) {
     for (const pr of c.prs ?? []) {
@@ -84,19 +88,24 @@ export function recordsIn(cards: WorkoutCardData[], year: number, month: number,
   return inMonth(cards, year, month, throughDay).reduce((n, c) => n + c.records, 0);
 }
 
-// Cardio's own logged time, as on Statistics; the workout's length otherwise.
-function secondsOf(c: WorkoutCardData): number {
-  if (c.exercises.some((e) => e.sets.some((s) => s.reps))) return c.durationSeconds;
-  const logged = c.exercises.reduce((n, e) => n + e.sets.reduce((sum, s) => sum + (s.durationSeconds ?? 0), 0), 0);
-  return logged || c.durationSeconds;
+// A workout of nothing but cardio: its logged time, as on Statistics.
+function cardioSeconds(sets: StatSet[]): Map<string, number> {
+  const found = new Map<string, number>();
+  for (const s of sets) {
+    if (s.name === WARM_UP_EXERCISE) continue;
+    const seconds = s.seconds || (s.name === FOOTBALL ? s.durationSeconds : 0);
+    found.set(s.workoutId, (found.get(s.workoutId) ?? 0) + (s.primary === 'Cardio' ? seconds : NaN));
+  }
+  return found;
 }
 
-export function monthDays(cards: WorkoutCardData[], year: number, month: number): Map<number, MonthDay> {
+export function monthDays(cards: WorkoutCardData[], sets: StatSet[], year: number, month: number): Map<number, MonthDay> {
   const days = new Map<number, MonthDay>();
+  const cardio = cardioSeconds(between(sets, new Date(year, month, 1), new Date(year, month + 1, 1)));
   for (const c of inMonth(cards, year, month).reverse()) {
     const date = new Date(c.startTime).getDate();
     const day = days.get(date) ?? { titles: [], records: 0, volumeKg: 0, seconds: 0 };
-    days.set(date, { titles: [...day.titles, c.title], records: day.records + c.records, volumeKg: day.volumeKg + c.volumeKg, seconds: day.seconds + secondsOf(c) });
+    days.set(date, { titles: [...day.titles, c.title], records: day.records + c.records, volumeKg: day.volumeKg + c.volumeKg, seconds: day.seconds + (cardio.get(c.id) || c.durationSeconds) });
   }
   return days;
 }

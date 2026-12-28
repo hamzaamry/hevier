@@ -39,7 +39,7 @@ export function InnerHeader({
           <CaretDown size={ICON_SIZES.sm} weight="bold" color={COLORS.text} style={styles.titleCaret} />
         </Pressable>
       ) : (
-        <Text style={[styles.title, clear && styles.titleClear]} numberOfLines={1} accessibilityRole="header">
+        <Text style={[styles.title, clear && styles.titleClear]} numberOfLines={1} adjustsFontSizeToFit={clear} accessibilityRole="header">
           {title}
         </Text>
       )}

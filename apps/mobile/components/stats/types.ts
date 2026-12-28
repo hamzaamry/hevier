@@ -73,11 +73,11 @@ export interface HelpButtonProps {
 export interface SevenDayStripProps {
   days: StripDay[]; // oldest first; the last is today
   lit: boolean[]; // the days in blue
-  onDay: (index: number) => void; // a trained day
+  onDay: (date: Date) => void; // a trained day
 }
 
 // What was tapped on Statistics.
-export type Picked = { muscle: MuscleGroup } | { day: number } | null;
+export type Picked = { muscle: MuscleGroup } | { day: Date } | null;
 
 export interface MuscleBodyProps {
   shades: Map<MuscleGroup, string>;

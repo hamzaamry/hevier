@@ -29,7 +29,7 @@ describe('conditioning', () => {
     expect(cardioMinutes(set(1, {}))).toBe(0);
   });
 
-  it('this week from Monday, weeks met before it, games this month', () => {
+  it('this week from Monday, weeks met before it', () => {
     // Monday 2026-10-19; weeks before start Oct 12, 5, Sep 28, Sep 21.
     const sets = [
       football(19, 60),
@@ -42,6 +42,5 @@ describe('conditioning', () => {
     const c = conditioning(sets, new Date(2026, 9, 19, 20));
     expect(c.thisWeek).toBe(75);
     expect(c.metWeeks).toBe(2);
-    expect(c.gamesThisMonth).toBe(3);
   });
 });
