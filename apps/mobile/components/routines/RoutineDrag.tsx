@@ -43,7 +43,8 @@ export function useRoutineDrag({
   const dropping = useSharedValue(false);
   const lift = useSharedValue(0); // 0 → 1 as the card lifts
   const ghostReady = useSharedValue(false);
-  const pendingReset = useSharedValue(false);
+  // A ref, not a shared value: that one can still be on its way to the UI thread when it is read.
+  const pendingReset = useRef(false);
   const [ghostId, setGhostId] = useState<string | null>(null);
   // The latest items and onDrop for the callbacks below, which stay the same
   // across renders so each item's gesture is built once (not on every render).
@@ -99,11 +100,11 @@ export function useRoutineDrag({
       const item = all[s];
       const place = dropTarget(all, s, t);
       // The new order shows before the gap closes (useLayoutEffect below).
-      pendingReset.set(true);
+      pendingReset.current = true;
       setGhostId(null); // in the same render as the new order
       if (item) onDropRef.current(item.key, place.folderId, place.index);
     },
-    [pendingReset]
+    []
   );
 
   const cancelled = useCallback(() => {
@@ -117,13 +118,13 @@ export function useRoutineDrag({
 
   // After the reordered list is on screen: end the drag without a jump.
   useLayoutEffect(() => {
-    if (!pendingReset.get()) return;
-    pendingReset.set(false);
+    if (!pendingReset.current) return;
+    pendingReset.current = false;
     dragging.set(-1);
     target.set(-1);
     dropping.set(false);
     lift.set(0);
-  }, [items, dragging, target, dropping, lift, pendingReset]);
+  }, [items, dragging, target, dropping, lift]);
 
   // Insertion point for the lifted card's middle, among the other items.
   // Never before the first folder's name.
