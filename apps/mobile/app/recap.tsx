@@ -3,7 +3,7 @@ import { BackHandler, StyleSheet, useWindowDimensions } from 'react-native';
 import { BarlowCondensed_300Light_Italic } from '@expo-google-fonts/barlow-condensed/300Light_Italic';
 import { BarlowCondensed_900Black_Italic } from '@expo-google-fonts/barlow-condensed/900Black_Italic';
 import { useFonts } from 'expo-font';
-import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams, useNavigation, useRouter } from 'expo-router';
 import Animated, { Easing, interpolate, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
@@ -22,6 +22,7 @@ import type { RecapMonth, RecapPage } from '@/types/recap';
 export default function Recap() {
   const params = useLocalSearchParams<Record<'x' | 'y' | 'width' | 'height', string>>();
   const router = useRouter();
+  const navigation = useNavigation();
   const window = useWindowDimensions();
   const still = useReducedMotion();
   const [fontsLoaded, fontError] = useFonts({ BarlowCondensed_300Light_Italic, BarlowCondensed_900Black_Italic });
@@ -50,7 +51,12 @@ export default function Recap() {
     },
     [still, shown]
   );
-  const close = useCallback(() => leave(() => router.back()), [leave, router]);
+  // This screen and no other: while it fades, a notification can open one on top, and going back
+  // would close that one and leave this one there, unseen.
+  const close = useCallback(
+    () => leave(() => navigation.dispatch({ type: 'POP', payload: { count: 1 }, target: navigation.getState()?.key })),
+    [leave, navigation]
+  );
   const start = useCallback(() => leave(() => router.dismissTo('/workout')), [leave, router]);
 
   // Only while it is the screen in front: a notification can open another one over it.
