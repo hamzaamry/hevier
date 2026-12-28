@@ -99,8 +99,8 @@ export default function WorkoutTab() {
       setOverview((o) => (o ? movedOverview(o, routineId, folderId, index) : o));
       // Reloaded even if the save fails: back to the saved order.
       moveRoutine(routineId, folderId, index)
-        .catch((e) => console.warn('Move routine failed', e))
-        .then(reload);
+        .finally(reload)
+        .catch((e) => console.warn('Move routine failed', e));
     },
     renderGhost: (id) => {
       const routine = routineById.get(id);
@@ -120,7 +120,9 @@ export default function WorkoutTab() {
       setFolding(true);
       // One frame later: the slide must be set on the items before they move.
       requestAnimationFrame(() => setOverview((o) => o && foldedOverview(o, folderId, !collapsed)));
-      setFolderCollapsed(folderId, !collapsed).then(reload);
+      setFolderCollapsed(folderId, !collapsed)
+        .finally(reload)
+        .catch((e) => console.warn('Fold failed', e));
     },
     [reload]
   );
