@@ -86,6 +86,13 @@ describe('active workout', () => {
     ]);
   });
 
+  it('finishWorkout keeps the routine it was started from', async () => {
+    const w = await startWorkout('a', new Date('2026-10-14T18:00:00Z'));
+    Object.assign(w.exercises[1].sets[0], { done: true });
+    const id = await finishWorkout(w, new Date('2026-10-14T19:00:00Z'));
+    expect(rows('SELECT routine_id FROM workouts WHERE id = ?', [id])).toEqual([{ routine_id: 'a' }]);
+  });
+
   it('finishWorkout stores gym_id for a visit and null otherwise', async () => {
     raw.exec("INSERT INTO gyms (id, name) VALUES ('g', 'Gym G')");
     const w = await startWorkout('a', new Date('2026-10-14T18:00:00Z'));

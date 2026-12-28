@@ -53,9 +53,10 @@ export const DELETE_WORKOUT_MEDIA = 'DELETE FROM workout_media WHERE workout_id 
 export const DELETE_WORKOUT = 'DELETE FROM workouts WHERE id = ?';
 
 // A finished workout's own fields. gym_id: the gym of a one-off visit, else NULL (the gym comes from the timeline).
+// routine_id: the routine it was started from, else NULL.
 export const INSERT_WORKOUT = `
-  INSERT INTO workouts (id, title, start_time, end_time, description, gym_id)
-  VALUES (?, ?, ?, ?, ?, ?)`;
+  INSERT INTO workouts (id, title, start_time, end_time, description, gym_id, routine_id)
+  VALUES (?, ?, ?, ?, ?, ?, ?)`;
 
 // A workout's photos and videos in order, for Edit Workout.
 export const SELECT_WORKOUT_MEDIA_FOR_EDIT = 'SELECT file, kind FROM workout_media WHERE workout_id = ? ORDER BY position';

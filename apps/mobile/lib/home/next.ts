@@ -1,4 +1,5 @@
 import type { CardSet, WorkoutCardData } from '@/types/feed';
+import type { Routine } from '@/types/routine';
 
 // "Upper 2 (back thickness + chest)" -> "Upper 2"
 export function shortName(name: string): string {
@@ -16,12 +17,17 @@ export function shortNames(names: string[]): string[] {
 const TIMES = 3;
 const STEP_MINUTES = 5;
 
-// How long a routine usually takes: the middle one of its last 3 times (cards newest first).
-export function usualMinutes(cards: Pick<WorkoutCardData, 'title' | 'durationSeconds'>[], title: string): number | null {
-  const minutes = cards
-    .filter((c) => c.title === title && c.durationSeconds > 0)
+// A routine's workouts among the cards.
+export function cardsOf(cards: WorkoutCardData[], routine: Routine): WorkoutCardData[] {
+  return cards.filter((c) => c.title === routine.name && (c.routineId ?? routine.id) === routine.id);
+}
+
+// How long a routine usually takes: the middle one of its last 3 times (its workouts, newest first).
+export function usualMinutes(workouts: { durationSeconds: number }[]): number | null {
+  const minutes = workouts
+    .filter((w) => w.durationSeconds > 0)
     .slice(0, TIMES)
-    .map((c) => c.durationSeconds / 60)
+    .map((w) => w.durationSeconds / 60)
     .sort((a, b) => a - b);
   if (minutes.length === 0) return null;
   const middle = (minutes[Math.floor((minutes.length - 1) / 2)] + minutes[Math.floor(minutes.length / 2)]) / 2;

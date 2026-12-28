@@ -10,7 +10,7 @@ import type { Skip } from './types';
 // The training cycle (UPPER A → LOWER A → UPPER B → LOWER B → …): routine ids
 // in order, saved as one JSON value in app_state. The next routine follows the
 // last saved workout from the cycle, matched by title (a workout started from a
-// routine takes its name), so missed days and other workouts (Football) don't
+// routine takes its name; its routine_id tells same names apart), so missed days and other workouts (Football) don't
 // move it. Skip saves which routine comes next instead, valid until the next
 // cycle workout is saved.
 
@@ -43,11 +43,11 @@ export async function getCycle(): Promise<Cycle | null> {
   // Only the newest match is read.
   const last = await db.getFirstAsync<LastCycleWorkoutRow>(
     selectLastCycleWorkout(routines.length),
-    routines.map((r) => r.name)
+    [...routines.map((r) => r.name), ...routines.map((r) => r.id)]
   );
   const skip: Skip | null = value(STORAGE_KEYS.rotationSkip);
   const skipped = skip && skip.after === (last?.start_time ?? null) ? routines.findIndex((r) => r.id === skip.id) : -1;
-  const next = skipped >= 0 ? skipped : nextInCycle(routines, last?.title ?? null);
+  const next = skipped >= 0 ? skipped : nextInCycle(routines, last && { title: last.title, routineId: last.routine_id });
   const exercises = await db.getAllAsync<CycleExercise>(SELECT_CYCLE_EXERCISES, [routines[next].id]);
   return {
     routines,

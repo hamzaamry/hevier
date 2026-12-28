@@ -39,7 +39,7 @@ export async function getRoutinePage(id: string): Promise<RoutinePage | null> {
     }
   }
 
-  const sessions = await getWorkoutSessions(routine.name);
+  const sessions = await getWorkoutSessions(routine);
 
   return { id: routine.id, name: routine.name, exercises, sessions };
 }

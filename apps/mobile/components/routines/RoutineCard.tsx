@@ -38,7 +38,7 @@ export function RoutineCard({ routine, history, next, highlight, onPress, onStar
         <View style={styles.pictures}>
           {routine.exercises.slice(0, shown).map((exercise, i) => (
             <View key={i} style={styles.ring}>
-              <ExerciseThumb catalogueId={exercise.catalogueId} size={ROUTINE_CARD_SIZES.picture} onCard />
+              <ExerciseThumb catalogueId={exercise.catalogueId} media={exercise.media} size={ROUTINE_CARD_SIZES.picture} onCard />
             </View>
           ))}
           {more > 0 && (

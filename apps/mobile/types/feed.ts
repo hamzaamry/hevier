@@ -29,6 +29,7 @@ export interface CardExercise {
 export interface WorkoutCardData {
   id: string;
   title: string;
+  routineId?: string | null; // which routine with that name; none = not known
   startTime: string;
   durationSeconds: number;
   volumeKg: number;

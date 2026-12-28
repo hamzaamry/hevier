@@ -1,6 +1,6 @@
 // What the session queries return.
 
-// SELECT_SESSION_SETS, SELECT_SESSION_SETS_TITLED
+// SELECT_SESSION_SETS, SELECT_ROUTINE_SESSION_SETS
 export interface SessionSetRow {
   workout_id: string;
   start_time: string;

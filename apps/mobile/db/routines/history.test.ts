@@ -20,14 +20,26 @@ beforeEach(async () => {
 
 describe('getRoutineHistory', () => {
   it('gives the newest workout and the usual time', async () => {
-    expect((await getRoutineHistory()).get('LOWER A')).toEqual({ lastDone: '2026-12-09T10:00:00.000Z', minutes: 60 });
+    expect((await getRoutineHistory()).get('a')).toEqual({ lastDone: '2026-12-09T10:00:00.000Z', minutes: 60 });
   });
 
   it('has no time when no workout was timed', async () => {
-    expect((await getRoutineHistory()).get('UPPER A')).toEqual({ lastDone: '2026-12-10T10:00:00.000Z', minutes: null });
+    expect((await getRoutineHistory()).get('b')).toEqual({ lastDone: '2026-12-10T10:00:00.000Z', minutes: null });
   });
 
   it('leaves out routines never done and workouts of no routine', async () => {
-    expect([...(await getRoutineHistory()).keys()].sort()).toEqual(['LOWER A', 'UPPER A']);
+    expect([...(await getRoutineHistory()).keys()].sort()).toEqual(['a', 'b']);
+  });
+
+  it('tells routines with the same name apart', async () => {
+    raw.exec(`
+      INSERT INTO routines (id, name, position) VALUES ('a2', 'LOWER A', 3);
+      UPDATE workouts SET routine_id = 'a' WHERE id = 'w3';
+      UPDATE workouts SET routine_id = 'deleted' WHERE id = 'w2';
+    `);
+    const history = await getRoutineHistory();
+    expect(history.get('a')?.lastDone).toBe('2026-12-09T10:00:00.000Z');
+    // Not w3, which is the other one's; w2's routine is gone, so its title decides.
+    expect(history.get('a2')?.lastDone).toBe('2026-12-05T10:00:00.000Z');
   });
 });

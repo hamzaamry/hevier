@@ -8,7 +8,7 @@ describe('training cycle', () => {
       { id: 'la', name: 'LOWER A' },
     ];
     expect(nextInCycle(cycle, null)).toBe(0);
-    expect(nextInCycle(cycle, 'UPPER A')).toBe(1);
-    expect(nextInCycle(cycle, 'LOWER A')).toBe(0);
+    expect(nextInCycle(cycle, { title: 'UPPER A', routineId: null })).toBe(1);
+    expect(nextInCycle(cycle, { title: 'LOWER A', routineId: null })).toBe(0);
   });
 });

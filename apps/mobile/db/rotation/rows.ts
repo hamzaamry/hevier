@@ -10,4 +10,5 @@ export interface CycleRoutineRow {
 export interface LastCycleWorkoutRow {
   title: string;
   start_time: string;
+  routine_id: string | null; // null = known by its title only
 }

@@ -1,6 +1,7 @@
 import * as Crypto from 'expo-crypto';
 import type { SQLiteDatabase } from 'expo-sqlite';
 import { getDb } from '@/db/client';
+import { invalidateHistory } from '@/db/historyCache';
 import { runInTransaction } from '@/db/transaction';
 import type { Routine, RoutineDraft, RoutineDraftExercise } from '@/types/routine';
 import {
@@ -59,7 +60,7 @@ export async function saveRoutine(draft: RoutineDraft): Promise<string> {
       await db.runAsync(INSERT_ROUTINE_AT_END, [id, draft.name, folderId, folderId]);
     }
     await insertRoutineExercises(db, id, draft.exercises);
-  });
+  }).finally(invalidateHistory); // the cached cards know their routine
   return id;
 }
 
@@ -89,5 +90,5 @@ export async function deleteRoutine(id: string): Promise<void> {
     await db.runAsync(DELETE_ROUTINE_SETS, [id]);
     await db.runAsync(DELETE_ROUTINE_EXERCISES, [id]);
     await db.runAsync(DELETE_ROUTINE, [id]);
-  });
+  }).finally(invalidateHistory);
 }

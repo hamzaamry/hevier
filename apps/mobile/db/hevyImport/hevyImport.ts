@@ -89,7 +89,7 @@ export async function importHevy(
     for (const [index, workout] of file.workouts.entries()) {
       if (present.has(workoutKey(workout.title, workout.startTime))) continue;
       const workoutId = Crypto.randomUUID();
-      await db.runAsync(INSERT_WORKOUT, [workoutId, workout.title, workout.startTime, workout.endTime, workout.description, null]);
+      await db.runAsync(INSERT_WORKOUT, [workoutId, workout.title, workout.startTime, workout.endTime, workout.description, null, null]);
       for (const we of workout.exercises) {
         const isFootball = football && workout.title.toLowerCase().startsWith('foot') && keyOf(we.exerciseName) === 'sprints';
         const exerciseId = isFootball ? football.id : exerciseIds.get(keyOf(we.exerciseName));

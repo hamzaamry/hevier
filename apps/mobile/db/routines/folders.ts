@@ -3,6 +3,7 @@ import { getDb } from '@/db/client';
 import { runInTransaction } from '@/db/transaction';
 import { STORAGE_KEYS } from '@/constants/storage';
 import { getString, setString } from '@/db/appState/appState';
+import { mediaFromColumns } from '@/lib/domain/exerciseInput';
 import type { Folder, RoutineFolder, RoutineOverview, RoutineSummary } from '@/types/routine';
 import {
   DELETE_FOLDER,
@@ -41,7 +42,7 @@ export async function getRoutineOverview(): Promise<RoutineOverview> {
     }
     if (row.exercise) {
       routine.exerciseNames.push(row.exercise);
-      routine.exercises.push({ name: row.exercise, catalogueId: row.catalogue_id });
+      routine.exercises.push({ name: row.exercise, catalogueId: row.catalogue_id, media: mediaFromColumns(row.media_file, row.media_kind) });
       routine.sets += row.sets;
     }
   }

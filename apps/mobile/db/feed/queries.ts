@@ -1,12 +1,13 @@
 import { SET_BODY_WEIGHT } from '@/db/bodyWeight/queries';
+import { WORKOUT_ROUTINE_ID } from '@/db/routines/queries';
 
 // SQL for the workout cards (Home feed, Profile "Workouts", the workout page).
 
 // Every workout, oldest first: the cards' title, date, duration and chosen cover.
 export const SELECT_WORKOUTS = `
-  SELECT id, title, start_time, end_time, cover_file
-  FROM workouts
-  ORDER BY start_time`;
+  SELECT w.id, w.title, w.start_time, w.end_time, w.cover_file, ${WORKOUT_ROUTINE_ID} AS routine_id
+  FROM workouts w
+  ORDER BY w.start_time`;
 
 // Every exercise of every workout with its sets (no set = one row with null set columns), in order.
 export const SELECT_WORKOUT_SETS = `

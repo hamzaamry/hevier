@@ -16,14 +16,14 @@ export function ActionBar({
   return (
     <Pressable style={({ pressed }) => [styles.bar, pressed && styles.pressed, style]} onPress={onPress}>
       <View style={styles.icon}>{icon}</View>
-      <Text style={TYPE.bodyMedium}>{label}</Text>
+      <Text style={[TYPE.bodyMedium, styles.label]}>{label}</Text>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
   bar: {
-    height: ACTION_BAR_SIZES.barHeight,
+    minHeight: ACTION_BAR_SIZES.barHeight, // taller when large text wraps
     borderRadius: RADIUS.lg,
     backgroundColor: COLORS.surface,
     flexDirection: 'row',
@@ -35,5 +35,9 @@ const styles = StyleSheet.create({
   icon: {
     width: ACTION_BAR_SIZES.iconWidth,
     paddingLeft: SPACE.lg,
+  },
+  label: {
+    flex: 1,
+    marginRight: SPACE.sm,
   },
 });
