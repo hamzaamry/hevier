@@ -15,7 +15,7 @@ import type { AddRoutineBoxProps, FolderHeaderProps, MoreButtonProps } from './t
 // The "⋯": three 3.4dp dots, 17.9dp wide overall.
 export function MoreButton({ onPress }: MoreButtonProps) {
   return (
-    <Pressable style={styles.more} onPress={onPress} hitSlop={HIT_SLOPS.lg}>
+    <Pressable style={styles.more} onPress={onPress} hitSlop={HIT_SLOPS.lg} accessibilityRole="button" accessibilityLabel="More">
       {[0, 1, 2].map((i) => (
         <View key={i} style={styles.dot} />
       ))}

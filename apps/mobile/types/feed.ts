@@ -18,6 +18,7 @@ export interface CardExercise {
   name: string;
   type: ExerciseType;
   catalogueId: string | null;
+  media?: MediaItem | null; // a user's exercise's own photo or video
   archived: boolean; // a user's exercise they archived since
   notes: string | null;
   supersetId: string | null;

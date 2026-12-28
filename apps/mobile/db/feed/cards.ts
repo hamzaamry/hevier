@@ -1,6 +1,7 @@
 import { getDb } from '@/db/client';
 import { getGymTimeline } from '@/db/gym/gym';
 import { cached } from '@/db/historyCache';
+import { mediaFromColumns } from '@/lib/domain/exerciseInput';
 import { recordKey } from '@/lib/gym/timeline';
 import type { GymTimeline } from '@/types/gym';
 import { workoutRecords } from '@/lib/stats/records';
@@ -90,6 +91,7 @@ export function buildCards(
         name: r.name,
         type: r.type,
         catalogueId: r.catalogue_id,
+        media: mediaFromColumns(r.media_file, r.media_kind),
         archived: r.archived === 1,
         notes: r.notes,
         supersetId: r.superset_id,

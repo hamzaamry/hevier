@@ -84,8 +84,6 @@ export interface ReorderExercisesProps {
 
 export interface WorkoutCardProps {
   workout: WorkoutCardData;
-  username: string;
-  name: string;
   when: string;
   onOpen: (id: string) => void;
   onMenu: (id: string) => void;

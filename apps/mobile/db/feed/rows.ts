@@ -21,6 +21,8 @@ export interface WorkoutSetRow {
   name: string;
   type: ExerciseType;
   catalogue_id: string | null;
+  media_file: string | null; // a user's exercise's own photo or video
+  media_kind: MediaItem['kind'] | null;
   archived: number; // 1 = archived exercise
   notes: string | null;
   superset_id: string | null;

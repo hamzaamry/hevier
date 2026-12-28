@@ -477,10 +477,8 @@ export const WHEEL_PICKER_SIZES = {
 // components/workout/WorkoutCard.tsx
 export const WORKOUT_CARD_SIZES = {
   avatar: 44,
-  exerciseThumb: 50,
   statMinWidth: 82.3,
   timeStatMinWidth: 78.5,
-  exerciseHeight: 50,
   // The cover: full card width, 16:10, with the count pill bottom right.
   coverAspect: 1.6,
   coverBadgeHeight: 27,

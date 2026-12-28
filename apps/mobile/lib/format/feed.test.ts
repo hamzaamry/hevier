@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dayLabel, daysAgo, durationLabel, minutesLabel, timeAgo } from './feed';
+import { dayLabel, daysAgo, durationLabel, minutesLabel, timeAgo, workoutInfo } from './feed';
 
 describe('workout card labels', () => {
   it("formats durations: '1h 9min'", () => {
@@ -39,5 +39,19 @@ describe('minutesLabel', () => {
     expect(minutesLabel(65)).toBe('1 h 5 min');
     expect(minutesLabel(45)).toBe('45 min');
     expect(minutesLabel(120)).toBe('2 h');
+  });
+});
+
+describe('workoutInfo', () => {
+  const w = { durationSeconds: 4740, volumeKg: 9812, records: 2 };
+
+  it('puts everything on one line', () => {
+    expect(workoutInfo(w, 'Yesterday', 'kg')).toBe('Yesterday · 1h 19min · 9,812 kg · 2 records');
+    expect(workoutInfo({ ...w, records: 1 }, 'Yesterday', 'lb')).toBe('Yesterday · 1h 19min · 21,632 lb · 1 record');
+  });
+
+  it('leaves out what a workout does not have', () => {
+    expect(workoutInfo({ durationSeconds: 3600, volumeKg: 0, records: 0 }, 'Today', 'kg')).toBe('Today · 1h 0min');
+    expect(workoutInfo({ durationSeconds: 0, volumeKg: 0, records: 0 }, 'Today', 'kg')).toBe('Today');
   });
 });

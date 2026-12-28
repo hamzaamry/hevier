@@ -58,14 +58,12 @@ export default function ProfileTab() {
     ({ item }: { item: WorkoutCardData }) => (
       <WorkoutCard
         workout={item}
-        username={profile?.username ?? ''}
-        name={profile?.name ?? ''}
         when={dayLabel(item.startTime, new Date(now))}
         onOpen={openWorkout}
         onMenu={openMenu}
       />
     ),
-    [profile?.username, profile?.name, now, openWorkout, openMenu]
+    [now, openWorkout, openMenu]
   );
 
   return (
