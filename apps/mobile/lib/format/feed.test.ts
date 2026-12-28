@@ -53,5 +53,6 @@ describe('workoutInfo', () => {
   it('leaves out what a workout does not have', () => {
     expect(workoutInfo({ durationSeconds: 3600, volumeKg: 0, records: 0 }, 'Today', 'kg')).toBe('Today · 1h 0min');
     expect(workoutInfo({ durationSeconds: 0, volumeKg: 0, records: 0 }, 'Today', 'kg')).toBe('Today');
+    expect(workoutInfo({ durationSeconds: 20, volumeKg: 0, records: 0 }, 'Today', 'kg')).toBe('Today');
   });
 });

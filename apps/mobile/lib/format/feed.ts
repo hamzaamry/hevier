@@ -55,7 +55,7 @@ export function workoutInfo(
   unit: WeightUnit
 ): string {
   const parts = [when];
-  if (w.durationSeconds > 0) parts.push(durationLabel(w.durationSeconds));
+  if (Math.round(w.durationSeconds / 60) > 0) parts.push(durationLabel(w.durationSeconds));
   if (w.volumeKg > 0) parts.push(volumeLabel(w.volumeKg, unit));
   if (w.records > 0) parts.push(`${w.records} ${plural(w.records, 'record')}`);
   return parts.join(' · ');
