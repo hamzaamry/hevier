@@ -4,14 +4,13 @@ import { SET_TABLE_SIZES, SIZES } from '@/constants/sizes';
 import { SPACE } from '@/constants/layout';
 
 // What a show moves around itself: Log Workout's page and the rows next to the set. Only one plays at a time.
-export const page = { x: makeMutable(0), y: makeMutable(0), scale: makeMutable(1), opacity: makeMutable(1) };
+export const page = { x: makeMutable(0), y: makeMutable(0), scale: makeMutable(1) };
 export const knock = makeMutable(0); // dp the nearest rows are pushed away
 
 function calm() {
   page.x.set(0);
   page.y.set(0);
   page.scale.set(1);
-  page.opacity.set(1);
   knock.set(0);
 }
 

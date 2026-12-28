@@ -44,9 +44,7 @@ export function HeaviestShow({ climb, row, measure, onLanded, onSkip }: Heaviest
   useAnimatedReaction(
     () => clock.get(),
     (ms) => {
-      const up = liftedAt(ms);
-      page.scale.set(1 - 0.07 * up);
-      page.opacity.set(ms < T.dropAt ? Math.max(0, 1 - between(ms, 0, M.liftMs) * 2.6) : between(ms, T.dropAt, M.dropMs) ** 3);
+      page.scale.set(1 - 0.07 * liftedAt(ms));
     }
   );
   useCalm();
@@ -64,10 +62,16 @@ export function HeaviestShow({ climb, row, measure, onLanded, onSkip }: Heaviest
       ],
     };
   });
+  // A cover, not a see-through page: fading the page shows the Delete buttons behind the rows.
+  const cover = useAnimatedStyle(() => {
+    const ms = clock.get();
+    return { opacity: ms < T.dropAt ? Math.min(1, between(ms, 0, M.liftMs) * 2.6) : 1 - between(ms, T.dropAt, M.dropMs) ** 3 };
+  });
   const shake = useAnimatedStyle(() => ({ transform: [{ translateY: clock.get() < T.landAt ? 0 : 10 * ring(between(clock.get(), T.landAt, 420), 2.5) }] }));
 
   return (
     <Pressable style={styles.stage} onPress={onSkip} accessibilityRole="button" accessibilityLabel={`Heavier than ever: ${to}. Skip`}>
+      <Animated.View style={[styles.cover, cover]} />
       <Animated.View style={[StyleSheet.absoluteFill, shake]} importantForAccessibility="no-hide-descendants">
         <View style={styles.floor}>
           <Fire clip="big" x={0} y={0} cell={Math.max(FIRE_CLIPS.big.cell, width / FIRE_CLIPS.big.w)} />
@@ -84,6 +88,10 @@ const styles = StyleSheet.create({
   stage: {
     ...StyleSheet.absoluteFill,
     overflow: 'hidden',
+  },
+  cover: {
+    ...StyleSheet.absoluteFill,
+    backgroundColor: COLORS.background,
   },
   floor: {
     position: 'absolute',

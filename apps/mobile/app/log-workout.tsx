@@ -117,7 +117,6 @@ export default function LogWorkout() {
   }, []);
   const [edited, setEdited] = useState<string | null>(null);
   const cam = useAnimatedStyle(() => ({
-    opacity: page.opacity.get(),
     transform: [{ translateX: page.x.get() }, { translateY: page.y.get() }, { scale: page.scale.get() }],
   }));
   const winId = win?.id;
