@@ -136,6 +136,16 @@ describe('the pages', () => {
 });
 
 describe('days in a row', () => {
+  it('says nothing of ever when the run after it, over the month’s end, is longer', () => {
+    const october = { year: 2026, month: 9, finished: true, daysLeft: 0 };
+    const list = [...on('2026-08', [1]), ...on('2026-09', [1]), ...on('2026-10', [5, 6, 7, 8, 28, 29, 30, 31]), ...on('2026-11', [1, 2])];
+    expect(page(recap(list, october, local('2026-11-02', 21)), 'run')).toEqual({
+      key: 'run',
+      days: ['2026-10-05', '2026-10-06', '2026-10-07', '2026-10-08'],
+      ever: null,
+    });
+  });
+
   it('takes the longest run, and says when it ties or beats every other', () => {
     const nov = on('2026-11', [8, 9, 10, 20, 21]);
     expect(page(recap(nov), 'run')).toEqual({ key: 'run', days: ['2026-11-08', '2026-11-09', '2026-11-10'], ever: null });

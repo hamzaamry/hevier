@@ -105,7 +105,7 @@ function longestRun(cards: WorkoutCardData[], index: number, compare: boolean): 
     if (monthIndex(dateOfDayKey(run.at(-1)!)) === index && run.length >= (best?.length ?? RUN_FROM_DAYS)) best = run;
   }
   if (!best) return null;
-  const others = Math.max(0, ...runs.filter((r) => r !== best && r[0] < best[0]).map((r) => r.length));
+  const others = Math.max(0, ...runs.filter((r) => r !== best).map((r) => r.length));
   const ever = !compare || best.length < others ? null : best.length === others ? 'ties' : 'beats';
   return { key: 'run', days: best, ever };
 }
