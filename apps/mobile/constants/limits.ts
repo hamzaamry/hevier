@@ -13,11 +13,6 @@ export const CLOCK_LIMITS = {
   minTimerSeconds: 15, // -15s stops here when the timer isn't running
 };
 
-// components/ui/Confetti.tsx
-export const CONFETTI_LIMITS = {
-  pieces: 90, // confetti pieces per burst
-};
-
 // components/workout/DurationSheet.tsx
 export const DURATION_SHEET_LIMITS = {
   maxMinutes: 600, // longest duration on the wheel
@@ -42,12 +37,6 @@ export const PROGRESS_CHART_LIMITS = {
 // Points from another gym than the current one (exercise page of a machine).
 export const CHART_FADED_OPACITY = 0.35;
 
-// components/ShareCards.tsx
-export const SHARE_CARDS_LIMITS = {
-  summaryExercises: 5, // summary card, then "…and N more exercises"
-  exercisesCardExercises: 7, // exercises card, then "…and N more exercises"
-};
-
 // components/workout/WorkoutCard.tsx
 export const WORKOUT_CARD_LIMITS = {
   shownExercises: 3, // then "See N more exercises"
@@ -68,8 +57,6 @@ export const LIST_RENDERING = {
   calendarMonths: { initialNumToRender: 3, maxToRenderPerBatch: 2, windowSize: 9 },
   calendarYears: { initialNumToRender: 2, windowSize: 5 },
   calendarMultiYear: { initialNumToRender: 4, windowSize: 5 },
-  // Nice Work share cards: one drawn at first (the confetti starts with it), the next ones as you swipe.
-  shareCards: { initialNumToRender: 1, windowSize: 3 },
   // Scroll wheels: three rows show; a few more cover the first fling.
   wheelPicker: { initialNumToRender: 7, windowSize: 5 },
   exercisePicker: { initialNumToRender: 12, windowSize: 11 },

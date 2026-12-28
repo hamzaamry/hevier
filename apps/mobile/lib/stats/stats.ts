@@ -53,7 +53,7 @@ export function setsPerMuscle(sets: StatSet[]): MuscleCount[] {
   return [...counts].map(([muscle, n]) => ({ muscle, sets: n })).sort((a, b) => b.sets - a.sets);
 }
 
-// --- "Nice work!" radar card ------------------------------------------------
+// --- Sets per body part -----------------------------------------------------
 
 // One per set, by its primary muscle; Cardio, Full Body and Other count nowhere.
 export function setsPerBodyPart(sets: StatSet[]): Record<BodyPart, number> {

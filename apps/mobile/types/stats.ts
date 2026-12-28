@@ -74,11 +74,10 @@ export type PushPullSide = (typeof PUSH_PULL_SIDES)[number];
 // A muscle on the recovery body map (lib/training/effort.ts): one of RECOVERY_STATES.
 export type RecoveryState = (typeof RECOVERY_STATES)[number];
 
-// What the workout's volume is as heavy as, on the share card (lib/training/weightComparison.ts).
+// What a volume is as heavy as (lib/training/weightComparison.ts): 2 'blue whales'.
 export interface WeightComparison {
-  name: string;
-  emoji: string;
-  line: string; // "That's like lifting a T-rex!"
+  count: number;
+  name: string; // plural already when there are several
 }
 
 // How much one set counts (lib/training/effort.ts).

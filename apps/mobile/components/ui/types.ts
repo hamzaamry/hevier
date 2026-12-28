@@ -1,6 +1,5 @@
 import type { ReorderItem } from '@/types/ui';
 import type { ActiveWorkout } from '@/types/workout';
-import type { SharedValue } from 'react-native-reanimated';
 import type { ReactNode } from 'react';
 import type { KeyboardTypeOptions, StyleProp, ViewProps, ViewStyle } from 'react-native';
 import type { BUTTON_SIZES, BUTTON_VARIANTS, STAT_SIZES } from '@/constants/ui';
@@ -119,12 +118,6 @@ export interface SheetOptionProps {
   onPress: () => void;
 }
 
-export interface ConfettiPieceProps {
-  piece: Piece;
-  fall: number;
-  clock: SharedValue<number>;
-}
-
 export interface ConfirmDialogProps {
   visible: boolean;
   message: string;
@@ -233,17 +226,6 @@ export interface WheelPickerProps {
   onChange: (index: number) => void;
   width?: number;
   flex?: number;
-}
-
-export interface Piece {
-  x: number; // start x
-  drift: number; // sideways travel while falling
-  width: number;
-  height: number;
-  color: string;
-  delay: number;
-  duration: number;
-  spin: number; // degrees over the fall
 }
 
 export interface SearchFieldProps {

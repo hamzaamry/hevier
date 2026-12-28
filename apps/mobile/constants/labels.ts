@@ -127,7 +127,7 @@ export const RECOVERY_LABELS: Record<RecoveryState, string> = {
   fatigued: 'Heavy recent load',
 };
 
-// components/ShareCards.tsx: the record on a PR share card.
+// lib/afterWorkout/text.ts: the record on a poster.
 export const SHARE_RECORD_LABELS: Record<RecordKind, string> = {
   weight: 'Heaviest Weight',
   oneRm: 'Best One Rep Max',

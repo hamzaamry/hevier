@@ -16,7 +16,7 @@ export const COLORS = {
   danger: '#E34B36', // destructive actions, failure sets (F), discard, "fatigued"
   warmup: '#F5A623', // warm-up sets (W)
   caution: '#F5A623', // warnings, "partly recovered"
-  success: '#34C759', // a rise in a stat, "likely ready", confetti
+  success: '#34C759', // a rise in a stat, "likely ready"
   done: '#56BE23', // a ticked set, the running-workout dot
   doneRow: '#163108', // background of a ticked set row
   sheet: '#161618', // bottom sheet background
@@ -53,7 +53,6 @@ export const PR_COLORS = {
   gold: '#E9A90B', // the record line in the toast
   medal: '#F6D000',
   ribbon: '#F1B314',
-  ink: '#1A1A1A', // the number on the medal
 };
 
 // Equipment filter icons: dark glyphs on a light disc.
@@ -63,18 +62,16 @@ export const FILTER_ICON_COLORS = {
   disc: '#F3F4F8',
 };
 
-// Share cards (Nice Work): a navy card with faint coloured stripes.
-export const SHARE_COLORS = {
-  cardBg: '#000A1E',
-  cardBorder: '#1A2235',
-  streakStripe: '#2A1218',
-  prStripe: '#2A2711',
-  weekBg: '#0D1A33',
-  radarAxis: '#2A3550',
-  radarFill: '#0A3470',
+// The after-workout posters: the app's blue, black and white, and shades of the blue.
+export const POSTER_COLORS = {
+  ink: '#0A0A0A',
+  paper: COLORS.white,
+  blue: COLORS.primary,
+  deep: '#0057B8',
+  pale: '#CFE6FF',
+  soft: '#8CC4FF',
+  rays: '#0A78DB',
 };
-
-export const CONFETTI_COLORS = [COLORS.primary, '#FFC700', COLORS.danger, COLORS.success, '#AF52DE', COLORS.white];
 
 // The app's typeface, Figtree, in the four weights it ships with.
 export const FONTS = {
@@ -82,6 +79,9 @@ export const FONTS = {
   medium: 'Figtree_500Medium',
   semibold: 'Figtree_600SemiBold',
   bold: 'Figtree_700Bold',
+  // The after-workout posters (loaded by app/nice-work.tsx).
+  poster: 'BarlowCondensed_900Black_Italic',
+  posterLight: 'BarlowCondensed_300Light_Italic',
 };
 
 // Text sizes, smallest to largest.
@@ -99,10 +99,10 @@ export const FONT_SIZES = {
   heading: 20,
   headline: 22,
   display: 24, // tab titles ("Home", "Workout"), big numbers
-  largeTitle: 26, // the Nice Work title
+  largeTitle: 26, // screen titles
   timer: 29, // the rest timer's digits in Log Workout
   bigValue: 36, // the value a Body page is about
-  hero: 46, // big numbers on the share cards
+  hero: 46, // big numbers
   clock: 64, // the stopwatch / timer sheet
   huge: 76, // the biggest share-card number
 };

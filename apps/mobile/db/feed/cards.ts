@@ -92,6 +92,7 @@ export function buildCards(
         archived: r.archived === 1,
         notes: r.notes,
         supersetId: r.superset_id,
+        recordKey: recordKey(timeline, r.equipment, r.start_time, r.gym_id),
         sets: [],
       });
       lastWorkoutExercise = r.workout_exercise_id;

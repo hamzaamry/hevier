@@ -1,5 +1,3 @@
-import type { BodyPart } from './muscles';
-import type { StripDay } from './stats';
 import type { ExerciseType } from './exercise';
 import type { WorkoutRecord } from './records';
 import type { MediaItem, SetType } from './workout';
@@ -23,6 +21,7 @@ export interface CardExercise {
   archived: boolean; // a user's exercise they archived since
   notes: string | null;
   supersetId: string | null;
+  recordKey: string; // the gym its records count at (lib/gym/timeline.ts)
   sets: CardSet[];
 }
 
@@ -34,7 +33,7 @@ export interface WorkoutCardData {
   volumeKg: number;
   records: number;
   exercises: CardExercise[];
-  // Its records (the "Nice work!" PR cards); none = no record.
+  // Its records (the posters after Save); none = no record.
   prs?: (WorkoutRecord & { name: string })[];
   // The card's cover (lib/workout/cover.ts) and how many photos and videos the
   // workout has; cover null = no media.
@@ -46,16 +45,4 @@ export interface WorkoutCardData {
   // Only on the workout page (getWorkoutCard).
   description?: string | null;
   media?: MediaItem[];
-}
-
-// What the "Nice work!" cards are drawn from (app/nice-work.tsx).
-export interface NiceWorkData {
-  workout: WorkoutCardData;
-  number: number; // the how-many-th workout
-  streak: number;
-  username: string;
-  muscles: Map<string, string>;
-  days: StripDay[];
-  times: number; // workouts in those 7 days
-  parts: Record<BodyPart, number>;
 }
