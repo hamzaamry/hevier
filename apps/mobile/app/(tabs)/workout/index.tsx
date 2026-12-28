@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { AppState, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
 import Animated from 'react-native-reanimated';
 import { ArrowsClockwise } from 'phosphor-react-native/src/icons/ArrowsClockwise';
@@ -76,7 +76,14 @@ export default function WorkoutTab() {
       setExtras(more);
     });
   }, []);
-  useFocusEffect(reload);
+  useFocusEffect(
+    useCallback(() => {
+      reload();
+      // Left open overnight, "Today" would still say today.
+      const sub = AppState.addEventListener('change', (state) => state === 'active' && reload());
+      return () => sub.remove();
+    }, [reload])
+  );
 
   // Hold a routine and drag it to another folder or spot (components/routines/RoutineDrag.tsx).
   // The list is one flat run: folder name, its cards (or the empty box), next folder…
