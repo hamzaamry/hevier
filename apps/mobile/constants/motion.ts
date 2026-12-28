@@ -115,10 +115,12 @@ export const DROPDOWN_MOTION = {
   openMs: 260,
 };
 
-// app/statistics/index.tsx: the week plays back when the page opens.
+// app/statistics/, components/stats/: the week plays back when Statistics opens.
 export const STATISTICS_MOTION = {
   firstDayMs: 350,
   dayMs: 450, // between two trained days
+  growMs: 600, // bars grow, the radar moves from the period before
+  weeksMs: 900, // Weak spots' weeks appear one after the other
 };
 
 // components/ui/SwipeToDelete.tsx

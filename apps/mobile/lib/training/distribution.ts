@@ -45,7 +45,3 @@ export function periodSummary(sets: StatSet[], from: Date, to: Date): PeriodSumm
   return { workouts: durations.size, durationSeconds, volumeKg, sets: inPeriod.length };
 }
 
-export function setsPerWorkout(summary: PeriodSummary): number {
-  return summary.workouts ? summary.sets / summary.workouts : 0;
-}
-

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { StatSet } from '@/types/stats';
-import { change, daysLogged, hardWindow, lastSevenDays, mainExercises, monthReport, muscleSplit, periods, setsPerBodyPart, setsPerMuscle } from './stats';
+import { daysLogged, hardWindow, lastSevenDays, mainExercises, monthReport, muscleSplit, periods, setsPerBodyPart, setsPerMuscle } from './stats';
 
 const set = (startTime: string, extra: Partial<StatSet> = {}): StatSet => ({
   workoutId: startTime,
@@ -97,13 +97,10 @@ describe('statistics', () => {
 
   it('monthly report', () => {
     const report = monthReport([set(at(9, 1)), set(at(9, 1)), set(at(9, 6)), set(at(8, 30))], 2026, 9);
-    expect(report).toMatchObject({ workouts: 2, durationSeconds: 7200, volumeKg: 2400, sets: 3, reps: 30 });
+    expect(report).toMatchObject({ workouts: 2, volumeKg: 2400, sets: 3 });
     expect([...report.days]).toEqual([1, 6]);
     // Only the first 3 days, to compare with a month still under way.
     expect(monthReport([set(at(9, 1)), set(at(9, 6))], 2026, 9, 3).workouts).toBe(1);
-    expect(change(12, 10)).toBe('+20%');
-    expect(change(9, 10)).toBe('-10%');
-    expect(change(5, 0)).toBe('');
   });
 });
 

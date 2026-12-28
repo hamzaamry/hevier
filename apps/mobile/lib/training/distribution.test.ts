@@ -4,7 +4,7 @@ import { RADAR_MUSCLES } from '@/constants/muscles';
 
 vi.mock('@/db/client', () => ({ getDb: async () => null }));
 vi.mock('expo-crypto', () => ({ randomUUID: () => 'id' }));
-const { periodLoad, periodSummary, radarScale, setsPerWorkout } = await import(
+const { periodLoad, periodSummary, radarScale } = await import(
   './distribution'
 );
 type StatSet = import('@/types/stats').StatSet;
@@ -61,10 +61,5 @@ describe('muscle distribution radar', () => {
       volumeKg: 2 * 100 * 5,
       sets: 3,
     });
-  });
-
-  it('sets per workout', () => {
-    expect(setsPerWorkout({ workouts: 13, durationSeconds: 0, volumeKg: 0, sets: 119 })).toBeCloseTo(9.15);
-    expect(setsPerWorkout({ workouts: 0, durationSeconds: 0, volumeKg: 0, sets: 0 })).toBe(0);
   });
 });

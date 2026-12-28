@@ -58,7 +58,12 @@ export const STATS_COLORS = {
   edge: 'rgba(255, 255, 255, 0.18)', // a box's border
   quiet: COLORS.iconMuted, // small text: textSecondary is too dark there
   before: '#4A4E54', // the period before, on black
+  beforeTop: '#7C8894', // and on the grey
   some: '#1D3F63', // a week with some sets, but not enough
+  webEdge: 'rgba(255, 255, 255, 0.28)', // the radar's outer ring
+  off: 'rgba(255, 255, 255, 0.25)', // an arrow that leads nowhere
+  day: '#5B6066', // a day without a workout, the line lifts start from
+  recovery: { ready: COLORS.primary, recovering: '#9CCBFA', fatigued: '#33363B' },
 };
 
 // Personal-record medal and toast.
@@ -185,9 +190,8 @@ export const TYPE = {
 
 // Statistics → Muscle distribution (components/stats/).
 export const DISTRIBUTION_COLORS = {
-  previous: COLORS.textSecondary, // last period's dashed outline
-  up: COLORS.success, // a rise on a card
+  previous: COLORS.iconMuted, // last period's dashed outline
   push: COLORS.primary,
-  pull: ZONE_COLORS[0], // the pale zone blue: clearly apart from push
+  pull: '#8CC4FF', // clearly apart from push
   warn: COLORS.caution, // the push / pull warning
 };

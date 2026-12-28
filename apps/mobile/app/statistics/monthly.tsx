@@ -1,223 +1,112 @@
 import { useCallback, useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { Stack, useFocusEffect, useRouter } from 'expo-router';
+import { StyleSheet, Text, View } from 'react-native';
+import { useFocusEffect } from 'expo-router';
 
-import { ExerciseThumb } from '@/components/exercises/ExerciseThumb';
-import { InnerHeader } from '@/components/ui/InnerHeader';
-import { MuscleBars } from '@/components/charts/MuscleBars';
 import { PeriodNav } from '@/components/charts/PeriodNav';
-import { COLORS, TYPE } from '@/constants/theme';
-import { MONTHLY_REPORT_LIMITS } from '@/constants/limits';
-import { monthWeeks } from '@/lib/calendar';
-import { durationLabel } from '@/lib/format/feed';
-import { getStatSets } from '@/db/stats/statSets';
-import { change, monthReport } from '@/lib/stats/stats';
-import { volumeLabel } from '@/lib/format/weight';
-import { useAppUnit } from '@/stores/weightUnits';
-import { RADIUS, SPACE } from '@/constants/layout';
-import { STATISTICS_MONTHLY_SIZES } from '@/constants/sizes';
-import { monthYear } from '@/lib/format/date';
-import type { StatSet } from '@/types/stats';
-import { Screen } from '@/components/ui/Screen';
-import { SCREEN_STYLES } from '@/components/ui/screenStyles';
+import { HeaviestList } from '@/components/stats/HeaviestList';
+import { LiftChart } from '@/components/stats/LiftChart';
+import { MonthCalendar } from '@/components/stats/MonthCalendar';
+import { StatBoxes } from '@/components/stats/StatBoxes';
+import { STATS_STYLES } from '@/components/stats/styles';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { SheetPage } from '@/components/ui/SheetPage';
+import { SPACE } from '@/constants/layout';
+import { getWorkoutCards } from '@/db/feed/cards';
+import { getGymTimeline } from '@/db/gym/gym';
+import { useStatSets } from '@/hooks/useStatSets';
+import { monthLong, monthYear } from '@/lib/format/date';
+import { shortVolumeLabel } from '@/lib/format/weight';
+import { gymName } from '@/lib/gym/timeline';
+import { heaviest, liftChanges, monthDays, recordsIn } from '@/lib/stats/month';
+import { comparable } from '@/lib/stats/muscles';
+import { monthReport } from '@/lib/stats/stats';
+import { useAppUnit } from '@/stores/weightUnits';
+import type { WorkoutCardData } from '@/types/feed';
+import type { GymTimeline } from '@/types/gym';
 
-// Statistics → Monthly Report: a month at a
-// time; its numbers against the month before, the days trained, the top
-// exercises and the sets per muscle.
+// Statistics → Monthly report: which lifts went up or down since the month before, the new
+// heaviest weights, and each day.
 export default function MonthlyReportScreen() {
   const unit = useAppUnit();
-  const router = useRouter();
-  const [sets, setSets] = useState<StatSet[] | null>(null);
-  // Fixed while the screen is open, so the memoized reports below hold.
-  const [now] = useState(() => new Date());
-  const [month, setMonth] = useState({ year: now.getFullYear(), month: now.getMonth() });
+  const loaded = useStatSets();
+  const [history, setHistory] = useState<{ cards: WorkoutCardData[]; gyms: GymTimeline } | null>(null);
+  const [today] = useState(() => new Date());
+  const [first, setFirst] = useState(() => new Date(today.getFullYear(), today.getMonth(), 1)); // of the month shown
 
   useFocusEffect(
     useCallback(() => {
-      getStatSets().then(setSets);
+      Promise.all([getWorkoutCards(), getGymTimeline()])
+        .then(([cards, gyms]) => setHistory({ cards, gyms }))
+        .catch((e) => console.warn('[monthly] load failed', e));
     }, [])
   );
 
-  const atNow = month.year === now.getFullYear() && month.month === now.getMonth();
-  const today = now.getDate();
-  // Memoized on the month: both reports go over every set.
-  const reports = useMemo(() => {
-    if (!sets) return null;
+  const [year, month] = [first.getFullYear(), first.getMonth()];
+  const underWay = year === today.getFullYear() && month === today.getMonth();
+  const before = useMemo(() => new Date(year, month - 1, 1), [year, month]);
+  const shown = useMemo(() => {
+    if (!loaded || !history) return null;
+    const { sets } = loaded;
+    const { cards } = history;
+    // A month under way is compared with the same days of the one before.
+    const through = underWay ? today.getDate() : undefined;
+    const [y, m] = [before.getFullYear(), before.getMonth()];
     return {
-      report: monthReport(sets, month.year, month.month),
-      // This month so far is compared with the same days of last month.
-      before: monthReport(
-        sets,
-        month.month === 0 ? month.year - 1 : month.year,
-        (month.month + 11) % 12,
-        atNow ? today : undefined
-      ),
+      now: { ...monthReport(sets, year, month), records: recordsIn(cards, year, month) },
+      was: comparable(sets, before) ? { ...monthReport(sets, y, m, through), records: recordsIn(cards, y, m, through) } : null,
+      lifts: liftChanges(cards, year, month),
+      heavier: heaviest(cards, year, month),
+      days: monthDays(cards, year, month),
     };
-  }, [sets, month, atNow, today]);
+  }, [loaded, history, year, month, before, underWay, today]);
 
-  if (!sets || !reports) return <Screen />;
-  const { report, before } = reports;
-  const first = sets.length ? new Date(sets[0].startTime) : now;
-  const atFirst = month.year === first.getFullYear() && month.month === first.getMonth();
-  const step = (n: number) => {
-    const d = new Date(month.year, month.month + n, 1);
-    setMonth({ year: d.getFullYear(), month: d.getMonth() });
-  };
+  const oldest = loaded?.sets.length ? new Date(loaded.sets[0].startTime) : today;
+  const atFirst = first <= oldest;
+  const step = (by: number) => setFirst(new Date(year, month + by, 1));
+  const nav = <PeriodNav label={monthYear(first)} onPrevious={atFirst ? undefined : () => step(-1)} onNext={underWay ? undefined : () => step(1)} />;
+  if (!shown || !history) return <SheetPage title="Monthly report" top={nav} />;
 
-  const tiles = [
-    { label: 'Workouts', value: String(report.workouts), delta: change(report.workouts, before.workouts) },
-    { label: 'Duration', value: durationLabel(report.durationSeconds), delta: change(report.durationSeconds, before.durationSeconds) },
-    { label: 'Volume', value: volumeLabel(report.volumeKg, unit), delta: change(report.volumeKg, before.volumeKg) },
-    { label: 'Sets', value: String(report.sets), delta: change(report.sets, before.sets) },
-  ];
-
+  const { now, was, lifts, heavier, days } = shown;
+  const name = underWay ? null : monthLong(first);
+  const gymOf = (id: string) => gymName(history.gyms, id);
   return (
-    <Screen>
-      <Stack.Screen options={{ headerShown: false }} />
-      <InnerHeader title="Monthly Report" />
-      <ScrollView contentContainerStyle={SCREEN_STYLES.content}>
-        <PeriodNav
-          label={monthYear(new Date(month.year, month.month, 1))}
-          onPrevious={atFirst ? undefined : () => step(-1)}
-          onNext={atNow ? undefined : () => step(1)}
-        />
-
-        <View style={styles.tiles}>
-          {tiles.map((t) => (
-            <View key={t.label} style={styles.tile}>
-              <Text style={styles.tileLabel}>{t.label}</Text>
-              <Text style={styles.tileValue}>{t.value}</Text>
-              {t.delta ? (
-                <Text style={[styles.delta, t.delta.startsWith('-') ? styles.down : styles.up]}>
-                  {t.delta} vs {atNow ? `last month's first ${now.getDate()} days` : 'last month'}
-                </Text>
-              ) : null}
-            </View>
-          ))}
-        </View>
-
-        <Text style={styles.section}>Days trained · {report.days.size}</Text>
-        <View style={styles.weekdays}>
-          {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d, i) => (
-            <Text key={i} style={styles.weekday}>
-              {d}
+    <SheetPage
+      title="Monthly report"
+      top={
+        <>
+          {nav}
+          <StatBoxes
+            clear
+            boxes={[
+              { title: 'Workouts', value: String(now.workouts), change: was && now.workouts - was.workouts, format: String },
+              { title: 'Lifted', value: shortVolumeLabel(now.volumeKg, unit), change: was && Math.round(now.volumeKg - was.volumeKg), format: (kg) => shortVolumeLabel(kg, unit) },
+              { title: 'Sets', value: String(now.sets), change: was && now.sets - was.sets, format: String },
+              { title: 'Records', value: String(now.records), change: was && now.records - was.records, format: String },
+            ]}
+          />
+          {was && (
+            <Text style={[STATS_STYLES.quietTop, styles.compared]}>
+              Compared with {monthLong(before)}
+              {underWay ? `, up to day ${today.getDate()}` : ''}
             </Text>
-          ))}
-        </View>
-        {monthWeeks(month.year, month.month).map((week, w) => (
-          <View key={w} style={styles.week}>
-            {week.map((date, i) => (
-              <View key={i} style={styles.dayCell}>
-                {date && (
-                  <View style={[styles.day, report.days.has(date.getDate()) && styles.dayOn]}>
-                    <Text style={styles.dayNumber}>{date.getDate()}</Text>
-                  </View>
-                )}
-              </View>
-            ))}
-          </View>
-        ))}
-
-        <Text style={styles.section}>Top exercises</Text>
-        {report.topExercises.length === 0 && <EmptyState message="No workouts this month" note />}
-        {report.topExercises.map((e) => (
-          <Pressable key={e.exerciseId} style={styles.exercise} onPress={() => router.push(`/exercises/${e.exerciseId}`)}>
-            <ExerciseThumb catalogueId={e.catalogueId} />
-            <Text style={styles.exerciseName} numberOfLines={1}>
-              {e.name}
-            </Text>
-            <Text style={styles.exerciseSets}>{e.sets} sets</Text>
-          </Pressable>
-        ))}
-
-        <Text style={styles.section}>Sets per muscle</Text>
-        <MuscleBars counts={report.muscles} limit={MONTHLY_REPORT_LIMITS.shownMuscles} />
-      </ScrollView>
-    </Screen>
+          )}
+        </>
+      }>
+      {/* A new month starts its own bars and its own picked day. */}
+      <View key={first.getTime()} style={styles.parts}>
+        {lifts.length > 0 && <LiftChart lifts={lifts} before={monthLong(before)} month={name} gymOf={gymOf} />}
+        {heavier.length > 0 && <HeaviestList lifts={heavier} month={name} gymOf={gymOf} />}
+        {days.size > 0 ? <MonthCalendar year={year} month={month} days={days} /> : <EmptyState message="No workouts this month" />}
+      </View>
+    </SheetPage>
   );
 }
 
 const styles = StyleSheet.create({
-  tiles: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'space-between',
-    rowGap: SPACE.md,
+  compared: {
+    marginTop: SPACE.md,
   },
-  tile: {
-    width: '48%',
-    padding: SPACE.md,
-    borderRadius: RADIUS.lg,
-    backgroundColor: COLORS.surface,
-  },
-  tileLabel: {
-    ...TYPE.small,
-    color: COLORS.textSecondary,
-  },
-  tileValue: {
-    marginTop: SPACE.xs,
-    ...TYPE.headingSemibold,
-  },
-  delta: {
-    marginTop: SPACE.xs,
-    ...TYPE.xs,
-  },
-  up: {
-    color: COLORS.success,
-  },
-  down: {
-    color: COLORS.danger,
-  },
-  section: {
-    marginTop: SPACE.xl,
-    marginBottom: SPACE.xs,
-    ...TYPE.body,
-    color: COLORS.textSecondary,
-  },
-  weekdays: {
-    marginTop: SPACE.sm,
-    flexDirection: 'row',
-  },
-  weekday: {
-    flex: 1,
-    textAlign: 'center',
-    ...TYPE.caption,
-    color: COLORS.textSecondary,
-  },
-  week: {
-    flexDirection: 'row',
-    marginTop: SPACE.xs,
-  },
-  dayCell: {
-    flex: 1,
-    alignItems: 'center',
-  },
-  day: {
-    width: STATISTICS_MONTHLY_SIZES.dayWidth,
-    height: STATISTICS_MONTHLY_SIZES.dayHeight,
-    borderRadius: RADIUS.round,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  dayOn: {
-    backgroundColor: COLORS.primary,
-  },
-  dayNumber: {
-    ...TYPE.callout,
-  },
-  exercise: {
-    height: STATISTICS_MONTHLY_SIZES.exerciseHeight,
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  exerciseName: {
-    flex: 1,
-    marginLeft: SPACE.lg,
-    ...TYPE.bodyMedium,
-  },
-  exerciseSets: {
-    ...TYPE.callout,
-    color: COLORS.textSecondary,
+  parts: {
+    gap: SPACE.xxl,
   },
 });

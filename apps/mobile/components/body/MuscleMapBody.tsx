@@ -1,11 +1,8 @@
 import { memo, type ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
 import Svg, { ClipPath, Defs, G, Image, LinearGradient, Path, Stop } from 'react-native-svg';
-import { MALE_BACK, MALE_FRONT } from '@musclemap/assets';
 import { COLORS, withAlpha } from '@/constants/theme';
-import { SPACE } from '@/constants/layout';
 import { MUSCLE_MAP_BODY_SIZES } from '@/constants/sizes';
-import type { MuscleMapBodyProps, SideProps } from './types';
+import type { SideProps } from './types';
 
 // Front and back muscular bodies from MuscleMap's traced path data
 // (@musclemap/assets, MIT, https://github.com/Jsplice/MuscleMap): their body
@@ -18,6 +15,7 @@ const PHOTOS = {
   BACK: require('@/assets/images/musclemap-male-back.webp'),
 };
 
+const FADED = 0.1; // the muscles around the one looked at
 const STROKE = withAlpha(COLORS.black, 0.55);
 
 // Lighter at the top, darker at the bottom: a little roundness.
@@ -40,6 +38,8 @@ export const BodySide = memo(function BodySide({
   height,
   crop = MUSCLE_MAP_BODY_SIZES.crop,
   children,
+  focus,
+  onPress,
 }: SideProps) {
   const mirror = `matrix(-1 0 0 1 ${2 * diagram.centerX} 0)`;
   const colors = [...new Set(diagram.muscles.map((m) => colorOf.get(m.group)).filter((c): c is string => !!c))];
@@ -72,37 +72,37 @@ export const BodySide = memo(function BodySide({
       <G>
         {diagram.muscles.flatMap((m, i) => {
           const color = colorOf.get(m.group);
-          if (!color) return [];
-          const fill = `url(#${diagram.id}-g${colors.indexOf(color)})`;
+          if (!color && !onPress) return [];
+          // An untrained muscle can still be tapped.
+          const fill = color ? `url(#${diagram.id}-g${colors.indexOf(color)})` : COLORS.black;
+          const opacity = focus?.fade && !focus.groups.has(m.group) ? FADED : 0.85;
           return both(
             m.side,
-            (key, t) => <Path key={key} d={m.d} fill={fill} opacity={0.85} stroke={STROKE} strokeWidth={1.2} transform={t} />,
+            (key, t) => (
+              <Path
+                key={key}
+                d={m.d}
+                fill={fill}
+                fillOpacity={color ? 1 : 0.01}
+                opacity={opacity}
+                stroke={color ? STROKE : undefined}
+                strokeWidth={1.2}
+                transform={t}
+                onPress={onPress && (() => onPress(m.group))}
+              />
+            ),
             `${m.group}-${i}`
           );
         })}
       </G>
+      {/* On top, so no neighbour covers the edge. */}
+      {focus &&
+        diagram.muscles.flatMap((m, i) =>
+          focus.groups.has(m.group) && !(focus.fade && colorOf.has(m.group))
+            ? both(m.side, (key, t) => <Path key={key} d={m.d} fill="none" stroke={COLORS.white} strokeWidth={5} transform={t} />, `edge-${i}`)
+            : []
+        )}
       {children}
     </Svg>
   );
-});
-
-// colorOf: MuscleMap group (e.g. "QUADS") → colour.
-export const MuscleMapBody = memo(function MuscleMapBody({
-  colorOf,
-  height,
-}: MuscleMapBodyProps) {
-  return (
-    <View style={styles.row}>
-      <BodySide diagram={MALE_FRONT} colorOf={colorOf} height={height} />
-      <BodySide diagram={MALE_BACK} colorOf={colorOf} height={height} />
-    </View>
-  );
-});
-
-const styles = StyleSheet.create({
-  row: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    gap: SPACE.xl,
-  },
 });

@@ -43,3 +43,16 @@ export function goodShade(good: number, weeks: number): 0 | 1 | 2 | 3 {
   if (good >= weeks * WEAK_SPOTS.fullShare) return 3;
   return good >= weeks * WEAK_SPOTS.middleShare ? 2 : 1;
 }
+
+// What each blue means: "1 or 2 weeks", "3 to 5", "6 or more" out of 8.
+export function shadeLabels(weeks: number): { shade: 1 | 2 | 3; label: string }[] {
+  const by = Array.from({ length: weeks }, (_, i) => i + 1);
+  const labels = ([1, 2, 3] as const).flatMap((shade) => {
+    const of = by.filter((good) => goodShade(good, weeks) === shade);
+    if (of.length === 0) return [];
+    const [from, to] = [of[0], of[of.length - 1]];
+    const label = from === to ? `${from}` : shade === 3 ? `${from} or more` : `${from} ${to === from + 1 ? 'or' : 'to'} ${to}`;
+    return [{ shade, label }];
+  });
+  return labels.map((l, i) => (i === 0 ? { ...l, label: `${l.label} ${plural(l.label === '1' ? 1 : 2, 'week')}` } : l));
+}

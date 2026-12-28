@@ -105,13 +105,9 @@ export interface MonthDay {
 // The Monthly Report for one month (lib/stats/stats.ts).
 export interface MonthReport {
   workouts: number;
-  durationSeconds: number;
   volumeKg: number;
   sets: number;
-  reps: number;
   days: Set<number>; // days of the month trained
-  topExercises: MainExercise[];
-  muscles: MuscleCount[];
 }
 
 // A range menu's period: one of PERIODS.
@@ -133,6 +129,17 @@ export type RecoveryState = (typeof RECOVERY_STATES)[number];
 export interface WeightComparison {
   count: number;
   name: string; // plural already when there are several
+}
+
+// The links on Statistics (lib/stats/links.ts): what they say and what their drawings show.
+export interface StatsLinks {
+  muscles: MuscleCount[];
+  load: PeriodLoad;
+  loadBefore: PeriodLoad | null;
+  weak: WeakSpots | null;
+  main: MainExercise | null;
+  days: Set<number>; // of this month
+  text: Record<'sets' | 'distribution' | 'weakSpots' | 'exercises' | 'monthly', string>;
 }
 
 // How much one set counts (lib/training/effort.ts).

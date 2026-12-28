@@ -4,7 +4,7 @@ import type { StatSet } from '@/types/stats';
 process.env.TZ = 'Europe/Paris';
 const { effortWeights } = await import('@/lib/training/effort');
 const { fullWeeks, trends } = await import('./muscles');
-const { goodShade, weakSentence, weakSpots } = await import('./weakSpots');
+const { goodShade, shadeLabels, weakSentence, weakSpots } = await import('./weakSpots');
 
 const now = new Date(2026, 10, 25, 21, 30); // a Wednesday
 let id = 0;
@@ -101,5 +101,14 @@ describe('weak spots', () => {
   it('shade by the share of good weeks', () => {
     expect([0, 1, 2, 3, 5, 6, 8].map((g) => goodShade(g, 8))).toEqual([0, 1, 1, 2, 2, 3, 3]);
     expect([0, 1, 2].map((g) => goodShade(g, 2))).toEqual([0, 2, 3]);
+  });
+});
+
+describe('what the blues mean', () => {
+  const labels = (weeks: number) => shadeLabels(weeks).map((l) => l.label);
+  it('follows the number of weeks there are', () => {
+    expect(labels(8)).toEqual(['1 or 2 weeks', '3 to 5', '6 or more']);
+    expect(labels(2)).toEqual(['1 week', '2']);
+    expect(labels(5)).toEqual(['1 week', '2 or 3', '4 or more']);
   });
 });

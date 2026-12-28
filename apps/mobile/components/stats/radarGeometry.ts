@@ -1,21 +1,14 @@
-import { STATISTICS_DISTRIBUTION_SIZES } from '@/constants/sizes';
+import { STATISTICS_SIZES } from '@/constants/sizes';
 import type { LabelAnchor, Point, RadarLayout } from './types';
 
 // The maths of the Muscle distribution radar: one spoke per muscle, the first
 // pointing up, then clockwise; values past the scale stop at the edge.
 
-// Room on the sides for "Hamstrings" / "Shoulders", above and below for one line.
+// As wide as the screen, with room around it for the names.
 export function radarLayout(width: number): RadarLayout {
-  const size = width - 32;
-  const height = size * 0.8;
-  const { labelRoomSide, labelRoomEnds } = STATISTICS_DISTRIBUTION_SIZES;
-  return {
-    size,
-    height,
-    cx: size / 2,
-    cy: height / 2,
-    radius: Math.min(size / 2 - labelRoomSide, height / 2 - labelRoomEnds),
-  };
+  const { labelRoomSide, labelRoomTop, labelRoomEnd } = STATISTICS_SIZES;
+  const radius = width / 2 - labelRoomSide;
+  return { width, height: 2 * radius + labelRoomTop + labelRoomEnd, cx: width / 2, cy: radius + labelRoomTop, radius };
 }
 
 // The angle of spoke i of n, in radians (0 = right, so the first is -90°: up).
@@ -24,15 +17,14 @@ export function spokeAngle(i: number, n: number): number {
 }
 
 // The point `value` along spoke i of n, the edge being `scale`.
-export function radarPoint(layout: RadarLayout, i: number, n: number, value: number, scale: number): Point {
+export function radarPoint(layout: Pick<RadarLayout, 'cx' | 'cy' | 'radius'>, i: number, n: number, value: number, scale: number): Point {
   const a = spokeAngle(i, n);
   const d = (layout.radius * Math.min(value, scale)) / scale;
   return [layout.cx + Math.cos(a) * d, layout.cy + Math.sin(a) * d];
 }
 
-// SVG polygon points through one value per spoke ("x,y x,y …").
-export function radarPolygon(layout: RadarLayout, values: number[], scale: number): string {
-  return values.map((v, i) => radarPoint(layout, i, values.length, v, scale).join(',')).join(' ');
+export function radarPoints(layout: Pick<RadarLayout, 'cx' | 'cy' | 'radius'>, values: number[], scale: number): Point[] {
+  return values.map((v, i) => radarPoint(layout, i, values.length, v, scale));
 }
 
 // The web's rings: one every 2 sets up to the edge.

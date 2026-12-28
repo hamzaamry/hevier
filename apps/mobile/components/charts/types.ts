@@ -1,4 +1,3 @@
-import type { MuscleCount } from '@/types/stats';
 import type { ReactNode } from 'react';
 
 // Props of the chart pieces in components/charts/.
@@ -35,11 +34,6 @@ export interface BarChartProps {
   onSelect: (index: number | null) => void;
 }
 
-export interface MuscleBarsProps {
-  counts: MuscleCount[];
-  limit?: number;
-  colorOf?: (sets: number) => string;
-}
 
 export interface PeriodNavProps {
   label: string;

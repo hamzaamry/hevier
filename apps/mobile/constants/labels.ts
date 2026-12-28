@@ -1,3 +1,4 @@
+import { PULL_HEAVY_RATIO, PUSH_HEAVY_RATIO, PUSH_PULL_BALANCED_RATIO, RADAR_EDGE_SETS, SAME_SETS, TREND_WEEKS } from '@/constants/training';
 import type { RadarMuscle } from '@/types/muscles';
 import type { FootballRating } from '@/types/cardio';
 import type { SetType } from '@/types/workout';
@@ -21,6 +22,11 @@ export const PERIOD_LABELS = {
   year: 'Year',
   allTime: 'All time',
 } as const;
+
+// "30 days before", next to "Last 30 days".
+export function periodBefore(label: string): string {
+  return label.startsWith('Last ') ? `${label.slice(5)} before` : `${label} before`;
+}
 
 // A set's boxes and their column header: app/log-workout.tsx, app/routine-editor.tsx,
 // app/(tabs)/workout/routine/[id].tsx.
@@ -80,30 +86,6 @@ export const FOOTBALL_RATING_LABELS: Record<FootballRating, string> = {
   hard: 'Hard',
 };
 
-// app/statistics/index.tsx: the Advanced statistics rows.
-export const STATISTICS_ROW_LABELS = {
-  setCount: {
-    title: 'Set count per muscle group',
-    subtitle: 'Number of sets logged for each muscle group.',
-  },
-  distributionChart: {
-    title: 'Muscle distribution (Chart)',
-    subtitle: 'Compare your current and previous muscle distributions.',
-  },
-  distributionBody: {
-    title: 'Muscle distribution (Body)',
-    subtitle: 'Weekly heat map of muscles worked.',
-  },
-  mainExercises: {
-    title: 'Main exercises',
-    subtitle: 'List of exercises you do most often.',
-  },
-  monthlyReport: {
-    title: 'Monthly Report',
-    subtitle: 'Recap of your monthly workouts and statistics.',
-  },
-};
-
 // app/workout/[id].tsx: the sets column header, per exercise type.
 export const WORKOUT_COLUMN_LABELS: Record<ExerciseType, string> = {
   weight_reps: 'WEIGHT & REPS',
@@ -120,11 +102,11 @@ export const EXERCISE_TYPE_LABELS: Record<ExerciseType, string> = {
   distance_duration: 'Distance & time',
 };
 
-// components/body/BodyFigure.tsx: the recovery legend.
+// app/statistics/index.tsx
 export const RECOVERY_LABELS: Record<RecoveryState, string> = {
-  ready: 'Likely ready',
+  ready: 'Ready',
   recovering: 'Partly recovered',
-  fatigued: 'Heavy recent load',
+  fatigued: 'Needs rest',
 };
 
 // lib/afterWorkout/text.ts: the record on a poster.
@@ -312,3 +294,17 @@ export const BODY_TAB_LABELS = { overview: 'Overview', photos: 'Photos', history
 export const POSE_LABELS = { front: 'Front', side: 'Side', back: 'Back' } as const;
 
 export const DELETE_FAILED = "Couldn't delete. Try again.";
+
+// The ? on the Statistics pages: what each one counts.
+export const SETS_HELP = [
+  'Every set you logged counts, warm-ups included, for the main muscle of its exercise only.',
+  'The other pages count hard sets: easy sets and warm-ups count less, and a muscle that helps gets half a set.',
+];
+
+export const DISTRIBUTION_HELP = [
+  'Sets a week for each muscle. Sets close to failure count fully, easy sets count less, and a muscle that only helps in an exercise counts half a set.',
+  `Blue is this period, the dashed line the one before. The outer ring is ${RADAR_EDGE_SETS} sets a week, or more when a muscle goes past it: the number at the top shows it.`,
+  `The small lines are the last ${TREND_WEEKS} full weeks. A change of ${SAME_SETS} sets or less is grey.`,
+  'The Sets box counts every set, warm-ups included.',
+  `Push and pull counts every set of presses, dips, push-ups, flyes and front raises against rows, pulldowns, pull-ups, face pulls, rear delt flyes and Y raises, in sets a week. Curls and triceps work are in neither. Within ${Math.round((PUSH_PULL_BALANCED_RATIO - 1) * 100)}% is balanced, and a bit more pull is fine: most coaches aim for at least as much pull as push. A warning shows when push goes past ${PUSH_HEAVY_RATIO}× pull, or pull past ${PULL_HEAVY_RATIO}× push.`,
+];
