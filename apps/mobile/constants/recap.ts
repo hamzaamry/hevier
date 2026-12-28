@@ -8,6 +8,7 @@ export const PART_FROM_SETS = 10;
 export const FIRSTS_FROM = 3;
 export const FIRSTS_SHOWN = 15;
 export const RUN_FROM_DAYS = 3;
+export const RUN_DATES = 6; // a longer run shows its first and last date
 export const USUAL_WORKOUTS = 10; // a usual workout is the middle one of the last ten
 export const REACH_WORKOUTS = 5; // further than this is not worth a countdown
 
