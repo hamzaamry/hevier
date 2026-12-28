@@ -43,6 +43,7 @@ export interface PhotoPillProps {
   icon: ReactNode;
   label: string;
   detail?: string | null; // lighter, after the label
+  iconOnly?: boolean; // no room for the label: only a screen reader gets it
   color: string;
   textColor?: string;
   onPress: () => void;

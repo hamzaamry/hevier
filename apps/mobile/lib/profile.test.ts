@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { initials, photoHeight, profileLine } from './profile';
+import { initials, photoHeight, pillsFit, profileLine } from './profile';
 
 describe('initials', () => {
   it('takes the first and the last word', () => {
@@ -30,5 +30,14 @@ describe('photoHeight', () => {
   it('is square, up to half the screen', () => {
     expect(photoHeight(411, 914)).toBe(411);
     expect(photoHeight(600, 800)).toBe(400);
+  });
+});
+
+describe('pillsFit', () => {
+  it('leaves only the icon of "Add photo" on a narrow phone or with a long month', () => {
+    expect(pillsFit(['November', '5 days left', 'Add photo'], 411 - 32, 1)).toBe(true);
+    expect(pillsFit(['November', '5 days left', 'Add photo'], 360 - 32, 1)).toBe(false);
+    expect(pillsFit(['September', '20 days left', 'Add photo'], 393 - 32, 1)).toBe(false);
+    expect(pillsFit(['November', '5 days left', 'Add photo'], 411 - 32, 2)).toBe(false);
   });
 });
