@@ -26,7 +26,7 @@ import { TAB_BAR_MOTION } from '@/constants/motion';
 import { TAB_BAR_SIZES } from '@/constants/sizes';
 import { COLORS, TYPE, withAlpha } from '@/constants/theme';
 import { useTabBarBottom } from '@/hooks/useTabBarSpace';
-import { openTabBar, useTabBarShrunk } from '@/stores/tabBarStore';
+import { openTabBar, useTabBarOverWhite, useTabBarShrunk } from '@/stores/tabBarStore';
 import type { GlassTabBarProps, TabButtonProps, TabFaceProps } from './types';
 
 const TABS = [
@@ -52,6 +52,7 @@ export function GlassTabBar({ page }: GlassTabBarProps) {
   const { getTrigger, switchTab } = useTabTrigger({ name: TABS[0].name });
   const selected = Math.max(0, TABS.findIndex((t) => getTrigger(t.name)?.isFocused));
   const shrunk = useTabBarShrunk();
+  const overWhite = useTabBarOverWhite();
   const bottom = useTabBarBottom();
   const { width: screen } = useWindowDimensions();
 
@@ -152,7 +153,7 @@ export function GlassTabBar({ page }: GlassTabBarProps) {
 
   return (
     <>
-      <View style={[styles.fade, { height: bottom + HEIGHT + SPACE.xxl }]} pointerEvents="none" />
+      {!overWhite && <View style={[styles.fade, { height: bottom + HEIGHT + SPACE.xxl }]} pointerEvents="none" />}
       <WorkoutPill page={page} small={small} />
       <GestureDetector gesture={slide}>
         <Animated.View style={[styles.bar, { bottom }, barStyle]}>

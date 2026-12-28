@@ -18,7 +18,7 @@ export function timeAgo(iso: string, now = new Date()): string {
   return shortDate(t, now);
 }
 
-// "Today", "Yesterday", "Oct 6": the Profile's cards (Home says "3 hours ago").
+// "Today", "Yesterday", "Oct 6": Home's rows and the Profile's cards.
 export function dayLabel(iso: string, now = new Date()): string {
   const t = new Date(iso);
   if (t >= new Date(now.getFullYear(), now.getMonth(), now.getDate())) return 'Today';

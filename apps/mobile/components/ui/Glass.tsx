@@ -2,7 +2,7 @@ import { Platform, StyleSheet, View } from 'react-native';
 import { BlurView } from 'expo-blur';
 
 import { BORDER_WIDTHS, RADIUS } from '@/constants/layout';
-import { COLORS } from '@/constants/theme';
+import { COLORS, withAlpha } from '@/constants/theme';
 import type { GlassProps } from './types';
 
 // Frosted glass filling its parent: blurs the part of `page` behind it. Android only blurs
@@ -40,5 +40,6 @@ const styles = StyleSheet.create({
     borderRadius: RADIUS.pill,
     borderWidth: BORDER_WIDTHS.hairline,
     borderColor: COLORS.glassEdge,
+    backgroundColor: withAlpha(COLORS.black, 0.5), // the white text must read over Home's white list
   },
 });

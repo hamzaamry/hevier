@@ -21,6 +21,7 @@ export interface CardExercise {
   archived: boolean; // a user's exercise they archived since
   notes: string | null;
   supersetId: string | null;
+  equipment: string | null;
   recordKey: string; // the gym its records count at (lib/gym/timeline.ts)
   sets: CardSet[];
 }

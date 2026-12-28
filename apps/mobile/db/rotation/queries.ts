@@ -12,9 +12,9 @@ export function selectLastCycleWorkout(count: number): string {
   return `SELECT title, start_time FROM workouts WHERE title IN (${marks(count)}) ORDER BY start_time DESC LIMIT 1`;
 }
 
-// One routine's exercise names, in order (the next routine's list on Home).
-export const SELECT_ROUTINE_EXERCISE_NAMES = `
-  SELECT e.name
+// One routine's exercises, in order (the next routine's list on Home).
+export const SELECT_CYCLE_EXERCISES = `
+  SELECT e.id, e.name, e.type
   FROM routine_exercises re
   JOIN exercises e ON e.id = re.exercise_id
   WHERE re.routine_id = ?

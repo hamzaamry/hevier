@@ -133,11 +133,6 @@ export const CYCLE_SIZES = {
   dividerRight: 16,
 };
 
-// components/routines/CycleCard.tsx
-export const CYCLE_CARD_SIZES = {
-  barHeight: 5,
-};
-
 // components/workout/DurationSheet.tsx
 export const DURATION_SHEET_SIZES = {
   rowHeight: 39.7,
@@ -482,7 +477,6 @@ export const WORKOUT_CARD_SIZES = {
   statMinWidth: 82.3,
   timeStatMinWidth: 78.5,
   exerciseHeight: 50,
-  bandHeight: 16,
   // The cover: full card width, 16:10, with the count pill bottom right.
   coverAspect: 1.6,
   coverBadgeHeight: 27,

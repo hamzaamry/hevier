@@ -44,7 +44,10 @@ describe('home widgets', () => {
         { id: 'b', name: 'LOWER A' },
       ],
       next: 1,
-      nextExercises: ['Warm Up', 'Squat (Machine)'],
+      nextExercises: [
+        { id: 'w', name: 'Warm Up', type: 'duration' as const },
+        { id: 's', name: 'Squat (Machine)', type: 'weight_reps' as const },
+      ],
       last: null,
     };
     expect(widgetData([], cycle, [], now).cycle).toEqual({

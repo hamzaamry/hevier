@@ -32,7 +32,7 @@ export function widgetData(
       name: cycle.routines[cycle.next].name,
       step: cycle.next + 1,
       total: cycle.routines.length,
-      exercises: cycle.nextExercises,
+      exercises: cycle.nextExercises.map((e) => e.name),
     },
     recovery,
   };

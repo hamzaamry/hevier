@@ -48,7 +48,10 @@ describe('training cycle', () => {
       INSERT INTO routine_exercises (id, routine_id, exercise_id, order_index) VALUES ('r2', 'ua', 'lc', 1), ('r1', 'ua', 'sq', 0);
     `);
     await saveRotation(['ua', 'la']);
-    expect((await getCycle())?.nextExercises).toEqual(['Squat', 'Leg Curl']);
+    expect((await getCycle())?.nextExercises).toEqual([
+      { id: 'sq', name: 'Squat', type: 'weight_reps' },
+      { id: 'lc', name: 'Leg Curl', type: 'weight_reps' },
+    ]);
   });
 
   it('drops routines deleted since', async () => {
