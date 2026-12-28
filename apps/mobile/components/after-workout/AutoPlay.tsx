@@ -1,5 +1,6 @@
-import { useEffect, useRef } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { AppState, Pressable, StyleSheet, View } from 'react-native';
+import { useIsFocused } from 'expo-router';
 import Animated, { cancelAnimation, Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import { scheduleOnRN, scheduleOnUI } from 'react-native-worklets';
 import { X } from 'phosphor-react-native/src/icons/X';
@@ -19,19 +20,32 @@ export function AutoProgress({ count, index, ms, held, dark, onEnd }: AutoProgre
   const color = dark ? C.paper : C.ink;
   // Without the timer a page waits for a tap.
   const timed = !still && reader === false;
+  const seen = useSeen();
   return (
     <View style={[styles.lines, { top: top + 12 }]} pointerEvents="none">
       {Array.from({ length: count }, (_, i) => (
         <View key={i} style={[styles.line, { backgroundColor: withAlpha(color, 0.3) }]}>
           {i === index && timed ? (
-            <Filling color={color} ms={ms} held={held} onEnd={onEnd} />
+            <Filling color={color} ms={ms} held={held || !seen} onEnd={onEnd} />
           ) : (
-            i <= index && <View style={[styles.fill, { backgroundColor: color }]} />
+            // Empty until the phone has said if a screen reader is on.
+            (i < index || (i === index && (still || reader))) && <View style={[styles.fill, { backgroundColor: color }]} />
           )}
         </View>
       ))}
     </View>
   );
+}
+
+// Is this screen in front of the user? A story waits while the app is in the background or another screen is over it.
+function useSeen(): boolean {
+  const focused = useIsFocused();
+  const [active, setActive] = useState(true);
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (state) => setActive(state === 'active'));
+    return () => sub.remove();
+  }, []);
+  return focused && active;
 }
 
 // Mounted anew for each page, so it always starts empty.
