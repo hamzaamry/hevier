@@ -94,7 +94,7 @@ function cardioSeconds(sets: StatSet[]): Map<string, number> {
   for (const s of sets) {
     if (s.name === WARM_UP_EXERCISE) continue;
     const seconds = s.seconds || (s.name === FOOTBALL ? s.durationSeconds : 0);
-    found.set(s.workoutId, (found.get(s.workoutId) ?? 0) + (s.primary === 'Cardio' ? seconds : NaN));
+    found.set(s.workoutId, (found.get(s.workoutId) ?? 0) + (s.primary === 'Cardio' ? seconds : Number.NaN));
   }
   return found;
 }

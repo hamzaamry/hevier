@@ -24,13 +24,14 @@ export function useStatSets(): Loaded | null {
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   useFocusEffect(
     useCallback(() => {
-      const load = () =>
+      const load = () => {
         getStatSets()
           .then((sets) => {
             const now = new Date();
             setLoaded((was) => (same(was, sets, now) ? was : { sets, weights: effortWeights(sets), now }));
           })
           .catch((e) => console.warn('[statistics] load failed', e));
+      };
       load();
       const sub = AppState.addEventListener('change', (state) => state === 'active' && load());
       return () => sub.remove();
