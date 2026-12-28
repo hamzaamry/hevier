@@ -71,10 +71,12 @@ export default function WorkoutTab() {
 
   const reload = useCallback(() => {
     // Together, so the cards don't change height right after they appear. The list never waits on a failed extra.
-    Promise.all([getRoutineOverview(), loadExtras()]).then(([list, more]) => {
-      setOverview(list);
-      setExtras(more);
-    });
+    Promise.all([getRoutineOverview(), loadExtras()])
+      .then(([list, more]) => {
+        setOverview(list);
+        setExtras(more);
+      })
+      .catch((e) => console.warn('Routines failed to load', e));
   }, []);
   useFocusEffect(
     useCallback(() => {
@@ -95,7 +97,10 @@ export default function WorkoutTab() {
     // Shown in its new place at once, then saved.
     onDrop: (routineId, folderId, index) => {
       setOverview((o) => (o ? movedOverview(o, routineId, folderId, index) : o));
-      moveRoutine(routineId, folderId, index).then(reload);
+      // Reloaded even if the save fails: back to the saved order.
+      moveRoutine(routineId, folderId, index)
+        .catch((e) => console.warn('Move routine failed', e))
+        .then(reload);
     },
     renderGhost: (id) => {
       const routine = routineById.get(id);
