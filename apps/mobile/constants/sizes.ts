@@ -263,9 +263,16 @@ export const PR_TOAST_SIZES = {
 
 // app/(tabs)/profile.tsx
 export const PROFILE_TAB_SIZES = {
-  statWidth: 107,
-  tileHeight: 46.9,
-  tileIconWidth: 32,
+  bar: 48, // under the status bar
+  button: 36, // pencil, gear
+  pill: 44,
+  pillMaxFont: 1.2, // the largest text size on it
+  corner: 32, // the sheet's, and how far it covers the photo
+  nameTop: 20, // from the sheet's top
+  nameLine: 41,
+  initials: 0.56, // of the photo's height
+  initialsSpacing: -0.06,
+  linkIcon: 28,
 };
 
 // components/charts/ProgressChart.tsx
@@ -477,10 +484,8 @@ export const WHEEL_PICKER_SIZES = {
 // components/workout/WorkoutCard.tsx
 export const WORKOUT_CARD_SIZES = {
   avatar: 44,
-  exerciseThumb: 50,
   statMinWidth: 82.3,
   timeStatMinWidth: 78.5,
-  exerciseHeight: 50,
   // The cover: full card width, 16:10, with the count pill bottom right.
   coverAspect: 1.6,
   coverBadgeHeight: 27,

@@ -70,6 +70,13 @@ export const POSTER_MOTION = {
   slideMs: 420, // the next poster slides up over the last one
 };
 
+// app/recap.tsx, components/recap/RecapPlayer.tsx
+export const RECAP_MOTION = {
+  pageMs: 3200, // each page stays this long
+  growMs: 380, // the blue grows from the button over the screen
+  fadeMs: 200, // and fades out on closing
+};
+
 // components/workout/PrToast.tsx
 export const PR_TOAST_MOTION = {
   shownMs: 4000, // stays this long before sliding back up

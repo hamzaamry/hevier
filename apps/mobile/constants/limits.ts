@@ -37,11 +37,6 @@ export const PROGRESS_CHART_LIMITS = {
 // Points from another gym than the current one (exercise page of a machine).
 export const CHART_FADED_OPACITY = 0.35;
 
-// components/workout/WorkoutCard.tsx
-export const WORKOUT_CARD_LIMITS = {
-  shownExercises: 3, // then "See N more exercises"
-};
-
 // app/workout/[id].tsx
 export const WORKOUT_PAGE_LIMITS = {
   shownSplitParts: 3, // Muscle Split: top body parts, then "Show N more"

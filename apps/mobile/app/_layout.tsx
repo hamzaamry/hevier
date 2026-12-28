@@ -51,6 +51,13 @@ SplashScreen.preventAutoHideAsync();
 
 // Kept out of RootLayout's render, so it isn't rebuilt on every change.
 const stackOptions = { headerTitleStyle: { fontFamily: FONTS.medium } };
+// Profile stays visible under it while its blue grows (app/recap.tsx).
+const recapOptions = {
+  presentation: 'transparentModal',
+  animation: 'none',
+  headerShown: false,
+  contentStyle: { backgroundColor: 'transparent' },
+} as const;
 
 // The next set and rest countdown in the notification bar. Its own component,
 // so a workout change redraws only it, not the whole navigator.
@@ -156,6 +163,7 @@ export default function RootLayout() {
           <Profiler id="app" onRender={onPerfRender}>
             <Stack screenOptions={stackOptions}>
               <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+              <Stack.Screen name="recap" options={recapOptions} />
             </Stack>
           </Profiler>
         </ThemeProvider>

@@ -9,7 +9,7 @@ import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { InnerHeader } from '@/components/ui/InnerHeader';
 import { MediaStrip } from '@/components/workout/MediaStrip';
 import { MoreButton } from '@/components/routines/RoutineList';
-import { WorkoutSummary } from '@/components/workout/WorkoutCard';
+import { WorkoutSummary } from '@/components/workout/WorkoutSummary';
 import { useWorkoutMenu } from '@/components/workout/WorkoutMenu';
 import { Screen } from '@/components/ui/Screen';
 import { SCREEN_STYLES } from '@/components/ui/screenStyles';

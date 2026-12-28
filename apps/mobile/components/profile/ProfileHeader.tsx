@@ -1,89 +1,88 @@
 import { memo, useMemo } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+import Animated, { interpolate, useAnimatedStyle } from 'react-native-reanimated';
 
-import { Avatar } from '@/components/ui/Avatar';
-import { Stat } from '@/components/ui/Stat';
-import { COLORS, LINE_HEIGHTS, TYPE } from '@/constants/theme';
-import { HIT_SLOPS, LAYOUT, SPACE } from '@/constants/layout';
-import { PROFILE_TAB_SIZES, SIZES } from '@/constants/sizes';
+import { LAYOUT, SPACE } from '@/constants/layout';
+import { PROFILE_TAB_SIZES as S } from '@/constants/sizes';
+import { COLORS, FONTS, FONT_SIZES, LINE_HEIGHTS, TYPE } from '@/constants/theme';
+import { profileLine } from '@/lib/profile';
+import { recapMonth } from '@/lib/recap/month';
 import { streakWeeks, totalHours } from '@/lib/stats/profileCharts';
-import { DashboardTiles } from './DashboardTiles';
 import { ProfileChart } from './ProfileChart';
+import { ProfileLinks } from './ProfileLinks';
+import { ProfilePhoto } from './ProfilePhoto';
 import type { ProfileHeaderProps } from './types';
 
-// Everything above the workout list: avatar, name, Workouts / Streak / Hours,
-// the chart, the
-// Dashboard tiles and the "Workouts" title.
-// Memoized with stable props: the list doesn't redraw it on a scroll, and a
-// bar tap redraws only this header.
-export const ProfileHeader = memo(function ProfileHeader({ profile, now, onAvatar }: ProfileHeaderProps) {
-  const sessions = profile.sessions;
-  const streak = useMemo(() => streakWeeks(sessions, new Date(now)), [sessions, now]);
-  const hours = useMemo(() => totalHours(sessions), [sessions]);
+// Everything above the workouts: the photo, and over it the sheet with the name, the links and the chart.
+// Memoized with stable props, so scrolling the list doesn't redraw it.
+export const ProfileHeader = memo(function ProfileHeader({ profile, now, width, photoHeight, scrollY, covered, onPhoto }: ProfileHeaderProps) {
+  const { sessions, name } = profile;
+  const line = useMemo(
+    () => profileLine(sessions.length, totalHours(sessions), streakWeeks(sessions, new Date(now))),
+    [sessions, now]
+  );
+  const recap = useMemo(() => recapMonth(sessions.map((s) => s.startTime), new Date(now)), [sessions, now]);
+  // Square by the time it meets the bar.
+  const corners = useAnimatedStyle(() => {
+    const radius = interpolate(scrollY.get(), [covered - 2 * S.corner, covered], [S.corner, 0], 'clamp');
+    return { borderTopLeftRadius: radius, borderTopRightRadius: radius };
+  });
   return (
-    <View style={styles.content}>
-      <View style={styles.identity}>
-        <Pressable onPress={onAvatar} hitSlop={HIT_SLOPS.sm} style={({ pressed }) => pressed && styles.avatarPressed}>
-          <Avatar name={profile.name} size={SIZES.avatarLarge} />
-        </Pressable>
-        <View style={styles.identityText}>
-          <Text style={styles.name} numberOfLines={1}>
-            {profile.name}
-          </Text>
-          <View style={styles.stats}>
-            <Stat label="Workouts" value={String(sessions.length)} size="medium" style={styles.stat} />
-            <Stat label="Streak" value={`${streak} wks`} size="medium" style={styles.stat} />
-            <Stat label="Hours" value={String(hours)} size="medium" style={styles.stat} />
-          </View>
-        </View>
+    <>
+      <ProfilePhoto name={name} width={width} height={photoHeight} scrollY={scrollY} recap={recap} onPhoto={onPhoto} />
+      <View style={styles.sheet}>
+        {/* Only this strip changes shape: the sheet is far too tall to redraw on every frame. */}
+        <Animated.View style={[styles.corners, corners]} />
+        <View style={styles.back} />
+        <Text style={styles.name} numberOfLines={1} maxFontSizeMultiplier={1.3} accessibilityRole="header">
+          {name}
+        </Text>
+        {line !== '' && <Text style={styles.line}>{line}</Text>}
+        <ProfileLinks />
+        <ProfileChart sessions={sessions} now={now} />
+        <Text style={styles.workouts}>Workouts</Text>
       </View>
-
-      <ProfileChart sessions={sessions} now={now} />
-
-      <Text style={styles.section}>Dashboard</Text>
-      <DashboardTiles />
-
-      <Text style={[styles.section, styles.workoutsLabel]}>Workouts</Text>
-    </View>
+    </>
   );
 });
 
 const styles = StyleSheet.create({
-  content: {
+  sheet: {
+    marginTop: -S.corner,
+    paddingTop: S.nameTop,
     paddingHorizontal: LAYOUT.screenMargin,
   },
-  avatarPressed: {
-    opacity: 0.7,
+  corners: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    top: 0,
+    height: S.corner,
+    backgroundColor: COLORS.background,
   },
-  identity: {
-    marginTop: SPACE.lg,
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  identityText: {
-    flex: 1,
-    marginLeft: SPACE.lg,
+  back: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    top: S.corner - 1, // no hairline of photo between the two
+    bottom: 0,
+    backgroundColor: COLORS.background,
   },
   name: {
-    ...TYPE.titleSemibold,
-    lineHeight: LINE_HEIGHTS.relaxed,
+    fontFamily: FONTS.semibold,
+    fontSize: FONT_SIZES.name,
+    letterSpacing: -0.03 * FONT_SIZES.name,
+    color: COLORS.text,
   },
-  stats: {
-    marginTop: SPACE.xs,
-    flexDirection: 'row',
-  },
-  // Columns start 107 apart.
-  stat: {
-    width: PROFILE_TAB_SIZES.statWidth,
-  },
-  // "Dashboard" / "Workouts": 16 grey, like "Exercises" on the routine page.
-  section: {
-    marginTop: SPACE.lg,
+  line: {
     ...TYPE.body,
     lineHeight: LINE_HEIGHTS.normal,
+    marginTop: SPACE.xs,
     color: COLORS.textSecondary,
   },
-  workoutsLabel: {
-    marginTop: SPACE.lg,
+  workouts: {
+    ...TYPE.titleSemibold,
+    marginTop: SPACE.xl,
+    marginBottom: SPACE.md,
   },
 });

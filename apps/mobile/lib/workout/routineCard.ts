@@ -1,4 +1,3 @@
-import { LAYOUT } from '@/constants/layout';
 import { ROUTINE_CARD_SIZES } from '@/constants/sizes';
 import { daysAgo, minutesLabel } from '@/lib/format/feed';
 import { plural } from '@/lib/format/text';
@@ -13,10 +12,9 @@ export function infoParts(routine: RoutineSummary, history: RoutineHistory | und
   return parts;
 }
 
-// How many exercise pictures fit beside Start; when some don't, the last place says how many more.
-export function picturesFor(count: number, cardWidth: number): { shown: number; more: number } {
-  const { picture, pictureStep, startWidth, startGap } = ROUTINE_CARD_SIZES;
-  const room = cardWidth - 2 * LAYOUT.cardPadding - startWidth - startGap;
+// How many exercise pictures fit in `room`; when some don't, the last place says how many more.
+export function picturesIn(count: number, room: number): { shown: number; more: number } {
+  const { picture, pictureStep } = ROUTINE_CARD_SIZES;
   const places = Math.max(1, Math.floor((room - picture) / pictureStep) + 1);
   return count <= places ? { shown: count, more: 0 } : { shown: places - 1, more: count - places + 1 };
 }

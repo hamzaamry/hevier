@@ -20,6 +20,8 @@ const row = (workout: string, we: string, name: string, set: string | null, weig
   name,
   type: 'weight_reps' as const,
   catalogue_id: null,
+  media_file: null,
+  media_kind: null,
   archived: 0,
   notes: null,
   superset_id: null,
@@ -46,6 +48,15 @@ describe('workout cards', () => {
       ['Twist', true],
       ['Plank', false],
     ]);
+  });
+
+  it("keeps the picture of a user's own exercise", () => {
+    const [card] = buildCards(
+      [{ id: 'w1', title: 'CORE', start_time: '2026-10-06T18:00:00Z', end_time: null, cover_file: null }],
+      [{ ...row('w1', 'a', 'My Lift', 's1', 10, 12), media_file: 'mine.jpg', media_kind: 'photo' as const }, row('w1', 'b', 'Plank', 's2', null, 1)],
+      NO_CHANGES
+    );
+    expect(card.exercises.map((e) => e.media)).toEqual([{ file: 'mine.jpg', kind: 'photo' }, null]);
   });
 
   it('counts sets, volume and records per workout', () => {
