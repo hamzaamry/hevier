@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { infoParts, picturesFor } from './routineCard';
+import { infoParts, picturesIn } from './routineCard';
 
 const now = new Date(2026, 11, 28, 9, 0);
 const routine = (sets: number) => ({ id: 'a', name: 'LOWER A', exerciseNames: [], exercises: [], sets });
@@ -17,19 +17,19 @@ describe('infoParts', () => {
   });
 });
 
-describe('picturesFor', () => {
-  it('shows them all when they fit beside Start', () => {
-    expect(picturesFor(6, 379)).toEqual({ shown: 6, more: 0 });
-    expect(picturesFor(7, 379)).toEqual({ shown: 7, more: 0 });
-    expect(picturesFor(0, 379)).toEqual({ shown: 0, more: 0 });
+describe('picturesIn', () => {
+  it('shows them all when they fit', () => {
+    expect(picturesIn(7, 255)).toEqual({ shown: 7, more: 0 });
+    expect(picturesIn(9, 315)).toEqual({ shown: 9, more: 0 });
+    expect(picturesIn(0, 255)).toEqual({ shown: 0, more: 0 });
   });
 
   it('gives the last place to a count when they do not', () => {
-    expect(picturesFor(12, 379)).toEqual({ shown: 6, more: 6 });
-    expect(picturesFor(6, 288)).toEqual({ shown: 3, more: 3 });
+    expect(picturesIn(12, 255)).toEqual({ shown: 6, more: 6 });
+    expect(picturesIn(6, 164)).toEqual({ shown: 3, more: 3 });
   });
 
   it('never goes negative on a sliver of a screen', () => {
-    expect(picturesFor(6, 100)).toEqual({ shown: 0, more: 6 });
+    expect(picturesIn(6, -24)).toEqual({ shown: 0, more: 6 });
   });
 });

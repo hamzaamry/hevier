@@ -69,3 +69,8 @@ export interface ShowButtonProps<K extends string> {
   applyLabel?: string;
   onApply: (picks: K[]) => void;
 }
+
+export interface ExercisePicturesProps {
+  exercises: Pick<ExerciseThumbProps, 'catalogueId' | 'media'>[];
+  room: number; // how wide the row may be
+}
