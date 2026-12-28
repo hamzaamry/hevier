@@ -1,4 +1,5 @@
 import { SET_BODY_WEIGHT } from '@/db/bodyWeight/queries';
+import { WORKOUT_ROUTINE_ID } from '@/db/routines/queries';
 
 // SQL for the workouts with their totals (Profile tab, routine page).
 
@@ -16,7 +17,7 @@ const SESSION_SETS = `
 export const SELECT_SESSION_SETS = `${SESSION_SETS}
   ORDER BY w.start_time, w.id`;
 
-// Only the workouts with this title (a routine's).
-export const SELECT_SESSION_SETS_TITLED = `${SESSION_SETS}
-  WHERE w.title = ?
+// Only one routine's workouts: its name, then its id twice.
+export const SELECT_ROUTINE_SESSION_SETS = `${SESSION_SETS}
+  WHERE w.title = ? AND COALESCE(${WORKOUT_ROUTINE_ID}, ?) = ?
   ORDER BY w.start_time, w.id`;

@@ -1,5 +1,5 @@
 import type { ExerciseType } from '@/types/exercise';
-import type { SetType } from '@/types/workout';
+import type { MediaItem, SetType } from '@/types/workout';
 
 // What the routine queries return.
 
@@ -17,12 +17,14 @@ export interface RoutineExerciseNameRow {
   folder_id: string | null;
   exercise: string | null;
   catalogue_id: string | null;
+  media_file: string | null;
+  media_kind: MediaItem['kind'] | null;
   sets: number;
 }
 
 // SELECT_ROUTINE_WORKOUT_TIMES
 export interface RoutineWorkoutTimeRow {
-  title: string;
+  routine_id: string;
   start_time: string;
   end_time: string | null;
 }

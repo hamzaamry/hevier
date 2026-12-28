@@ -56,19 +56,26 @@ export function useRoutineDrag({
   });
 
   // Each item's place, measured by its own onLayout (y in the content).
-  const count = items.length;
   const onItemLayout = useCallback(
     (index: number, e: LayoutChangeEvent) => {
       const { y, height } = e.nativeEvent.layout;
       boxes.modify((all) => {
         'worklet';
         all[index] = { y, h: height };
-        all.length = count;
         return all;
       });
     },
-    [boxes, count]
+    [boxes]
   );
+  // Not in onItemLayout: when the last items go, no other item moves.
+  const count = items.length;
+  useLayoutEffect(() => {
+    boxes.modify((all) => {
+      'worklet';
+      if (all.length > count) all.length = count;
+      return all;
+    });
+  }, [boxes, count]);
 
   const onListLayout = useCallback(
     (e: LayoutChangeEvent) => {

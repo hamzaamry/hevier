@@ -37,7 +37,7 @@ import { daysBetween } from '@/lib/date';
 import { dayLabel, durationLabel } from '@/lib/format/feed';
 import { volumeLabel } from '@/lib/format/weight';
 import { openerLayout } from '@/lib/home/layout';
-import { lastBest, shortNames, usualMinutes } from '@/lib/home/next';
+import { cardsOf, lastBest, shortNames, usualMinutes } from '@/lib/home/next';
 import { markHomeShown, shouldPlay, wasLaunchPlayed } from '@/lib/home/opening';
 import { idKey } from '@/lib/misc';
 import { getActiveWorkout } from '@/stores/activeWorkoutStore';
@@ -160,7 +160,7 @@ export default function HomeTab() {
     const short = shortNames(routine.map((e) => e.name));
     return routine.map((exercise, i) => ({ exercise, name: short[i], best: lastBest(workouts ?? [], exercise.id) }));
   }, [cycle, workouts]);
-  const minutes = useMemo(() => (next && workouts ? usualMinutes(workouts, next.name) : null), [next, workouts]);
+  const minutes = useMemo(() => (next && workouts ? usualMinutes(cardsOf(workouts, next)) : null), [next, workouts]);
   const names = useMemo(() => shortNames(cycle?.routines.map((r) => r.name) ?? []), [cycle]);
   const name = cycle && names[cycle.next];
   const skipTo = cycle && names.length > 1 ? names[(cycle.next + 1) % names.length] : null;

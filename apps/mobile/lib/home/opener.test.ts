@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { MS_PER_DAY } from '@/constants/time';
 import type { CardExercise, CardSet, WorkoutCardData } from '@/types/feed';
 import { buildOpener, tagWeight } from './opener';
-import { lastBest, shortNames, usualMinutes } from './next';
+import { cardsOf, lastBest, shortNames, usualMinutes } from './next';
 
 const NOW = new Date(2026, 11, 28, 18);
 
@@ -206,8 +206,13 @@ describe('the next workout', () => {
   it('takes the median of its last 3 times, to 5 minutes', () => {
     const times = [20, 62, 90, 66].map((m, i) => workout(daysAgo(20 - i), [], 'Upper B', m));
     const cards = [...times, workout(daysAgo(2), [], 'Lower', 30), workout(daysAgo(1), [], 'Upper B', 0)].reverse();
-    expect(usualMinutes(cards, 'Upper B')).toBe(65);
-    expect(usualMinutes(cards, 'Pull')).toBeNull();
+    const usual = (id: string, name: string) => usualMinutes(cardsOf(cards, { id, name }));
+    expect(usual('b', 'Upper B')).toBe(65);
+    expect(usual('p', 'Pull')).toBeNull();
+    // Another routine with that name: only its own workouts, and those of no known routine.
+    cards[2].routineId = 'b';
+    expect(usual('b', 'Upper B')).toBe(65);
+    expect(usual('b2', 'Upper B')).toBe(60);
   });
 
   it('shows the best set of the last time, without warm-ups', () => {

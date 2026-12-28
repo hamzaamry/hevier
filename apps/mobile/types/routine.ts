@@ -1,6 +1,6 @@
 import type { DRAG_ITEM_KINDS, ROUTINE_METRICS } from '@/constants/routine';
 import type { ExerciseType } from './exercise';
-import type { SetType, WorkoutSession } from './workout';
+import type { MediaItem, SetType, WorkoutSession } from './workout';
 
 export interface Routine {
   id: string;
@@ -12,11 +12,11 @@ export interface RoutineSummary {
   id: string;
   name: string;
   exerciseNames: string[];
-  exercises: { name: string; catalogueId: string | null }[]; // for their pictures
+  exercises: { name: string; catalogueId: string | null; media: MediaItem | null }[]; // for their pictures
   sets: number; // planned, warm-ups left out
 }
 
-// What the workouts named like a routine say about it (db/routines/history.ts).
+// What a routine's workouts say about it (db/routines/history.ts).
 export interface RoutineHistory {
   lastDone: string;
   minutes: number | null; // usual length; null = never timed

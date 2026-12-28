@@ -5,16 +5,15 @@ import type { RoutineHistory } from '@/types/routine';
 import { SELECT_ROUTINE_WORKOUT_TIMES } from './queries';
 import type { RoutineWorkoutTimeRow } from './rows';
 
-// When each routine was last done and how long it usually takes, by name (a
-// workout started from a routine takes its name). Never done = not in the map.
+// When each routine was last done and how long it usually takes, by routine id. Never done = not in the map.
 export async function getRoutineHistory(): Promise<Map<string, RoutineHistory>> {
   const db = await getDb();
   const rows = await db.getAllAsync<RoutineWorkoutTimeRow>(SELECT_ROUTINE_WORKOUT_TIMES);
-  const byTitle = new Map<string, { title: string; startTime: string; durationSeconds: number }[]>();
-  for (const { title, start_time, end_time } of rows) {
-    const workouts = byTitle.get(title) ?? [];
-    workouts.push({ title, startTime: start_time, durationSeconds: durationSecondsOf(start_time, end_time) });
-    byTitle.set(title, workouts);
+  const byRoutine = new Map<string, { startTime: string; durationSeconds: number }[]>();
+  for (const { routine_id, start_time, end_time } of rows) {
+    const workouts = byRoutine.get(routine_id) ?? [];
+    workouts.push({ startTime: start_time, durationSeconds: durationSecondsOf(start_time, end_time) });
+    byRoutine.set(routine_id, workouts);
   }
-  return new Map([...byTitle].map(([title, workouts]) => [title, { lastDone: workouts[0].startTime, minutes: usualMinutes(workouts, title) }]));
+  return new Map([...byRoutine].map(([id, workouts]) => [id, { lastDone: workouts[0].startTime, minutes: usualMinutes(workouts) }]));
 }

@@ -519,6 +519,7 @@ export const REST_TIMER_SHEET_SIZES = {
 // app/(tabs)/workout/index.tsx
 export const WORKOUT_TAB_SIZES = {
   routinesRowHeight: 55.9,
+  newRoutineLabel: 94, // "New Routine" at normal text size: below this the two buttons stack
 };
 
 // components/workout/ReorderExercises.tsx

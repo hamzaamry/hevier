@@ -79,6 +79,7 @@ export async function finishWorkout(workout: ActiveWorkout, now = new Date(), vi
       new Date(Date.parse(workout.startTime) + elapsedSeconds(workout, now.getTime()) * 1000).toISOString(),
       workout.description?.trim() || null,
       visitGymId,
+      workout.routineId,
     ]);
     for (const [position, m] of (workout.media ?? []).entries()) {
       await db.runAsync(INSERT_WORKOUT_MEDIA, [Crypto.randomUUID(), workoutId, m.file, m.kind, position]);

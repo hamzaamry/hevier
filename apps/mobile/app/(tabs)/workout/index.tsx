@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { AppState, StyleSheet, Text, View } from 'react-native';
+import { AppState, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
 import Animated from 'react-native-reanimated';
 import { ArrowsClockwise } from 'phosphor-react-native/src/icons/ArrowsClockwise';
@@ -23,9 +23,10 @@ import { COLORS, TYPE } from '@/constants/theme';
 import { createFolder, deleteFolder, getRoutineOverview, moveRoutine, renameFolder, setFolderCollapsed } from '@/db/routines/folders';
 import { getRoutineHistory } from '@/db/routines/history';
 import { getCycle } from '@/db/rotation/cycle';
+import { createListSync } from '@/lib/workout/listSync';
 import { foldedOverview, movedOverview } from '@/lib/workout/routineOverview';
 import { LAYOUT, SPACE } from '@/constants/layout';
-import { ICON_SIZES, WORKOUT_TAB_SIZES } from '@/constants/sizes';
+import { ACTION_BAR_SIZES, ICON_SIZES, WORKOUT_TAB_SIZES } from '@/constants/sizes';
 import { ROUTINE_LIST_MOTION, SCROLL_EVENTS } from '@/constants/motion';
 import { noop } from '@/lib/misc';
 import type { DragListItem, RoutineFolder, RoutineHistory, RoutineOverview, RoutineSummary } from '@/types/routine';
@@ -37,18 +38,18 @@ import { useAfterSheetClose } from '@/hooks/useAfterSheetClose';
 const NO_EXTRAS = { history: new Map<string, RoutineHistory>(), nextId: null };
 
 async function loadExtras() {
-  try {
-    const [history, cycle] = await Promise.all([getRoutineHistory(), getCycle()]);
-    return { history, nextId: cycle ? cycle.routines[cycle.next].id : null };
-  } catch (e) {
-    console.warn('Routine history failed', e);
-    return NO_EXTRAS;
-  }
+  // Each on its own: without the cycle, the cards still say when they were last done.
+  const failed = (e: unknown) => {
+    console.warn('Routine extras failed', e);
+    return null;
+  };
+  const [history, cycle] = await Promise.all([getRoutineHistory().catch(failed), getCycle().catch(failed)]);
+  return { history: history ?? NO_EXTRAS.history, nextId: cycle ? cycle.routines[cycle.next].id : null };
 }
 
 // Without a cycle no routine is "next", so every Start is blue.
 function cardFacts(routine: RoutineSummary, { history, nextId }: { history: Map<string, RoutineHistory>; nextId: string | null }) {
-  return { history: history.get(routine.name), next: routine.id === nextId, highlight: nextId === null || routine.id === nextId };
+  return { history: history.get(routine.id), next: routine.id === nextId, highlight: nextId === null || routine.id === nextId };
 }
 
 // The Workout tab: start a workout, the cycle, and the routines by folder.
@@ -60,6 +61,8 @@ export default function WorkoutTab() {
   const [extras, setExtras] = useState<{ history: Map<string, RoutineHistory>; nextId: string | null }>(NO_EXTRAS);
   const { scrolled, onScroll } = useScrolledDivider();
   const paddingBottom = useTabBarSpace();
+  const { fontScale } = useWindowDimensions();
+  const half = [styles.halfWidth, { minWidth: ACTION_BAR_SIZES.iconWidth + SPACE.sm + WORKOUT_TAB_SIZES.newRoutineLabel * fontScale }];
   // Routine whose ⋯ sheet is open.
   const [menuRoutine, setMenuRoutine] = useState<RoutineSummary | null>(null);
   // Folder whose ⋯ sheet is open, the one waiting for delete confirmation, and the Create/Rename dialog.
@@ -69,15 +72,16 @@ export default function WorkoutTab() {
   // Runs once the sheet has slid away (e.g. open the delete confirmation).
   const afterSheet = useAfterSheetClose();
 
-  const reload = useCallback(() => {
-    // Together, so the cards don't change height right after they appear. The list never waits on a failed extra.
-    Promise.all([getRoutineOverview(), loadExtras()])
-      .then(([list, more]) => {
+  const [{ reload, save }] = useState(() =>
+    createListSync(
+      // Together, so the cards don't change height right after they appear. The list never waits on a failed extra.
+      () => Promise.all([getRoutineOverview(), loadExtras()]),
+      ([list, more]) => {
         setOverview(list);
         setExtras(more);
-      })
-      .catch((e) => console.warn('Routines failed to load', e));
-  }, []);
+      }
+    )
+  );
   useFocusEffect(
     useCallback(() => {
       reload();
@@ -97,10 +101,7 @@ export default function WorkoutTab() {
     // Shown in its new place at once, then saved.
     onDrop: (routineId, folderId, index) => {
       setOverview((o) => (o ? movedOverview(o, routineId, folderId, index) : o));
-      // Reloaded even if the save fails: back to the saved order.
-      moveRoutine(routineId, folderId, index)
-        .finally(reload)
-        .catch((e) => console.warn('Move routine failed', e));
+      save(moveRoutine(routineId, folderId, index));
     },
     renderGhost: (id) => {
       const routine = routineById.get(id);
@@ -120,11 +121,9 @@ export default function WorkoutTab() {
       setFolding(true);
       // One frame later: the slide must be set on the items before they move.
       requestAnimationFrame(() => setOverview((o) => o && foldedOverview(o, folderId, !collapsed)));
-      setFolderCollapsed(folderId, !collapsed)
-        .finally(reload)
-        .catch((e) => console.warn('Fold failed', e));
+      save(setFolderCollapsed(folderId, !collapsed));
     },
-    [reload]
+    [save]
   );
 
   // The routine editor in create mode; nothing is saved before its Save.
@@ -262,16 +261,16 @@ export default function WorkoutTab() {
             </HeaderIconButton>
           </View>
 
-          {/* Half-width New Routine; Cycle takes the right half. */}
+          {/* Half-width New Routine; Cycle takes the right half, or goes below when large text or a narrow phone leaves no room. */}
           <View style={styles.newRoutineRow}>
             <ActionBar
-              style={styles.halfWidth}
+              style={half}
               icon={<ClipboardText size={ICON_SIZES.xxl} color={COLORS.text} />}
               label="New Routine"
               onPress={() => newRoutine()}
             />
             <ActionBar
-              style={styles.halfWidth}
+              style={half}
               icon={<ArrowsClockwise size={ICON_SIZES.xl} color={COLORS.text} />}
               label="Cycle"
               onPress={() => router.push('/cycle')}
@@ -335,6 +334,7 @@ const styles = StyleSheet.create({
   },
   newRoutineRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     gap: SPACE.lg,
     marginHorizontal: LAYOUT.screenMargin,
   },

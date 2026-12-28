@@ -8,19 +8,24 @@ export const SELECT_FOLDERS = 'SELECT id, name, collapsed FROM routine_folders O
 // Every routine with its exercises in order (a routine without exercises comes once, exercise null)
 // and their planned sets, warm-ups left out.
 export const SELECT_ROUTINES_WITH_EXERCISES = `
-  SELECT r.id, r.name, r.folder_id, e.name AS exercise, e.catalogue_id,
+  SELECT r.id, r.name, r.folder_id, e.name AS exercise, e.catalogue_id, e.media_file, e.media_kind,
          (SELECT COUNT(*) FROM routine_sets rs WHERE rs.routine_exercise_id = re.id AND rs.set_type <> 'warmup') AS sets
   FROM routines r
   LEFT JOIN routine_exercises re ON re.routine_id = r.id
   LEFT JOIN exercises e ON e.id = re.exercise_id
   ORDER BY r.position, r.name, re.order_index`;
 
-// When every workout named like a routine started and ended, newest first.
+// A workout belongs to the routine it is named after. This says which one when several share the
+// name; NULL = not known (older or imported workouts, a routine deleted since): it counts for all of them.
+export const WORKOUT_ROUTINE_ID = '(SELECT own.id FROM routines own WHERE own.id = w.routine_id AND own.name = w.title)';
+
+// When every routine's workouts started and ended, newest first.
 export const SELECT_ROUTINE_WORKOUT_TIMES = `
-  SELECT title, start_time, end_time
-  FROM workouts
-  WHERE title IN (SELECT name FROM routines)
-  ORDER BY start_time DESC`;
+  SELECT r.id AS routine_id, w.start_time, w.end_time
+  FROM routines r
+  JOIN workouts w ON w.title = r.name
+  WHERE COALESCE(${WORKOUT_ROUTINE_ID}, r.id) = r.id
+  ORDER BY w.start_time DESC`;
 
 // Fold or unfold one folder.
 export const UPDATE_FOLDER_COLLAPSED = 'UPDATE routine_folders SET collapsed = ? WHERE id = ?';

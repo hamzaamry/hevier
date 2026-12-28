@@ -68,6 +68,19 @@ describe('training cycle', () => {
     expect(await getCycle()).toBeNull();
   });
 
+  it('tells routines with the same name apart', async () => {
+    raw.exec("INSERT INTO routines (id, name, position) VALUES ('ua2', 'UPPER A', 4), ('ua3', 'UPPER A', 5)");
+    await saveRotation(['ua', 'la', 'ua2', 'ub']);
+    workout('w1', 'UPPER A', '2026-10-01'); // older: only its title is known
+    expect((await getCycle())?.next).toBe(1);
+    workout('w2', 'UPPER A', '2026-10-03');
+    raw.exec("UPDATE workouts SET routine_id = 'ua2' WHERE id = 'w2'");
+    expect((await getCycle())?.next).toBe(3);
+    workout('w3', 'UPPER A', '2026-10-05');
+    raw.exec("UPDATE workouts SET routine_id = 'ua3' WHERE id = 'w3'"); // not in the cycle
+    expect((await getCycle())?.next).toBe(3);
+  });
+
   it('skip moves next along until the next cycle workout is saved', async () => {
     await saveRotation(['ua', 'la', 'ub']);
     workout('w1', 'UPPER A', '2026-10-01');

@@ -7,6 +7,7 @@ import type { MediaItem, SetType } from '@/types/workout';
 export interface WorkoutRow {
   id: string;
   title: string;
+  routine_id?: string | null;
   start_time: string;
   end_time: string | null;
   cover_file: string | null;

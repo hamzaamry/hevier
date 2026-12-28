@@ -66,6 +66,7 @@ export function buildCards(
     cards.set(w.id, {
       id: w.id,
       title: w.title,
+      routineId: w.routine_id,
       startTime: w.start_time,
       durationSeconds: durationSecondsOf(w.start_time, w.end_time),
       volumeKg: 0,

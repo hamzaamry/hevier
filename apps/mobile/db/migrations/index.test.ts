@@ -55,7 +55,7 @@ describe('runMigrations', () => {
     ]);
 
     const version = rawDb.exec('PRAGMA user_version')[0].values[0][0];
-    expect(version).toBe(21);
+    expect(version).toBe(22);
   });
 
   it('is idempotent: running twice does not error or duplicate', async () => {
@@ -79,7 +79,7 @@ describe('runMigrations', () => {
 
     const row = rawDb.exec("SELECT is_custom, catalogue_id FROM exercises WHERE id = 'e1'")[0].values[0];
     expect(row).toEqual([1, null]);
-    expect(rawDb.exec('PRAGMA user_version')[0].values[0][0]).toBe(21);
+    expect(rawDb.exec('PRAGMA user_version')[0].values[0][0]).toBe(22);
   });
 
   it('017 adds the custom exercise columns, off for existing exercises', async () => {
@@ -123,6 +123,17 @@ describe('runMigrations', () => {
 
     expect(rawDb.exec('SELECT superset_id FROM workout_exercises WHERE id = \'we\'')[0].values[0]).toEqual([null]);
     expect(rawDb.exec('SELECT superset_id FROM routine_exercises WHERE id = \'re\'')[0].values[0]).toEqual([null]);
+  });
+
+  it('022 adds the routine of a workout, unknown for the ones already saved', async () => {
+    const rawDb = new SQL.Database();
+    for (const m of MIGRATIONS.slice(0, 21)) rawDb.exec(m.sql);
+    rawDb.exec('PRAGMA user_version = 21');
+    rawDb.exec("INSERT INTO workouts (id, title, start_time) VALUES ('w', 'LOWER A', '2026-10-06T18:00:00Z')");
+
+    await runMigrations(wrap(rawDb));
+
+    expect(rawDb.exec('SELECT id, title, routine_id FROM workouts')[0].values).toEqual([['w', 'LOWER A', null]]);
   });
 
   it('021 adds the body log and leaves the body weights as they are', async () => {

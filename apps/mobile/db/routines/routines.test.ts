@@ -11,6 +11,8 @@ const { createFolder, deleteFolder, getRoutineOverview, moveRoutine, renameFolde
 const { deleteRoutine, duplicateRoutine, saveRoutine } = await import('@/db/routines/write');
 const { getRoutineForEdit } = await import('@/db/routines/editor');
 const { getRoutinePage } = await import('@/db/routines/page');
+const { getWorkoutCards } = await import('@/db/feed/cards');
+const { invalidateHistory } = await import('@/db/historyCache');
 const { foldedOverview, movedOverview } = await import('@/lib/workout/routineOverview');
 
 beforeEach(async () => {
@@ -71,13 +73,14 @@ describe('getRoutineOverview', () => {
   it('gives each routine its pictures in order and its planned sets, warm-ups left out', async () => {
     raw.exec(`
       UPDATE exercises SET catalogue_id = '0043' WHERE id = 'squat';
+      UPDATE exercises SET media_file = 'curl.jpg', media_kind = 'photo' WHERE id = 'curl';
       INSERT INTO routine_sets (id, routine_exercise_id, set_index, set_type) VALUES ('warm', 'ra1', 2, 'warmup');
     `);
     const { folders, unfiled } = await getRoutineOverview();
     expect(folders[0].routines[0]).toMatchObject({
       exercises: [
-        { name: 'Squat', catalogueId: '0043' },
-        { name: 'Leg Curl', catalogueId: null },
+        { name: 'Squat', catalogueId: '0043', media: null },
+        { name: 'Leg Curl', catalogueId: null, media: { file: 'curl.jpg', kind: 'photo' } },
       ],
       sets: 3,
     });
@@ -98,6 +101,22 @@ describe('foldedOverview', () => {
 });
 
 describe('deleteRoutine', () => {
+  it('gives its workouts to a routine made again with its name, on the cached cards too', async () => {
+    raw.exec("INSERT INTO workouts (id, title, start_time, routine_id) VALUES ('w', 'LOWER A', '2026-10-06T18:56:00.000Z', 'a')");
+    invalidateHistory();
+    expect((await getWorkoutCards())[0].routineId).toBe('a');
+    await deleteRoutine('a');
+    expect((await getWorkoutCards())[0].routineId).toBeNull();
+  });
+
+  it('a renamed routine lets go of its workouts on the cached cards', async () => {
+    raw.exec("INSERT INTO workouts (id, title, start_time, routine_id) VALUES ('w', 'Loose', '2026-10-06T18:56:00.000Z', 'u')");
+    invalidateHistory();
+    expect((await getWorkoutCards())[0].routineId).toBe('u');
+    await saveRoutine({ id: 'u', name: 'Free', exercises: [] });
+    expect((await getWorkoutCards())[0].routineId).toBeNull();
+  });
+
   it('removes its exercises and planned sets', async () => {
     await deleteRoutine('a');
     expect(rows('SELECT id FROM routine_exercises')).toEqual([]);
@@ -182,6 +201,17 @@ describe('getRoutinePage', () => {
       { startTime: '2026-09-23T20:10:00.000Z', volumeKg: 800, reps: 8, durationSeconds: 3000 },
       { startTime: '2026-10-06T18:56:00.000Z', volumeKg: 1720, reps: 16, durationSeconds: 3720 },
     ]);
+  });
+
+  it("leaves out the workouts of another routine with the same name", async () => {
+    raw.exec(`
+      INSERT INTO routines (id, name, position) VALUES ('a2', 'LOWER A', 9);
+      INSERT INTO workouts (id, title, start_time, routine_id) VALUES
+        ('w1', 'LOWER A', '2026-09-23T20:10:00.000Z', NULL), ('w2', 'LOWER A', '2026-10-06T18:56:00.000Z', 'a');
+    `);
+    const days = async (id: string) => (await getRoutinePage(id))?.sessions.map((s) => s.startTime.slice(0, 10));
+    expect(await days('a')).toEqual(['2026-09-23', '2026-10-06']);
+    expect(await days('a2')).toEqual(['2026-09-23']);
   });
 
   it('returns null for a routine that no longer exists', async () => {
