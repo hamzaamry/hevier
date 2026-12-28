@@ -96,4 +96,23 @@ export interface StoryPlayerProps {
   page: (index: number) => ReactNode;
   label: (index: number) => string; // for a screen reader: the pages are drawings
   readsLast?: boolean; // the last page has its own button and words to read
+  auto?: {
+    ms: number; // how long each page stays
+    onDark: (index: number) => boolean; // white line and ✕, or black
+    onClose: () => void;
+  };
+}
+
+export interface AutoProgressProps {
+  count: number;
+  index: number;
+  ms: number;
+  held: boolean;
+  dark: boolean;
+  onEnd: () => void;
+}
+
+export interface CloseButtonProps {
+  dark: boolean;
+  onPress: () => void;
 }

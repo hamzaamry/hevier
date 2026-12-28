@@ -3,11 +3,13 @@ import { Pressable, StyleSheet, View, type GestureResponderEvent } from 'react-n
 
 import { POSTER_COLORS as C } from '@/constants/theme';
 import { POSTER_MOTION } from '@/constants/motion';
+import { AutoProgress, CloseButton } from './AutoPlay';
 import { EASE, Move, Stage, STAGE_WIDTH, useStage } from './Stage';
 import type { StoryPlayerProps } from './types';
 
 // Full-screen pages shown one at a time: a tap goes on, a tap on the left third goes back.
-export function StoryPlayer({ count, page, label, readsLast }: StoryPlayerProps) {
+// With `auto` they also go on by themselves; holding a finger down waits.
+export function StoryPlayer({ count, page, label, readsLast, auto }: StoryPlayerProps) {
   const [index, setIndex] = useState(0);
   // The page before stays under the new one while it slides over, then goes: its
   // moves would keep running unseen.
@@ -17,6 +19,8 @@ export function StoryPlayer({ count, page, label, readsLast }: StoryPlayerProps)
     const timer = setTimeout(() => setUnder(null), POSTER_MOTION.slideMs + 50);
     return () => clearTimeout(timer);
   }, [under]);
+
+  const [held, setHeld] = useState(false);
 
   const last = index === count - 1;
   function go(to: number) {
@@ -38,14 +42,25 @@ export function StoryPlayer({ count, page, label, readsLast }: StoryPlayerProps)
       <Pressable
         style={last ? styles.backOnly : styles.taps}
         onPress={last ? () => go(index - 1) : onPress}
+        {...(auto && { onPressIn: () => setHeld(true), onPressOut: () => setHeld(false), onLongPress: nothing })}
         accessibilityRole="button"
         accessibilityLabel={last ? 'Back' : label(index)}
         accessibilityHint={last ? undefined : 'Shows the next one'}
       />
-      <Progress count={count} index={index} />
+      {auto ? (
+        <>
+          <AutoProgress count={count} index={index} ms={auto.ms} held={held} dark={auto.onDark(index)} onEnd={() => go(index + 1)} />
+          <CloseButton dark={auto.onDark(index)} onPress={auto.onClose} />
+        </>
+      ) : (
+        <Progress count={count} index={index} />
+      )}
     </Stage>
   );
 }
+
+// With a long press of its own, letting go after a hold isn't a tap.
+const nothing = () => {};
 
 // A screen reader hears the page's label (on the tap area), not every word drawn on it.
 function Slide({ still, read, children }: { still: boolean; read: boolean; children: ReactNode }) {
