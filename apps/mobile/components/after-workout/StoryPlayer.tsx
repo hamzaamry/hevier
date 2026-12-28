@@ -105,7 +105,7 @@ const styles = StyleSheet.create({
     left: 0,
     top: 0,
     width: STAGE_WIDTH / 3,
-    height: 300,
+    bottom: 140, // the last page's button is under it
     zIndex: 2,
   },
   progress: {
