@@ -90,3 +90,10 @@ export interface StatsBarProps extends Pick<PosterData, 'workout' | 'unit'> {
   color: string;
   labelColor: string;
 }
+
+export interface StoryPlayerProps {
+  count: number;
+  page: (index: number) => ReactNode;
+  label: (index: number) => string; // for a screen reader: the pages are drawings
+  readsLast?: boolean; // the last page has its own button and words to read
+}

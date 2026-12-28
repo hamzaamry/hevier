@@ -1,0 +1,114 @@
+import { useEffect, useState, type ReactNode } from 'react';
+import { Pressable, StyleSheet, View, type GestureResponderEvent } from 'react-native';
+
+import { POSTER_COLORS as C } from '@/constants/theme';
+import { POSTER_MOTION } from '@/constants/motion';
+import { EASE, Move, Stage, STAGE_WIDTH, useStage } from './Stage';
+import type { StoryPlayerProps } from './types';
+
+// Full-screen pages shown one at a time: a tap goes on, a tap on the left third goes back.
+export function StoryPlayer({ count, page, label, readsLast }: StoryPlayerProps) {
+  const [index, setIndex] = useState(0);
+  // The page before stays under the new one while it slides over, then goes: its
+  // moves would keep running unseen.
+  const [under, setUnder] = useState<number | null>(null);
+  useEffect(() => {
+    if (under === null) return;
+    const timer = setTimeout(() => setUnder(null), POSTER_MOTION.slideMs + 50);
+    return () => clearTimeout(timer);
+  }, [under]);
+
+  const last = index === count - 1;
+  function go(to: number) {
+    if (to < 0 || to >= count) return;
+    setUnder(index);
+    setIndex(to);
+  }
+  const onPress = (e: GestureResponderEvent) => go(e.nativeEvent.locationX < STAGE_WIDTH / 3 ? index - 1 : index + 1);
+  const shown = under === null || under === index ? [index] : [under, index];
+  return (
+    <Stage>
+      {shown.map((i) => (
+        <Slide key={i} still={i === under} read={!!readsLast && i === count - 1}>
+          {page(i)}
+        </Slide>
+      ))}
+      {/* Over the page, so where it was tapped is measured on the stage. Not on the last
+          one, which has its own button. */}
+      <Pressable
+        style={last ? styles.backOnly : styles.taps}
+        onPress={last ? () => go(index - 1) : onPress}
+        accessibilityRole="button"
+        accessibilityLabel={last ? 'Back' : label(index)}
+        accessibilityHint={last ? undefined : 'Shows the next one'}
+      />
+      <Progress count={count} index={index} />
+    </Stage>
+  );
+}
+
+// A screen reader hears the page's label (on the tap area), not every word drawn on it.
+function Slide({ still, read, children }: { still: boolean; read: boolean; children: ReactNode }) {
+  const { h } = useStage();
+  const [by] = useState(() => ({ from: { transform: [{ translateY: h }] }, to: { transform: [{ translateY: 0 }] } }));
+  return (
+    <Move by={by} ms={POSTER_MOTION.slideMs} ease={EASE.inOut} style={[StyleSheet.absoluteFill, still ? styles.under : styles.over]}>
+      <View style={StyleSheet.absoluteFill} importantForAccessibility={read && !still ? 'auto' : 'no-hide-descendants'}>
+        {children}
+      </View>
+    </Move>
+  );
+}
+
+// How far along, as in stories. Black and white both, to show on any poster.
+function Progress({ count, index }: { count: number; index: number }) {
+  const { top } = useStage();
+  return (
+    <View style={[styles.progress, { top: top + 12 }]} pointerEvents="none">
+      {Array.from({ length: count }, (_, i) => (
+        <View key={i} style={[styles.step, i <= index ? styles.stepOn : styles.stepOff]} />
+      ))}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  under: {
+    zIndex: 0,
+  },
+  over: {
+    zIndex: 1,
+  },
+  taps: {
+    ...StyleSheet.absoluteFill,
+    zIndex: 2,
+  },
+  backOnly: {
+    position: 'absolute',
+    left: 0,
+    top: 0,
+    width: STAGE_WIDTH / 3,
+    height: 300,
+    zIndex: 2,
+  },
+  progress: {
+    position: 'absolute',
+    left: 16,
+    right: 16,
+    flexDirection: 'row',
+    gap: 4,
+    zIndex: 3,
+  },
+  step: {
+    flex: 1,
+    height: 5,
+    borderWidth: 1,
+    borderColor: C.ink,
+  },
+  stepOn: {
+    backgroundColor: C.paper,
+  },
+  stepOff: {
+    backgroundColor: 'rgba(128, 128, 128, 0.55)',
+  },
+});
