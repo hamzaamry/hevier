@@ -21,20 +21,38 @@ import { restOf } from '@/db/workoutSettings';
 import { restLabel } from '@/lib/format/duration';
 import { setRecords } from '@/lib/stats/records';
 import { shouldAskRating, shouldAskRepsLeft } from '@/lib/workout/activeWorkout';
+import { burningFields, setProgress } from '@/lib/workout/progress';
 import { SetRow } from './SetRow';
+import { SetShow } from './SetShow';
 import type { LogExerciseProps } from './types';
 import { useWeightUnit } from '@/stores/weightUnits';
 
 // One exercise of the live workout: header, rest and per-hand rows, the set
 // table, the reps-left / how-hard chips and Add Set.
 // memo: redrawn only when its exercise (or the settings, or its ▶ timer) changes.
-export const LogExercise = memo(function LogExercise({ exercise, settings, timer, actions, hideRest }: LogExerciseProps) {
+export const LogExercise = memo(function LogExercise({
+  exercise,
+  settings,
+  timer,
+  actions,
+  hideRest,
+  win,
+  lifting,
+  inHand,
+  lively,
+}: LogExerciseProps) {
   const fields = SET_FIELDS[exercise.type];
   // Dumbbell weight per hand (db/perHand/perHand.ts): its own row switches it; null = no switch.
   const perHand = usePerHand(exercise.exerciseId);
   const unit = useWeightUnit(exercise.exerciseId);
   const last = exercise.sets[exercise.sets.length - 1];
   const badges = setBadges(exercise.sets.map((s) => s.setType));
+  const winAt = win ? exercise.sets.findIndex((s) => s.key === win.setKey) : -1;
+  // The set in hand burns if ticking it would be a record: the bigger the jump, the bigger the fire.
+  const next = inHand && lively ? setProgress(exercise, inHand, !!perHand, unit) : null;
+  const burning = next?.records.length
+    ? { fields: burningFields(exercise.type, next), clip: next.jump > 0.09 ? ('boxLarge' as const) : next.jump > 0.04 ? ('boxMedium' as const) : ('boxSmall' as const) }
+    : null;
   return (
     <View style={styles.exercise}>
       {/* Picture and name open the exercise page, as on the routine page. */}
@@ -67,22 +85,43 @@ export const LogExercise = memo(function LogExercise({ exercise, settings, timer
 
       <SetTableHeader fields={fields} perHand={!!perHand} unit={unit} layout="log" style={styles.tableHeader} />
 
-      {exercise.sets.map((set, index) => (
-        <SetRow
-          key={set.key}
-          exerciseKey={exercise.key}
-          type={exercise.type}
-          set={set}
-          badge={badges[index]}
-          previous={exercise.previous[index]}
-          perHand={!!perHand}
-          unit={unit}
-          medal={set.done && setRecords(exercise.type, exercise.bests ?? null, exercise.sets, set.key).length > 0}
-          showPlay={exercise.type === 'duration' && settings.inlineTimer}
-          timerStartedAt={timer?.setKey === set.key ? timer.startedAt : null}
-          actions={actions}
-        />
-      ))}
+      <View>
+        {exercise.sets.map((set, index) => (
+          <SetRow
+            key={set.key}
+            exerciseKey={exercise.key}
+            type={exercise.type}
+            set={set}
+            badge={badges[index]}
+            previous={exercise.previous[index]}
+            perHand={!!perHand}
+            unit={unit}
+            record={set.done && setRecords(exercise.type, exercise.bests ?? null, exercise.sets, set.key).length > 0}
+            burning={set.key === inHand ? burning : null}
+            push={winAt < 0 || index === winAt ? 0 : 1 / (index - winAt)}
+            lively={lively}
+            showPlay={exercise.type === 'duration' && settings.inlineTimer}
+            timerStartedAt={timer?.setKey === set.key ? timer.startedAt : null}
+            actions={actions}
+          />
+        ))}
+        {/* After the rows, so its sparks fall over the ones below. */}
+        {win && winAt >= 0 && (
+          <View style={[styles.show, { top: winAt * LOG_WORKOUT_SIZES.setRowHeight }]} pointerEvents="none">
+            <SetShow
+              key={win.id}
+              win={win}
+              lifting={lifting}
+              type={exercise.type}
+              set={exercise.sets[winAt]}
+              badge={badges[winAt]}
+              perHand={!!perHand}
+              unit={unit}
+              onLift={actions.lift}
+            />
+          </View>
+        )}
+      </View>
 
       {/* One tap, or ignore it. Tap again to clear. */}
       {last && shouldAskRepsLeft(fields, last, settings) && (
@@ -140,6 +179,12 @@ const styles = StyleSheet.create({
   },
   tableHeader: {
     marginBottom: SPACE.xs,
+  },
+  show: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    height: LOG_WORKOUT_SIZES.setRowHeight,
   },
   chips: {
     marginTop: SPACE.sm,

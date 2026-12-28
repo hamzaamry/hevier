@@ -1,4 +1,4 @@
-import type { SetRecord, Bests } from './records';
+import type { Bests } from './records';
 import type { SET_TYPES } from '@/constants/workout';
 import type { ExerciseType } from './exercise';
 import type { FootballRating } from './cardio';
@@ -55,12 +55,9 @@ export interface ActiveExercise {
   supersetId: string | null;
   previous: EditorSet[];
   sets: ActiveSet[];
-  // From the history, for the PR medals (db/records/bests.ts); null = never done.
+  // From the history, for the records (db/records/bests.ts); null = never done.
   // Missing in drafts saved before PRs existed: filled in on load.
   bests?: Bests | null;
-  // The gym those bests are from, for the PR toast ("at Basic-Fit Nation"). Only
-  // for machine and cable exercises, and only once the user has changed gym.
-  recordsGym?: string | null;
 }
 
 // A photo or video added on the Save Workout page (lib/workoutMedia.ts).
@@ -124,14 +121,6 @@ export interface SetText {
   reps: string;
   km: string;
   time: string;
-}
-
-// A set that beat a record, for Log Workout's toast (only shown while it is open).
-export interface PrEvent {
-  name: string;
-  catalogueId: string | null;
-  records: SetRecord[];
-  gym: string | null;
 }
 
 // A past workout with its totals (db/sessions/sessions.ts): the Profile tab and

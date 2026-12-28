@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Info } from 'phosphor-react-native/src/icons/Info';
 
 import { ProgressChart } from '@/components/charts/ProgressChart';
-import { Medal } from '@/components/workout/PrToast';
+import { Flame } from '@/components/workout/Flame';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { MetricPills } from '@/components/ui/MetricPills';
 import { ChartHeader, SESSION_SUMMARY_STYLES } from '@/components/charts/ChartHeader';
@@ -84,7 +84,7 @@ export function SummaryTab({ detail }: ExerciseTabProps) {
         <MetricPills options={metricOptions} value={metric} onChange={pickMetric} wrap />
 
         <View style={styles.recordsHeader}>
-          <Medal size={ICON_SIZES.xl} />
+          <Flame size={ICON_SIZES.xl} />
           <Text style={styles.recordsTitle}>Personal Records</Text>
         </View>
         {detail.gym && (
@@ -128,7 +128,7 @@ const styles = StyleSheet.create({
     marginHorizontal: -LAYOUT.screenMargin,
     minHeight: EXERCISE_PAGE_SIZES.chartMinHeight,
   },
-  // Medal + grey "Personal Records", then 55-tall rows: label white, value blue.
+  // Flame + grey "Personal Records", then 55-tall rows: label white, value blue.
   recordsHeader: {
     marginTop: SPACE.xxl,
     marginBottom: SPACE.xs,
@@ -140,9 +140,9 @@ const styles = StyleSheet.create({
     ...TYPE.row,
     color: COLORS.textSecondary,
   },
-  // "At Basic-Fit Nation", in line with the title text (the medal and its gap come first).
+  // "At Basic-Fit Nation", in line with the title text (the flame and its gap come first).
   recordsGym: {
-    marginLeft: ICON_SIZES.xl + SPACE.sm,
+    marginLeft: ICON_SIZES.xl * 0.75 + SPACE.sm,
     flexDirection: 'row',
     alignItems: 'center',
     alignSelf: 'flex-start',

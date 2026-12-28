@@ -22,7 +22,8 @@ export type Measures = Partial<Record<RecordKind, number>>;
 export interface SetRecord {
   kind: RecordKind;
   label: string;
-  value: string;
+  value: number; // kg, reps, seconds or km
+  best: number; // what it beat
 }
 
 export interface HistorySet {
@@ -44,13 +45,4 @@ export interface WorkoutRecord {
   kind: RecordKind;
   value: number; // kg, reps, seconds or km
   previous: number | null; // the best before this workout; null = this measure is new
-}
-
-// The PR toast while logging (components/workout/PrToast.tsx).
-export interface PrToastData {
-  id: number;
-  name: string;
-  catalogueId: string | null;
-  records: SetRecord[];
-  gym: string | null;
 }

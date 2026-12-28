@@ -27,8 +27,8 @@ describe('personal records', () => {
   it('more reps at the same weight: Best 1RM and Best Set Volume', () => {
     const s = set('80', '10');
     expect(setRecords('weight_reps', bests, [s], s.key)).toEqual([
-      { kind: 'oneRm', label: 'Best 1RM', value: '106.67 kg' },
-      { kind: 'volume', label: 'Best Set Volume', value: '800 kg' },
+      { kind: 'oneRm', label: 'Best 1RM', value: epley1RM(80, 10), best: epley1RM(80, 8) },
+      { kind: 'volume', label: 'Best Set Volume', value: 800, best: 640 },
     ]);
   });
 
@@ -44,6 +44,12 @@ describe('personal records', () => {
   it('equalling a record is not a record', () => {
     const s = set('80', '8');
     expect(setRecords('weight_reps', bests, [s], s.key)).toEqual([]);
+  });
+
+  it('the same 1RM from other numbers is not a record', () => {
+    const s = set('20', '14');
+    const same: Bests = { ...bests, weightKg: 27.5, oneRmKg: epley1RM(27.5, 2), volumeKg: 640 };
+    expect(setRecords('weight_reps', same, [s], s.key)).toEqual([]);
   });
 
   it('an earlier completed set in this workout raises the bar', () => {
@@ -78,15 +84,15 @@ describe('personal records', () => {
 
   it('reps only, timed and distance exercises', () => {
     expect(setRecords('reps_only', bests, [set('', '12')], 'x12')).toEqual([
-      { kind: 'reps', label: 'Most Reps', value: '12' },
+      { kind: 'reps', label: 'Most Reps', value: 12, best: 8 },
     ]);
     const timed: Bests = { ...bests, durationSeconds: 300 };
     expect(setRecords('duration', timed, [set('', '', true, { key: 't', time: '06:00' })], 't')).toEqual([
-      { kind: 'duration', label: 'Longest Duration', value: '06:00' },
+      { kind: 'duration', label: 'Longest Duration', value: 360, best: 300 },
     ]);
     const run: Bests = { ...bests, distanceKm: 5 };
     expect(setRecords('distance_duration', run, [set('', '', true, { key: 'd', km: '5.5' })], 'd')).toEqual([
-      { kind: 'distance', label: 'Longest Distance', value: '5.5 km' },
+      { kind: 'distance', label: 'Longest Distance', value: 5.5, best: 5 },
     ]);
   });
 });

@@ -1,10 +1,10 @@
 import { getDb } from '@/db/client';
 import { getGymTimeline } from '@/db/gym/gym';
-import { gymName, isPerGym, recordKey, workoutGym } from '@/lib/gym/timeline';
+import { recordKey } from '@/lib/gym/timeline';
 import { exerciseBests } from '@/lib/stats/records';
 import type { Bests } from '@/types/records';
-import { selectEquipmentOf, selectSetsOfExercises } from './queries';
-import type { EquipmentRow, ExerciseSetRow } from './rows';
+import { selectSetsOfExercises } from './queries';
+import type { ExerciseSetRow } from './rows';
 
 // The bests of an exercise over all saved workouts; null when it was never done,
 // so the first time is not a record (every set would be one). A machine or cable
@@ -34,21 +34,4 @@ export async function getExerciseBestsFor(exerciseIds: string[], at = new Date()
         distanceKm: r.distance_km,
       }))
   );
-}
-
-// The gym name that goes with the records of each machine or cable exercise
-// ("at Basic-Fit Nation"). Nothing for a user who never changed gym: they
-// can't tell records are per gym.
-export async function getRecordsGymFor(exerciseIds: string[], at = new Date()): Promise<Map<string, string>> {
-  const ids = [...new Set(exerciseIds)];
-  const result = new Map<string, string>();
-  if (ids.length === 0) return result;
-  const timeline = await getGymTimeline();
-  if (timeline.changes.length === 0) return result;
-  const db = await getDb();
-  const name = gymName(timeline, workoutGym(timeline, at.toISOString(), null));
-  for (const row of await db.getAllAsync<EquipmentRow>(selectEquipmentOf(ids.length), ids)) {
-    if (isPerGym(row.equipment)) result.set(row.id, name);
-  }
-  return result;
 }

@@ -1,6 +1,6 @@
 import * as Crypto from 'expo-crypto';
 import { WARM_UP_EXERCISE } from '@/constants/training';
-import { getExerciseBests, getRecordsGymFor } from '@/db/records/bests';
+import { getExerciseBests } from '@/db/records/bests';
 import { getPreviousSets } from '@/db/history/previousSets';
 import { getRoutineForEdit } from '@/db/routines/editor';
 import { getWorkoutForEdit } from '@/db/workouts/edit';
@@ -66,6 +66,5 @@ export async function newActiveExercise(exercise: PickedExercise, workoutStart: 
     previous: await getPreviousSets(exercise.id),
     sets: Array.from({ length: Math.max(1, setCount) }, () => newSet()),
     bests: await getExerciseBests(exercise.id, at),
-    recordsGym: (await getRecordsGymFor([exercise.id], at)).get(exercise.id) ?? null,
   };
 }

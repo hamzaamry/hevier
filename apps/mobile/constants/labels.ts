@@ -195,7 +195,7 @@ export const EXERCISE_RECORD_LABELS = {
   bestSessionDistance: 'Best Session Distance',
 };
 
-// lib/stats/records.ts: a record set while logging (PR toast).
+// lib/stats/records.ts: a record set while logging.
 export const RECORD_LABELS: Record<RecordKind, string> = {
   weight: 'Best Weight',
   oneRm: 'Best 1RM',

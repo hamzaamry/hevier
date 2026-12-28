@@ -1,7 +1,9 @@
 import { StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
+import Animated from 'react-native-reanimated';
 import { useSelectAllOnFocus } from '@/hooks/useSelectAllOnFocus';
 import { COLORS, FONTS, TYPE } from '@/constants/theme';
 import { BORDER_WIDTHS, RADIUS } from '@/constants/layout';
+import { WIN_MOTION } from '@/constants/motion';
 import { SET_TABLE_SIZES, SIZES } from '@/constants/sizes';
 import { SET_FIELDS } from '@/constants/setFields';
 import { WeightInput } from '@/components/workout/WeightInput';
@@ -10,20 +12,42 @@ import { SET_COLUMNS, valueColumn } from './columns';
 import { slotsOf } from './fields';
 import type { PreviousCellProps, SetInputsProps } from './types';
 
-// The PREVIOUS column of a set: last session's set, grey.
+// The PREVIOUS column of a set: last session's set, grey, or what this one did better.
 export function PreviousCell({
   type,
   previous,
   perHand,
   unit,
   layout,
+  gain,
+  slide,
+  bright,
 }: PreviousCellProps) {
+  const last = previousLabel(type, previous, perHand, unit);
+  if (gain) {
+    return (
+      <Animated.Text
+        key="gain"
+        style={[styles.previous, SET_COLUMNS[layout].previous, styles.gain, slide && SLIDE_IN]}
+        numberOfLines={1}
+        adjustsFontSizeToFit
+        accessibilityLabel={`${gain}, last time ${last}`}>
+        {gain}
+      </Animated.Text>
+    );
+  }
   return (
-    <Text style={[styles.previous, SET_COLUMNS[layout].previous]} numberOfLines={1}>
-      {previousLabel(type, previous, perHand, unit)}
+    <Text key="last" style={[styles.previous, SET_COLUMNS[layout].previous, bright && styles.bright]} numberOfLines={1}>
+      {last}
     </Text>
   );
 }
+
+const SLIDE_IN = {
+  animationName: { from: { opacity: 0, transform: [{ translateY: 22 }] }, to: { opacity: 1, transform: [{ translateY: 0 }] } },
+  animationDuration: WIN_MOTION.slideMs,
+  animationTimingFunction: 'ease-out' as const,
+};
 
 // A REPS / KM / TIME box: what's in it is selected on tap (useSelectAllOnFocus).
 function SetTextBox(props: TextInputProps & { value: string }) {
@@ -87,6 +111,13 @@ const styles = StyleSheet.create({
     top: SET_TABLE_SIZES.previousTop,
     ...TYPE.body,
     color: COLORS.textSecondary,
+  },
+  gain: {
+    fontFamily: FONTS.semibold,
+    color: COLORS.text,
+  },
+  bright: {
+    color: COLORS.text,
   },
   input: {
     height: SIZES.inputHeight,

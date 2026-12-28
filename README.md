@@ -92,7 +92,7 @@ New versions are published by the maintainer: [how](CONTRIBUTING.md#releases).
 ### Logging
 - **Fast sets:** weight and reps, time or distance, plus warm-up and failure sets
 - **Rest timer** per exercise, with a clock, a stopwatch and Keep Awake
-- **Live PR medals:** weight, e1RM, volume, reps, time, distance
+- **Records burn** as you set them: weight, e1RM, volume, reps, time, distance; one more rep than last time counts too
 - **"Reps left"** after your last set, so the app knows how hard it was
 - **Per-hand weight** for dumbbell exercises
 - **Past workouts:** edit, copy or delete, log one for a past day, save as a routine

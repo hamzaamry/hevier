@@ -9,7 +9,7 @@ import { COLORS, LINE_HEIGHTS, TYPE } from '@/constants/theme';
 import { durationLabel } from '@/lib/format/feed';
 import { volumeLabel } from '@/lib/format/weight';
 import { useAppUnit } from '@/stores/weightUnits';
-import { Medal } from './PrToast';
+import { Flame } from './Flame';
 import type { WorkoutSummaryProps } from './types';
 
 // Who, when, title, and Time / Volume / Records: the top of the workout page.
@@ -46,7 +46,7 @@ export function WorkoutSummary({
         <Stat label="Time" value={durationLabel(workout.durationSeconds)} style={styles.timeStat} />
         <Stat label="Volume" value={volumeLabel(workout.volumeKg, unit)} style={styles.stat} />
         {workout.records > 0 && (
-          <Stat label="Records" value={String(workout.records)} icon={<Medal size={ICON_SIZES.md} />} style={styles.stat} />
+          <Stat label="Records" value={String(workout.records)} icon={<Flame size={ICON_SIZES.md} />} style={styles.stat} />
         )}
       </View>
     </>

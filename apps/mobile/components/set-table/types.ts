@@ -88,4 +88,8 @@ export interface PreviousCellProps {
   perHand: boolean;
   unit?: WeightUnit;
   layout: SetTableLayout;
+  // What the set did better than it ("+1 rep"), shown in its place; `slide`: just typed.
+  gain?: string;
+  slide?: boolean;
+  bright?: boolean; // on a record's blue row
 }

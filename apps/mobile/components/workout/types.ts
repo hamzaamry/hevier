@@ -1,5 +1,5 @@
 import type { WorkoutCardData } from '@/types/feed';
-import type { PrToastData } from '@/types/records';
+import type { FIRE_CLIPS } from '@/constants/fireClips';
 import type { ActiveExercise, ActiveWorkout, MediaItem } from '@/types/workout';
 import type { ReactNode } from 'react';
 
@@ -66,13 +66,18 @@ export interface MediaStripProps {
   coverFile?: string | null;
 }
 
-export interface MedalProps {
+export interface FlameProps {
   size?: number;
+  // White, for a row in the app's blue.
+  onBlue?: boolean;
 }
 
-export interface PrToastProps {
-  toast: PrToastData | null;
-  onDone: () => void;
+export interface FireProps {
+  clip: keyof typeof FIRE_CLIPS;
+  x: number;
+  y: number;
+  // One block, in dp.
+  cell?: number;
 }
 
 export interface ReorderExercisesProps {
