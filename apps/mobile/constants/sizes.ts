@@ -316,12 +316,16 @@ export const ROUTINE_LIST_SIZES = {
   dotWidth: 3.4,
   dotHeight: 3.4,
   folderRowHeight: 54,
-  cardHeight: 156.2,
-  startButtonLeft: 16,
-  startButtonRight: 16,
-  startButtonBottom: 15.6,
-  startButtonHeight: 41,
   addBoxHeight: 59.8,
+};
+
+// components/routines/RoutineCard.tsx
+export const ROUTINE_CARD_SIZES = {
+  picture: 40,
+  pictureStep: 34, // from one picture to the next: they overlap a little
+  ring: 2.5,
+  startWidth: 80,
+  startGap: 12, // kept free between the pictures and Start
 };
 
 // app/(tabs)/workout/routine/[id].tsx

@@ -83,6 +83,16 @@ export const REORDER_LIST_MOTION = {
   settleSpring: { speed: 30, bounciness: 0 },
 };
 
+// app/(tabs)/workout/index.tsx, components/routines/
+export const ROUTINE_LIST_MOTION = {
+  enterMs: 420, // a card slides in
+  enterFrom: 25, // from this far below
+  stepMs: 45, // each card a little after the one above
+  maxSteps: 6, // cards further down don't wait longer
+  leaveMs: 120, // a folded folder's cards fade out
+  foldMs: 280, // the list closes the gap, the folder's arrow turns
+};
+
 // components/routines/RoutineDrag.tsx
 export const ROUTINE_DRAG_MOTION = {
   holdMs: 300, // hold a card this long to lift it

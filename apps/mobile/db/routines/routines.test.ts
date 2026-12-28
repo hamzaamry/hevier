@@ -7,11 +7,11 @@ vi.mock('@/db/client', () => ({ getDb: async () => fakeDb }));
 let nextId = 0;
 vi.mock('expo-crypto', () => ({ randomUUID: () => `id${++nextId}` }));
 
-const { createFolder, deleteFolder, getRoutineOverview, moveRoutine, renameFolder, reorderFolders } = await import('@/db/routines/folders');
+const { createFolder, deleteFolder, getRoutineOverview, moveRoutine, renameFolder, reorderFolders, setFolderCollapsed } = await import('@/db/routines/folders');
 const { deleteRoutine, duplicateRoutine, saveRoutine } = await import('@/db/routines/write');
 const { getRoutineForEdit } = await import('@/db/routines/editor');
 const { getRoutinePage } = await import('@/db/routines/page');
-const { movedOverview } = await import('@/lib/workout/routineOverview');
+const { foldedOverview, movedOverview } = await import('@/lib/workout/routineOverview');
 
 beforeEach(async () => {
   await freshDb();
@@ -64,6 +64,36 @@ describe('duplicateRoutine', () => {
     await duplicateRoutine('u');
     const { unfiled } = await getRoutineOverview();
     expect(unfiled.map((r) => r.name)).toEqual(['Loose', 'Loose (Copy)']);
+  });
+});
+
+describe('getRoutineOverview', () => {
+  it('gives each routine its pictures in order and its planned sets, warm-ups left out', async () => {
+    raw.exec(`
+      UPDATE exercises SET catalogue_id = '0043' WHERE id = 'squat';
+      INSERT INTO routine_sets (id, routine_exercise_id, set_index, set_type) VALUES ('warm', 'ra1', 2, 'warmup');
+    `);
+    const { folders, unfiled } = await getRoutineOverview();
+    expect(folders[0].routines[0]).toMatchObject({
+      exercises: [
+        { name: 'Squat', catalogueId: '0043' },
+        { name: 'Leg Curl', catalogueId: null },
+      ],
+      sets: 3,
+    });
+    expect(unfiled[0]).toMatchObject({ exercises: [], sets: 0 });
+  });
+});
+
+describe('foldedOverview', () => {
+  it('shows a folder folded, and open again, as it is saved', async () => {
+    for (const collapsed of [true, false]) {
+      for (const id of ['f1', null]) {
+        const shown = foldedOverview(await getRoutineOverview(), id, collapsed);
+        await setFolderCollapsed(id, collapsed);
+        expect(shown).toEqual(await getRoutineOverview());
+      }
+    }
   });
 });
 

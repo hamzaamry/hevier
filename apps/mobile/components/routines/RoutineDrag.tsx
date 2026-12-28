@@ -1,7 +1,7 @@
 import { memo, useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { StyleSheet, View, type LayoutChangeEvent } from 'react-native';
 import { Gesture, GestureDetector, ScrollView as GHScrollView } from 'react-native-gesture-handler';
-import Animated, { measure, scrollTo, useAnimatedRef, useAnimatedStyle, useFrameCallback, useScrollOffset, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
+import Animated, { LinearTransition, measure, scrollTo, useAnimatedRef, useAnimatedStyle, useFrameCallback, useScrollOffset, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import * as Haptics from 'expo-haptics';
 
@@ -9,7 +9,7 @@ import { COLORS, withAlpha } from '@/constants/theme';
 import { dropTarget } from '@/lib/routineDrop';
 import { BORDER_WIDTHS, RADIUS } from '@/constants/layout';
 import { ROUTINE_DRAG_SIZES } from '@/constants/sizes';
-import { ROUTINE_DRAG_MOTION } from '@/constants/motion';
+import { ROUTINE_DRAG_MOTION, ROUTINE_LIST_MOTION } from '@/constants/motion';
 import type { Box, DragItemProps, RoutineDrag, RoutineDragOptions, RoutineDragResult } from './types';
 
 // Drag a routine card to another folder, or another spot in its own, on the
@@ -43,7 +43,8 @@ export function useRoutineDrag({
   const dropping = useSharedValue(false);
   const lift = useSharedValue(0); // 0 → 1 as the card lifts
   const ghostReady = useSharedValue(false);
-  const pendingReset = useSharedValue(false);
+  // A ref, not a shared value: that one can still be on its way to the UI thread when it is read.
+  const pendingReset = useRef(false);
   const [ghostId, setGhostId] = useState<string | null>(null);
   // The latest items and onDrop for the callbacks below, which stay the same
   // across renders so each item's gesture is built once (not on every render).
@@ -99,11 +100,11 @@ export function useRoutineDrag({
       const item = all[s];
       const place = dropTarget(all, s, t);
       // The new order shows before the gap closes (useLayoutEffect below).
-      pendingReset.set(true);
+      pendingReset.current = true;
       setGhostId(null); // in the same render as the new order
       if (item) onDropRef.current(item.key, place.folderId, place.index);
     },
-    [pendingReset]
+    []
   );
 
   const cancelled = useCallback(() => {
@@ -117,13 +118,13 @@ export function useRoutineDrag({
 
   // After the reordered list is on screen: end the drag without a jump.
   useLayoutEffect(() => {
-    if (!pendingReset.get()) return;
-    pendingReset.set(false);
+    if (!pendingReset.current) return;
+    pendingReset.current = false;
     dragging.set(-1);
     target.set(-1);
     dropping.set(false);
     lift.set(0);
-  }, [items, dragging, target, dropping, lift, pendingReset]);
+  }, [items, dragging, target, dropping, lift]);
 
   // Insertion point for the lifted card's middle, among the other items.
   // Never before the first folder's name.
@@ -284,6 +285,12 @@ export function useRoutineDrag({
   return { drag, overlay, scrollRef, listRef };
 }
 
+// Reanimated drops a slide's last frame, so it must be almost still by then; and its first can come before 0.
+const FOLD = LinearTransition.duration(ROUTINE_LIST_MOTION.foldMs).easing((t) => {
+  'worklet';
+  return 1 - (1 - Math.max(t, 0)) ** 4;
+});
+
 // One item of the list: slides out of the way while a card is dragged past
 // it. A card can be lifted; the lifted one is hidden (its copy follows the finger).
 // Memoized: give it stable children (see the Workout tab) and it only redraws when its own item does.
@@ -291,6 +298,7 @@ export const DragItem = memo(function DragItem({
   drag,
   index,
   draggable,
+  folding,
   children,
 }: DragItemProps) {
   const { dragging, target, boxes, ghostReady, onItemLayout, pan } = drag;
@@ -314,7 +322,8 @@ export const DragItem = memo(function DragItem({
   // Built once per place in the list: a new gesture each render made the handler re-attach.
   const gesture = useMemo(() => (draggable ? pan(index) : null), [draggable, pan, index]);
   const body = (
-    <Animated.View style={style} onLayout={onLayout}>
+    // Only while folding: always on, it would animate a dropped card a second time.
+    <Animated.View style={style} onLayout={onLayout} layout={folding ? FOLD : undefined}>
       {children}
     </Animated.View>
   );

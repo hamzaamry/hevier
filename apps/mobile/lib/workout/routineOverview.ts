@@ -18,3 +18,9 @@ export function movedOverview(o: RoutineOverview, routineId: string, folderId: s
     unfiled: folderId === null ? insert(o.unfiled) : without(o.unfiled),
   };
 }
+
+// The Workout tab's lists with a folder (null = My Routines) folded or open, shown before it is saved.
+export function foldedOverview(o: RoutineOverview, folderId: string | null, collapsed: boolean): RoutineOverview {
+  if (folderId === null) return { ...o, unfiledCollapsed: collapsed };
+  return { ...o, folders: o.folders.map((f) => (f.id === folderId ? { ...f, collapsed } : f)) };
+}

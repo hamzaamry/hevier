@@ -9,6 +9,7 @@ export interface ExerciseThumbProps {
   catalogueId: string | null;
   media?: MediaItem | null; // a user's exercise: its own photo or video
   size?: number;
+  onCard?: boolean; // on a grey card: the circle without a picture is lighter, or it wouldn't show
 }
 
 export interface FilterIconProps {

@@ -34,12 +34,16 @@ export async function getRoutineOverview(): Promise<RoutineOverview> {
   for (const row of rows) {
     let routine = routineById.get(row.id);
     if (!routine) {
-      routine = { id: row.id, name: row.name, exerciseNames: [] };
+      routine = { id: row.id, name: row.name, exerciseNames: [], exercises: [], sets: 0 };
       routineById.set(row.id, routine);
       const folder = row.folder_id ? folderById.get(row.folder_id) : undefined;
       (folder ? folder.routines : unfiled).push(routine);
     }
-    if (row.exercise) routine.exerciseNames.push(row.exercise);
+    if (row.exercise) {
+      routine.exerciseNames.push(row.exercise);
+      routine.exercises.push({ name: row.exercise, catalogueId: row.catalogue_id });
+      routine.sets += row.sets;
+    }
   }
   return { folders, unfiled, unfiledCollapsed: unfiledCollapsed === '1' };
 }
