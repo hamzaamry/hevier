@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, View, type GestureResponderEvent } from 'react-native';
+import { StatusBar } from 'expo-status-bar';
 
 import { POSTER_COLORS as C } from '@/constants/theme';
 import { POSTER_MOTION } from '@/constants/motion';
@@ -20,11 +21,13 @@ export function StoryPlayer({ count, page, label, readsLast, auto }: StoryPlayer
     return () => clearTimeout(timer);
   }, [under]);
 
+  const [started, setStarted] = useState(false);
   const [held, setHeld] = useState(false);
 
   const last = index === count - 1;
   function go(to: number) {
     if (to < 0 || to >= count) return;
+    setStarted(true);
     setUnder(index);
     setIndex(to);
   }
@@ -33,7 +36,7 @@ export function StoryPlayer({ count, page, label, readsLast, auto }: StoryPlayer
   return (
     <Stage>
       {shown.map((i) => (
-        <Slide key={i} still={i === under} read={!!readsLast && i === count - 1}>
+        <Slide key={i} first={!!auto && !started} still={i === under} read={!!readsLast && i === count - 1}>
           {page(i)}
         </Slide>
       ))}
@@ -50,6 +53,8 @@ export function StoryPlayer({ count, page, label, readsLast, auto }: StoryPlayer
       {auto ? (
         <>
           <AutoProgress count={count} index={index} ms={auto.ms} held={held} dark={auto.onDark(index)} onEnd={() => go(index + 1)} />
+          {/* The clock stays, in the page's colour. */}
+          <StatusBar style={auto.onDark(index) ? 'light' : 'dark'} />
           <CloseButton dark={auto.onDark(index)} onPress={auto.onClose} />
         </>
       ) : (
@@ -63,9 +68,10 @@ export function StoryPlayer({ count, page, label, readsLast, auto }: StoryPlayer
 const nothing = () => {};
 
 // A screen reader hears the page's label (on the tap area), not every word drawn on it.
-function Slide({ still, read, children }: { still: boolean; read: boolean; children: ReactNode }) {
+// The first page of a story that plays by itself is simply there: its colour already fills the screen.
+function Slide({ first, still, read, children }: { first: boolean; still: boolean; read: boolean; children: ReactNode }) {
   const { h } = useStage();
-  const [by] = useState(() => ({ from: { transform: [{ translateY: h }] }, to: { transform: [{ translateY: 0 }] } }));
+  const [by] = useState(() => ({ from: { transform: [{ translateY: first ? 0 : h }] }, to: { transform: [{ translateY: 0 }] } }));
   return (
     <Move by={by} ms={POSTER_MOTION.slideMs} ease={EASE.inOut} style={[StyleSheet.absoluteFill, still ? styles.under : styles.over]}>
       <View style={StyleSheet.absoluteFill} importantForAccessibility={read && !still ? 'auto' : 'no-hide-descendants'}>

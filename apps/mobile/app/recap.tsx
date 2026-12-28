@@ -4,9 +4,7 @@ import { BarlowCondensed_300Light_Italic } from '@expo-google-fonts/barlow-conde
 import { BarlowCondensed_900Black_Italic } from '@expo-google-fonts/barlow-condensed/900Black_Italic';
 import { useFonts } from 'expo-font';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
 import Animated, { Easing, interpolate, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
-import { SafeAreaInsetsContext, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { RecapPlayer } from '@/components/recap/RecapPlayer';
@@ -29,9 +27,6 @@ export default function Recap() {
   const [fontsLoaded, fontError] = useFonts({ BarlowCondensed_300Light_Italic, BarlowCondensed_900Black_Italic });
   const [show, setShow] = useState<{ pages: RecapPage[]; month: RecapMonth } | null>(null);
   const [grown, setGrown] = useState(still);
-  const [closing, setClosing] = useState(false);
-  // Kept: hiding the status bar changes them, and everything on the page would jump.
-  const [insets] = useState(useSafeAreaInsets());
 
   const grow = useSharedValue(still ? 1 : 0);
   const shown = useSharedValue(1);
@@ -50,7 +45,6 @@ export default function Recap() {
     (then: () => void) => {
       if (leaving.current) return;
       leaving.current = true;
-      setClosing(true);
       if (still) return then();
       shown.set(withTiming(0, { duration: RECAP_MOTION.fadeMs }, () => scheduleOnRN(then)));
     },
@@ -103,14 +97,10 @@ export default function Recap() {
   });
   const fading = useAnimatedStyle(() => ({ opacity: shown.get() }));
   return (
-    <Animated.View style={[StyleSheet.absoluteFill, fading]}>
-      <StatusBar style="light" hidden={grown && !closing} />
+    // Fades as one picture: without it the pages show through each other.
+    <Animated.View style={[StyleSheet.absoluteFill, fading]} needsOffscreenAlphaCompositing>
       <Animated.View style={[styles.blue, blue]} />
-      {grown && show && (fontsLoaded || fontError) && (
-        <SafeAreaInsetsContext.Provider value={insets}>
-          <RecapPlayer {...show} onClose={close} onStart={start} />
-        </SafeAreaInsetsContext.Provider>
-      )}
+      {grown && show && (fontsLoaded || fontError) && <RecapPlayer {...show} onClose={close} onStart={start} />}
     </Animated.View>
   );
 }
