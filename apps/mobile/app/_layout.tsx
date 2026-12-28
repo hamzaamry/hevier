@@ -19,12 +19,14 @@ import { alertTimerDone } from '@/lib/prFeedback';
 import { refreshHomeWidgets } from '@/lib/refreshHomeWidgets';
 import { quietSync } from '@/lib/sync/client';
 import { expoIO } from '@/lib/sync/expoIO';
+import { Climb } from '@/components/launch/Climb';
 import { DataWaiting } from '@/components/sync/DataWaiting';
 import { libraryReady } from '@/db/library/seedLibrary';
 import { UpdateDialogs } from '@/components/updates/UpdateDialogs';
 import { UpdateProgressBar } from '@/components/updates/UpdateProgressBar';
 import { useAutoUpdateCheck } from '@/hooks/useAutoUpdateCheck';
 import { useDataWaiting } from '@/hooks/useDataWaiting';
+import { useLaunch } from '@/hooks/useLaunch';
 import { useWorkoutNotification } from '@/hooks/useWorkoutNotification';
 import { STARTUP_DELAYS } from '@/constants/motion';
 import { FONTS } from '@/constants/theme';
@@ -42,7 +44,7 @@ export const unstable_settings = {
   initialRouteName: '(tabs)',
 };
 
-// Prevent the splash screen from auto-hiding before the fonts are loaded.
+// The still logo stays until the fonts are loaded and the launch screen can take over.
 SplashScreen.preventAutoHideAsync();
 
 // The app is dark-only; the navigation theme only needs to match it.
@@ -115,6 +117,8 @@ export default function RootLayout() {
     Figtree_700Bold,
   });
 
+  const { launch, endLaunch } = useLaunch();
+  const ready = loaded && launch !== undefined;
   const { message: dataWaiting, trying, retry } = useDataWaiting();
 
   // Expo Router uses Error Boundaries to catch errors in the navigation tree.
@@ -123,14 +127,13 @@ export default function RootLayout() {
   }, [error]);
 
   useEffect(() => {
-    if (loaded) {
-      SplashScreen.hideAsync();
-    }
-  }, [loaded]);
+    // The climb hides it itself, once its first picture is there.
+    if (ready && !launch) SplashScreen.hide();
+  }, [ready, launch]);
 
   // The notification runs from the start, fonts or not (a tap on its button
   // can be what opened the app).
-  if (!loaded) {
+  if (!ready) {
     return <WorkoutNotification />;
   }
 
@@ -156,6 +159,7 @@ export default function RootLayout() {
             </Stack>
           </Profiler>
         </ThemeProvider>
+        {launch && <Climb launch={launch} onEnd={endLaunch} />}
         <UpdateProgressBar />
         <UpdateDialogs />
       </GestureHandlerRootView>

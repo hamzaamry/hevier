@@ -47,6 +47,23 @@ export const HOME_MOTION = {
   floodStaysMs: 700, // until Log Workout covers it
 };
 
+// components/launch/Climb.tsx: one clock, in ms from the moment Android's still logo is gone.
+export const LAUNCH_MOTION = {
+  frameMaxMs: 34, // what one slow frame can move it on
+  readMaxMs: 1500, // reading the history longer than this: no climb
+  homeMaxMs: 3000, // the ball waits this long for Home at most
+  plateAtMs: 60,
+  plateGapMs: 100, // between two plates; the short one drops them together
+  plateFlyMs: 150,
+  gatherMs: 260, // from the last plate to the ball
+  gatherQuickMs: 140,
+  restMs: 150, // the ball before it rolls
+  pushMs: [280, 250, 250, 420],
+  pushQuickMs: [720],
+  coverMs: 260, // fades out once the ball has landed
+  coverAtMs: 60,
+};
+
 // components/after-workout/PosterPlayer.tsx. Each poster's own choreography sits with its
 // drawing, in its file: the numbers only mean something next to each other.
 export const POSTER_MOTION = {
