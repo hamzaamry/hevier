@@ -38,7 +38,7 @@ import { dayLabel, durationLabel } from '@/lib/format/feed';
 import { volumeLabel } from '@/lib/format/weight';
 import { openerLayout } from '@/lib/home/layout';
 import { lastBest, shortNames, usualMinutes } from '@/lib/home/next';
-import { shouldPlay } from '@/lib/home/opening';
+import { markHomeShown, shouldPlay, wasLaunchPlayed } from '@/lib/home/opening';
 import { idKey } from '@/lib/misc';
 import { getActiveWorkout } from '@/stores/activeWorkoutStore';
 import { setTabBarOverWhite } from '@/stores/tabBarStore';
@@ -120,6 +120,10 @@ export default function HomeTab() {
     });
     return () => sub.remove();
   }, [focused, load]);
+
+  useEffect(() => {
+    if (data || failed) markHomeShown();
+  }, [data, failed]);
 
   const { openMenu, menu } = useWorkoutMenu(load);
   const openWorkout = useCallback((id: string) => router.push(`/workout/${id}`), [router]);
@@ -268,7 +272,7 @@ export default function HomeTab() {
               layout={layout}
               width={width}
               animate={data.plays > 0}
-              waitMs={data.plays === 1 ? HOME_MOTION.splashFadeMs : 0}
+              waitMs={data.plays === 1 && !wasLaunchPlayed() ? HOME_MOTION.splashFadeMs : 0}
               focused={focused}
               routine={name}
               head={head}
