@@ -4,11 +4,11 @@ import { Pill } from './Pill';
 import type { MetricPillsProps } from './types';
 
 // The row of pills under a chart that picks what it shows (Duration / Volume / Reps).
-export function MetricPills<K extends string | number>({ options, value, onChange, wrap, style }: MetricPillsProps<K>) {
+export function MetricPills<K extends string | number>({ options, value, onChange, wrap, clear, style }: MetricPillsProps<K>) {
   return (
     <View style={[styles.row, wrap && styles.wrap, style]}>
       {options.map((o) => (
-        <Pill key={o.key} label={o.label} active={o.key === value} onPress={() => onChange(o.key)} />
+        <Pill key={o.key} label={o.label} active={o.key === value} clear={clear} onPress={() => onChange(o.key)} />
       ))}
     </View>
   );

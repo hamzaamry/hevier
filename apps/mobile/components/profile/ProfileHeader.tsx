@@ -1,7 +1,7 @@
 import { memo, useMemo } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
-import Animated, { interpolate, useAnimatedStyle } from 'react-native-reanimated';
+import { StyleSheet, Text } from 'react-native';
 
+import { RoundedSheet } from '@/components/ui/RoundedSheet';
 import { LAYOUT, SPACE } from '@/constants/layout';
 import { PROFILE_TAB_SIZES as S } from '@/constants/sizes';
 import { COLORS, FONTS, FONT_SIZES, LINE_HEIGHTS, TYPE } from '@/constants/theme';
@@ -22,18 +22,10 @@ export const ProfileHeader = memo(function ProfileHeader({ profile, now, width, 
     [sessions, now]
   );
   const recap = useMemo(() => recapMonth(sessions.map((s) => s.startTime), new Date(now)), [sessions, now]);
-  // Square by the time it meets the bar.
-  const corners = useAnimatedStyle(() => {
-    const radius = interpolate(scrollY.get(), [covered - 2 * S.corner, covered], [S.corner, 0], 'clamp');
-    return { borderTopLeftRadius: radius, borderTopRightRadius: radius };
-  });
   return (
     <>
       <ProfilePhoto name={name} width={width} height={photoHeight} scrollY={scrollY} recap={recap} onPhoto={onPhoto} />
-      <View style={styles.sheet}>
-        {/* Only this strip changes shape: the sheet is far too tall to redraw on every frame. */}
-        <Animated.View style={[styles.corners, corners]} />
-        <View style={styles.back} />
+      <RoundedSheet scrollY={scrollY} covered={covered} style={styles.sheet}>
         <Text style={styles.name} numberOfLines={1} maxFontSizeMultiplier={1.3} accessibilityRole="header">
           {name}
         </Text>
@@ -41,7 +33,7 @@ export const ProfileHeader = memo(function ProfileHeader({ profile, now, width, 
         <ProfileLinks />
         <ProfileChart sessions={sessions} now={now} />
         <Text style={styles.workouts}>Workouts</Text>
-      </View>
+      </RoundedSheet>
     </>
   );
 });
@@ -51,22 +43,6 @@ const styles = StyleSheet.create({
     marginTop: -S.corner,
     paddingTop: S.nameTop,
     paddingHorizontal: LAYOUT.screenMargin,
-  },
-  corners: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    top: 0,
-    height: S.corner,
-    backgroundColor: COLORS.background,
-  },
-  back: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    top: S.corner - 1, // no hairline of photo between the two
-    bottom: 0,
-    backgroundColor: COLORS.background,
   },
   name: {
     fontFamily: FONTS.semibold,

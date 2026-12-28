@@ -4,6 +4,11 @@ export function plural(count: number, word: string, many = `${word}s`): string {
   return count === 1 ? word : many;
 }
 
+// "chest", "chest and lats", "chest, lats and glutes"
+export function sentenceList(words: string[]): string {
+  return words.length < 2 ? words.join('') : `${words.slice(0, -1).join(', ')} and ${words[words.length - 1]}`;
+}
+
 // "1st", "2nd", "3rd", "11th", "172nd"
 export function ordinal(n: number): string {
   const tens = n % 100;

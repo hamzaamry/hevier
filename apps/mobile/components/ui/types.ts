@@ -2,7 +2,7 @@ import type { ReorderItem } from '@/types/ui';
 import type { ActiveWorkout } from '@/types/workout';
 import type { SharedValue } from 'react-native-reanimated';
 import type { IconProps } from 'phosphor-react-native';
-import type { ComponentType, ReactNode, RefObject } from 'react';
+import type { ComponentType, ReactElement, ReactNode, RefObject } from 'react';
 import type { KeyboardTypeOptions, StyleProp, View, ViewProps, ViewStyle } from 'react-native';
 import type { BUTTON_SIZES, BUTTON_VARIANTS, STAT_SIZES } from '@/constants/ui';
 
@@ -52,6 +52,7 @@ export interface PillProps {
   label: string;
   // Filled blue when on.
   active: boolean;
+  clear?: boolean; // see-through when off, for a coloured background
   onPress: () => void;
 }
 
@@ -62,6 +63,7 @@ export interface MetricPillsProps<K extends string | number> {
   onChange: (key: K) => void;
   // Lets the pills go onto a second line (the exercise page has four).
   wrap?: boolean;
+  clear?: boolean;
   style?: StyleProp<ViewStyle>;
 }
 
@@ -151,6 +153,31 @@ export interface InnerHeaderProps {
   onBack?: () => void;
   left?: ReactNode; // replaces the ← (e.g. "Cancel" in the routine editor)
   right?: ReactNode;
+  clear?: boolean; // no background, for a page with its own (SheetPage)
+}
+
+export interface RoundedSheetProps {
+  scrollY: SharedValue<number>;
+  covered: number; // the scroll at which it reaches the bar and goes square
+  style?: StyleProp<ViewStyle>;
+  children: ReactNode;
+}
+
+export interface SheetPageProps<T> {
+  title: string;
+  right?: ReactNode;
+  top: ReactNode; // on the grey
+  children?: ReactNode; // on the sheet
+  // A long list at the end of the sheet.
+  list?: { data: T[]; keyExtractor: (item: T) => string; renderItem: (row: { item: T; index: number }) => ReactElement };
+}
+
+export interface DropdownProps {
+  open: boolean;
+  onToggle: () => void;
+  label: string; // the row for a screen reader
+  header: (arrow: ReactNode) => ReactNode;
+  children: ReactNode;
 }
 
 export interface HeaderPillButtonProps {

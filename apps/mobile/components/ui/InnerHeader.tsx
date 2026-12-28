@@ -18,15 +18,16 @@ export function InnerHeader({
   onBack,
   left,
   right,
+  clear,
 }: InnerHeaderProps) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   return (
-    <View style={[styles.header, { paddingTop: insets.top }]}>
+    <View style={[styles.header, clear && styles.clear, { paddingTop: insets.top }]}>
       {left ? (
         <View style={styles.side}>{left}</View>
       ) : (
-        <Pressable style={styles.side} onPress={onBack ?? (() => router.back())} hitSlop={HIT_SLOPS.md}>
+        <Pressable style={styles.side} onPress={onBack ?? (() => router.back())} hitSlop={HIT_SLOPS.md} accessibilityRole="button" accessibilityLabel="Back">
           <ArrowLeft size={ICON_SIZES.lg} color={COLORS.text} />
         </Pressable>
       )}
@@ -38,7 +39,7 @@ export function InnerHeader({
           <CaretDown size={ICON_SIZES.sm} weight="bold" color={COLORS.text} style={styles.titleCaret} />
         </Pressable>
       ) : (
-        <Text style={styles.title} numberOfLines={1}>
+        <Text style={[styles.title, clear && styles.titleClear]} numberOfLines={1} adjustsFontSizeToFit={clear} accessibilityRole="header">
           {title}
         </Text>
       )}
@@ -85,6 +86,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: COLORS.surface,
   },
+  clear: {
+    backgroundColor: 'transparent',
+  },
   side: {
     width: INNER_HEADER_SIZES.sideWidth,
     height: INNER_HEADER_SIZES.sideHeight,
@@ -99,6 +103,9 @@ const styles = StyleSheet.create({
     flex: 1,
     textAlign: 'center',
     ...TYPE.body,
+  },
+  titleClear: {
+    ...TYPE.bodySemibold,
   },
   titleButton: {
     flex: 1,

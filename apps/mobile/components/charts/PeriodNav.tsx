@@ -2,7 +2,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { CaretLeft } from 'phosphor-react-native/src/icons/CaretLeft';
 import { CaretRight } from 'phosphor-react-native/src/icons/CaretRight';
 
-import { COLORS, TYPE } from '@/constants/theme';
+import { COLORS, STATS_COLORS, TYPE } from '@/constants/theme';
 import { HIT_SLOPS } from '@/constants/layout';
 import { ICON_SIZES, PERIOD_NAV_SIZES } from '@/constants/sizes';
 import type { PeriodNavProps } from './types';
@@ -15,12 +15,12 @@ export function PeriodNav({
 }: PeriodNavProps) {
   return (
     <View style={styles.row}>
-      <Pressable onPress={onPrevious} disabled={!onPrevious} hitSlop={HIT_SLOPS.xl}>
-        <CaretLeft size={ICON_SIZES.lg} weight="bold" color={onPrevious ? COLORS.primary : COLORS.separator} />
+      <Pressable onPress={onPrevious} disabled={!onPrevious} hitSlop={HIT_SLOPS.xl} accessibilityRole="button" accessibilityLabel="Previous">
+        <CaretLeft size={ICON_SIZES.lg} weight="bold" color={onPrevious ? COLORS.primary : STATS_COLORS.off} />
       </Pressable>
       <Text style={styles.label}>{label}</Text>
-      <Pressable onPress={onNext} disabled={!onNext} hitSlop={HIT_SLOPS.xl}>
-        <CaretRight size={ICON_SIZES.lg} weight="bold" color={onNext ? COLORS.primary : COLORS.separator} />
+      <Pressable onPress={onNext} disabled={!onNext} hitSlop={HIT_SLOPS.xl} accessibilityRole="button" accessibilityLabel="Next">
+        <CaretRight size={ICON_SIZES.lg} weight="bold" color={onNext ? COLORS.primary : STATS_COLORS.off} />
       </Pressable>
     </View>
   );

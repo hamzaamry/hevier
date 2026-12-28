@@ -178,7 +178,7 @@ export const RADAR_MUSCLES = [
   'Calves',
 ] as const satisfies readonly MuscleGroup[];
 
-// Our muscle groups on MuscleMap's (components/body/BodyFigure.tsx). It has no neck.
+// Our muscle groups on MuscleMap's (components/body/bodyColors.ts). It has no neck.
 export const MUSCLE_MAP_GROUPS: Partial<Record<MuscleGroup, string[]>> = {
   Abdominals: ['CORE', 'OBLIQUES'],
   Biceps: ['BICEPS'],

@@ -30,6 +30,16 @@ export function shortMonth(d: Date, now = new Date()): string {
   return otherYear(d, now) ? `${monthName(d)} ${d.getFullYear()}` : monthName(d);
 }
 
+// "October"
+export function monthLong(d: Date): string {
+  return d.toLocaleDateString(DATE_LOCALE, { month: 'long' });
+}
+
+// "Monday"
+export function weekdayLong(d: Date): string {
+  return d.toLocaleDateString(DATE_LOCALE, { weekday: 'long' });
+}
+
 // "October 2026"
 export function monthYear(d: Date): string {
   return d.toLocaleDateString(DATE_LOCALE, { month: 'long', year: 'numeric' });

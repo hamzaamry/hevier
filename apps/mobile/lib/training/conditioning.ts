@@ -5,8 +5,8 @@ import { FOOTBALL } from '@/constants/cardio';
 import { startOfWeek } from '@/lib/date';
 import type { Conditioning, StatSet } from '@/types/stats';
 
-// The Conditioning card: what football and
-// cardio give, next to what they cost in Recovery. WHO 2020 asks adults for
+// The cardio line on Statistics: what football and cardio give, next to what
+// they cost in Recovery. WHO 2020 asks adults for
 // 75–150 min of vigorous activity a week, or twice that moderate. Football is
 // vigorous (small-sided games run at ~80–85% of max heart rate); other Cardio
 // exercises count as moderate, so half. Shown only up to "met": no
@@ -21,9 +21,7 @@ export function cardioMinutes(s: StatSet): number {
 
 export function conditioning(sets: StatSet[], now = new Date()): Conditioning {
   const week = startOfWeek(now).getTime();
-  const month = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
   const perWeek = new Map<number, number>();
-  const games = new Set<string>();
   for (const s of sets) {
     const t = startMsOf(s);
     if (t > now.getTime()) continue;
@@ -32,7 +30,6 @@ export function conditioning(sets: StatSet[], now = new Date()): Conditioning {
       const start = startOfWeek(new Date(t)).getTime();
       perWeek.set(start, (perWeek.get(start) ?? 0) + minutes);
     }
-    if (s.name === FOOTBALL && t >= month) games.add(s.workoutId);
   }
   let metWeeks = 0;
   for (let i = 1; i <= CARDIO_WEEKS_LOOKBACK; i++) {
@@ -40,5 +37,5 @@ export function conditioning(sets: StatSet[], now = new Date()): Conditioning {
     const start = startOfWeek(new Date(week - i * DAYS_PER_WEEK * MS_PER_DAY + MS_PER_DAY / 2)).getTime();
     if ((perWeek.get(start) ?? 0) >= WEEKLY_CARDIO_TARGET_MIN) metWeeks++;
   }
-  return { thisWeek: Math.round(perWeek.get(week) ?? 0), metWeeks, gamesThisMonth: games.size };
+  return { thisWeek: Math.round(perWeek.get(week) ?? 0), metWeeks };
 }

@@ -80,13 +80,6 @@ export const BAR_CHART_SIZES = {
   xLabelGap: 5.7,
 };
 
-// components/body/BodyFigure.tsx
-export const BODY_FIGURE_SIZES = {
-  legendWidth: 290,
-  swatchWidth: 14,
-  swatchHeight: 14,
-};
-
 // components/ui/BottomSheet.tsx
 export const BOTTOM_SHEET_SIZES = {
   handleWidth: 51.8,
@@ -230,12 +223,6 @@ export const MEDIA_STRIP_SIZES = {
   coverBadgeIcon: 10,
 };
 
-// components/charts/MuscleBars.tsx
-export const MUSCLE_BARS_SIZES = {
-  trackHeight: 8,
-  barHeight: 8,
-};
-
 // components/body/MuscleMapBody.tsx
 export const MUSCLE_MAP_BODY_SIZES = {
   crop: { x: 195, y: 60, w: 634, h: 1390 }, // both views' bodies fit in here
@@ -261,13 +248,16 @@ export const PR_TOAST_SIZES = {
   closeBottom: -11,
 };
 
+// components/ui/RoundedSheet.tsx
+export const SHEET_CORNER = 32;
+
 // app/(tabs)/profile.tsx
 export const PROFILE_TAB_SIZES = {
   bar: 48, // under the status bar
   button: 36, // pencil, gear
   pill: 44,
   pillMaxFont: 1.2, // the largest text size on it
-  corner: 32, // the sheet's, and how far it covers the photo
+  corner: SHEET_CORNER, // how far the sheet covers the photo
   nameTop: 20, // from the sheet's top
   nameLine: 41,
   initials: 0.56, // of the photo's height
@@ -375,49 +365,44 @@ export const SETTINGS_SIZES = {
   sectionHeight: 53,
 };
 
-// app/statistics/index.tsx
+// app/statistics/, components/stats/
 export const STATISTICS_SIZES = {
-  dayWidth: 46.5,
-  dayHeight: 59,
-  todayBottom: 2,
-  todayWidth: 4,
-  todayHeight: 4,
-  cardioTrackHeight: 6,
-  cardioFillHeight: 6,
-  sectionHeight: 38,
-  rowMinHeight: 82,
-  rowIconWidth: 32,
-};
-
-// app/statistics/distribution.tsx
-export const STATISTICS_DISTRIBUTION_SIZES = {
-  rangeHeight: 36.2,
-  helpWidth: 17.5,
-  helpHeight: 17.5,
-  dotWidth: 8,
-  dotHeight: 8,
-  dashWidth: 5,
-  dashHeight: 2,
-  cardHeight: 97.5,
-  splitHeight: 6,
-  labelGap: 12,
-  // Room around the radar for its labels: on the sides for "Hamstrings" (about
-  // 74 wide at FONT_SIZES.small) plus labelGap, above and below for one line.
-  labelRoomSide: 92,
-  labelRoomEnds: 26,
-};
-
-// app/statistics/exercises.tsx
-export const STATISTICS_EXERCISES_SIZES = {
-  rowHeight: 64,
-};
-
-// app/statistics/monthly.tsx
-export const STATISTICS_MONTHLY_SIZES = {
-  dayWidth: 34,
-  dayHeight: 34,
-  exerciseHeight: 56,
-};
+  day: 34, // a day's circle
+  body: 164, // one side of the body, at most
+  weakBody: 134,
+  key: 14, // the square that explains a colour
+  link: 44, // a link's drawing, a muscle's picture
+  thumb: 44,
+  exercise: 40,
+  bar: 12,
+  barText: 15,
+  barRoom: 84, // % of the row, the rest is for the number
+  cardioLine: 2.5,
+  goalHeight: 10,
+  goalWidth: 2,
+  box: 72,
+  rowMin: 58,
+  trendWidth: 80,
+  trendHeight: 30,
+  pillWidth: 52,
+  pillHeight: 26,
+  help: 26,
+  // Around the radar, for "Hamstrings" (about 74 wide at FONT_SIZES.small) and a line above and below.
+  labelGap: 10,
+  labelRoomSide: 88,
+  labelRoomTop: 36,
+  labelRoomEnd: 28,
+  muscleName: 104, // Weak spots' first column
+  count: 30,
+  square: 22,
+  gridRow: 36,
+  rank: 24,
+  liftSlot: 40, // at most, for one lift
+  liftBar: 19,
+  liftHeight: 66, // the biggest change
+  liftThumb: 24,
+  medal: 16,
+} as const;
 
 // components/ui/SwipeToDelete.tsx
 export const SWIPE_TO_DELETE_SIZES = {
