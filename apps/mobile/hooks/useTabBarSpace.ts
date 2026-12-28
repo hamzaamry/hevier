@@ -2,12 +2,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { SPACE } from '@/constants/layout';
 import { TAB_BAR_SIZES } from '@/constants/sizes';
+import { tabBarBottomFor } from '@/lib/tabBar';
 import { useActiveWorkoutSelect } from '@/stores/activeWorkoutStore';
 import type { ActiveWorkout } from '@/types/workout';
 
-// How far the floating tab bar sits from the bottom of the screen.
 export function useTabBarBottom() {
-  return Math.max(useSafeAreaInsets().bottom, SPACE.sm) + SPACE.xs;
+  return tabBarBottomFor(useSafeAreaInsets().bottom);
 }
 
 // Room a tab's page leaves under its last item, so the floating bar (and the workout

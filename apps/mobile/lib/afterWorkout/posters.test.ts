@@ -29,6 +29,7 @@ function workout(id: string, startTime: string, lifts: [string, number][], more:
       archived: false,
       notes: null,
       supersetId: null,
+      equipment: null,
       recordKey: '',
       sets: [{ setType: 'normal', weightKg, reps: 10, durationSeconds: null, distanceKm: null, record: false }],
     })),
