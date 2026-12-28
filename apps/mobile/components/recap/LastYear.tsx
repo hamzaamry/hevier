@@ -11,6 +11,7 @@ import { Words, WORDS_LINE, wordsSize } from './Words';
 
 const WIDTH = STAGE_WIDTH - 2 * EDGE;
 const BEFORE = 105;
+const LEAN = 24; // the slanted digits reach past their own width
 
 // Last year's number, then this year's rises under it, far bigger.
 export function LastYear({ page, month }: RecapPageProps<'lastYear'>) {
@@ -34,7 +35,7 @@ export function LastYear({ page, month }: RecapPageProps<'lastYear'>) {
         <Words color={C.paper} size={size}>
           {after}
         </Words>
-        <CountUp to={page.now} from={page.then} ms={900} delay={1100} size={Math.min(fitSize(String(page.now), WIDTH, 376), room / 0.7)} color={C.paper} />
+        <CountUp to={page.now} from={page.then} ms={900} delay={1100} size={Math.min(fitSize(String(page.now), WIDTH - LEAN, 376), room / 0.7)} color={C.paper} />
       </Move>
     </View>
   );
