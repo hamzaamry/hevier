@@ -3,7 +3,6 @@ import type { LayoutChangeEvent, View } from 'react-native';
 import type { Gesture } from 'react-native-gesture-handler';
 import type Animated from 'react-native-reanimated';
 import type { SharedValue, useAnimatedRef } from 'react-native-reanimated';
-import type { StartFlight } from '@/types/workout';
 import type { DragListItem, RoutineHistory, RoutineSummary } from '@/types/routine';
 
 // Props of the routines components (components/routines/).
@@ -33,7 +32,7 @@ export interface RoutineCardProps {
   next: boolean; // the cycle's next routine
   highlight: boolean; // a blue Start
   onPress: () => void;
-  onStart: (flight: StartFlight | null) => void; // where the card was, for the opening; null = open plainly
+  onStart: () => void;
   onMore: () => void;
 }
 

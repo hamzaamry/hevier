@@ -1,6 +1,4 @@
-import { useRef } from 'react';
 import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
-import { useReducedMotion } from 'react-native-reanimated';
 
 import { MoreButton } from './RoutineList';
 import { ExerciseThumb } from '@/components/exercises/ExerciseThumb';
@@ -16,27 +14,8 @@ export function RoutineCard({ routine, history, next, highlight, onPress, onStar
   const { width } = useWindowDimensions();
   const { shown, more } = picturesFor(routine.exercises.length, width - 2 * LAYOUT.screenMargin);
   const info = infoParts(routine, history, new Date());
-  const card = useRef<View>(null);
-  const pictures = useRef<View>(null);
-  const still = useReducedMotion();
-  // Log Workout opens out of the card, so it needs to know where everything was.
-  function start() {
-    if (still || !card.current || !pictures.current) {
-      onStart(null);
-      return;
-    }
-    const { ring, pictureStep } = ROUTINE_CARD_SIZES;
-    card.current.measure((_x, _y, cardWidth, cardHeight, cardX, cardY) =>
-      pictures.current?.measure((_px, _py, _w, _h, x, y) =>
-        onStart({
-          card: { x: cardX, y: cardY, width: cardWidth, height: cardHeight },
-          pictures: Array.from({ length: shown }, (_, i) => ({ x: x + ring + i * pictureStep, y: y + ring })),
-        })
-      )
-    );
-  }
   return (
-    <Pressable ref={card} style={({ pressed }) => [styles.card, pressed && styles.pressed]} onPress={onPress}>
+    <Pressable style={({ pressed }) => [styles.card, pressed && styles.pressed]} onPress={onPress}>
       <View style={styles.titleRow}>
         <Text style={[TYPE.titleSemibold, styles.title]} numberOfLines={1}>
           {routine.name}
@@ -56,7 +35,7 @@ export function RoutineCard({ routine, history, next, highlight, onPress, onStar
         </Text>
       )}
       <View style={styles.bottom}>
-        <View ref={pictures} style={styles.pictures} collapsable={false}>
+        <View style={styles.pictures}>
           {routine.exercises.slice(0, shown).map((exercise, i) => (
             <View key={i} style={styles.ring}>
               <ExerciseThumb catalogueId={exercise.catalogueId} size={ROUTINE_CARD_SIZES.picture} onCard />
@@ -70,13 +49,13 @@ export function RoutineCard({ routine, history, next, highlight, onPress, onStar
             </View>
           )}
         </View>
-        <Button label="Start" size="compact" style={highlight ? styles.start : styles.startQuiet} onPress={start} />
+        <Button label="Start" size="compact" style={highlight ? styles.start : styles.startQuiet} onPress={onStart} />
       </View>
     </Pressable>
   );
 }
 
-const startSize = { width: ROUTINE_CARD_SIZES.startWidth };
+const start = { width: ROUTINE_CARD_SIZES.startWidth };
 const styles = StyleSheet.create({
   card: {
     marginHorizontal: LAYOUT.screenMargin,
@@ -137,6 +116,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: COLORS.track,
   },
-  start: startSize,
-  startQuiet: { ...startSize, backgroundColor: COLORS.track },
+  start,
+  startQuiet: { ...start, backgroundColor: COLORS.track },
 });

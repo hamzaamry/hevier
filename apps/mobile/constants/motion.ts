@@ -93,13 +93,6 @@ export const ROUTINE_LIST_MOTION = {
   foldMs: 280, // the list closes the gap, the folder's arrow turns
 };
 
-// components/log-workout/StartReveal.tsx
-export const START_MOTION = {
-  openMs: 380, // the routine card opens into Log Workout
-  pictureMs: 460, // an exercise picture moves to its place
-  stepMs: 40, // each picture a little after the one before
-};
-
 // components/routines/RoutineDrag.tsx
 export const ROUTINE_DRAG_MOTION = {
   holdMs: 300, // hold a card this long to lift it

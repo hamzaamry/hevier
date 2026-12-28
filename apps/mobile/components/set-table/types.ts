@@ -73,7 +73,6 @@ export interface SetInputsProps {
 export interface ExerciseBlockHeaderProps {
   name: string;
   catalogueId: string | null;
-  picture?: ReactNode; // instead of the plain one (it flies in when Log Workout opens)
   notes: string;
   onNotes: (notes: string) => void;
   onMenu: () => void;

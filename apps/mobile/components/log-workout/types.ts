@@ -1,5 +1,4 @@
-import type { ReactNode } from 'react';
-import type { ActiveExercise, ActiveSet, ActiveWorkout, StartFlight } from '@/types/workout';
+import type { ActiveExercise, ActiveSet, ActiveWorkout } from '@/types/workout';
 import type { EditorSet } from '@/types/routine';
 import type { ExerciseType } from '@/types/exercise';
 import type { WorkoutSettings } from '@/types/workoutSettings';
@@ -55,18 +54,6 @@ export interface LogExerciseProps {
   timer: SetTimer | null;
   actions: ExerciseActions;
   hideRest?: boolean; // inside a superset, only its last exercise shows the rest timer
-  flyFrom?: StartFlight['pictures'][number]; // its picture's spot on the tapped routine card
-  order: number; // among the workout's exercises
-}
-
-export interface StartRevealProps {
-  card: StartFlight['card'];
-}
-
-export interface FlyingPictureProps {
-  from?: StartFlight['pictures'][number]; // none = already in place
-  order: number;
-  children: ReactNode;
 }
 
 export interface SetRowProps {

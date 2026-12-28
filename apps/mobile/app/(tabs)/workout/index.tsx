@@ -210,7 +210,7 @@ export default function WorkoutTab() {
             routine={routine}
             {...cardFacts(routine, extras)}
             onPress={() => router.push(`/workout/routine/${routine.id}`)}
-            onStart={(flight) => startRef.current(routine.id, undefined, flight)}
+            onStart={() => startRef.current(routine.id)}
             onMore={() => setMenuRoutine(routine)}
           />
         </CardEnter>

@@ -25,7 +25,6 @@ import { useKeyboardHeight } from '@/hooks/useKeyboardHeight';
 import { ExerciseMenuSheet } from '@/components/log-workout/ExerciseMenuSheet';
 import { LogExercise } from '@/components/log-workout/LogExercise';
 import { SupersetBlocks } from '@/components/workout/SupersetBlocks';
-import { StartReveal } from '@/components/log-workout/StartReveal';
 import { LogHeader } from '@/components/log-workout/LogHeader';
 import { RepsLeftInfoSheet } from '@/components/log-workout/RepsLeftInfoSheet';
 import { RestBar } from '@/components/log-workout/RestBar';
@@ -50,13 +49,11 @@ import { Screen } from '@/components/ui/Screen';
 import { COLORS } from '@/constants/theme';
 import { LAYOUT, SPACE } from '@/constants/layout';
 import { ICON_SIZES } from '@/constants/sizes';
-import { START_MOTION } from '@/constants/motion';
 import { DEFAULT_WORKOUT_SETTINGS } from '@/constants/defaults';
 import { KEEP_AWAKE_TAGS } from '@/constants/storage';
 import { restOf } from '@/db/workoutSettings';
 import { useKeepAwake } from '@/hooks/useKeepAwake';
 import { hasCompletedSets, workoutStats } from '@/lib/workout/activeWorkout';
-import { takeFlight } from '@/lib/workout/startFlight';
 import type { PrToastData } from '@/types/records';
 import type { WorkoutSettings } from '@/types/workoutSettings';
 
@@ -69,14 +66,6 @@ export default function LogWorkout() {
   const insets = useSafeAreaInsets();
   const keyboard = useKeyboardHeight();
   const workout = useActiveWorkout();
-  // Started from a routine card: the page opens out of it, once.
-  const [flight] = useState(takeFlight);
-  const [opening, setOpening] = useState(flight !== null);
-  useEffect(() => {
-    if (!opening) return;
-    const timer = setTimeout(() => setOpening(false), START_MOTION.openMs * 2);
-    return () => clearTimeout(timer);
-  }, [opening]);
   const [restFor, setRestFor] = useState<string | null>(null);
   const [setMenu, setSetMenu] = useState<{ exercise: string; set: string } | null>(null);
   const [repsLeftInfo, setRepsLeftInfo] = useState(false);
@@ -154,8 +143,7 @@ export default function LogWorkout() {
 
   return (
     <Screen style={{ paddingBottom: keyboard }}>
-      <Stack.Screen options={{ headerShown: false, animation: opening ? 'fade' : 'default' }} />
-      {opening && flight && <StartReveal card={flight.card} />}
+      <Stack.Screen options={{ headerShown: false }} />
       <LogHeader
         workout={workout}
         progress={totalSets ? done / totalSets : 0}
@@ -176,9 +164,6 @@ export default function LogWorkout() {
             <LogExercise
               hideRest={hideRest}
               exercise={exercise}
-              // Only while opening: a picture added or moved later must not fly in.
-              flyFrom={opening ? flight?.pictures[workout.exercises.indexOf(exercise)] : undefined}
-              order={workout.exercises.indexOf(exercise)}
               settings={settings}
               // Only the exercise whose set is counting down gets the ▶ timer.
               timer={setTimer && exercise.sets.some((s) => s.key === setTimer.setKey) ? setTimer : null}
