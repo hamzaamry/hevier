@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
-import Animated, { FadeInDown, FadeOut } from 'react-native-reanimated';
+import Animated from 'react-native-reanimated';
 import { ArrowsClockwise } from 'phosphor-react-native/src/icons/ArrowsClockwise';
 import { ClipboardText } from 'phosphor-react-native/src/icons/ClipboardText';
 import { Plus } from 'phosphor-react-native/src/icons/Plus';
@@ -10,6 +10,7 @@ import { ActionBar } from '@/components/ui/ActionBar';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { FolderAddIcon } from '@/components/ui/Icons';
 import { NameDialog } from '@/components/ui/NameDialog';
+import { CardEnter } from '@/components/routines/CardEnter';
 import { RoutineCard } from '@/components/routines/RoutineCard';
 import { AddRoutineBox, FolderHeader } from '@/components/routines/RoutineList';
 import { RoutineMenu } from '@/components/routines/RoutineMenu';
@@ -202,12 +203,9 @@ export default function WorkoutTab() {
       const routine = routineById.get(item.key);
       if (!routine) return null;
       const place = i - items.findLastIndex((other, j) => j < i && other.kind === 'header') - 1;
-      const { enterMs, leaveMs, maxSteps, stepMs } = ROUTINE_LIST_MOTION;
       return (
         // Its own view: DragItem already moves the one around it.
-        <Animated.View
-          entering={FadeInDown.duration(enterMs).delay(Math.min(place, maxSteps) * stepMs)}
-          exiting={FadeOut.duration(leaveMs)}>
+        <CardEnter place={place}>
           <RoutineCard
             routine={routine}
             {...cardFacts(routine, extras)}
@@ -215,7 +213,7 @@ export default function WorkoutTab() {
             onStart={(flight) => startRef.current(routine.id, undefined, flight)}
             onMore={() => setMenuRoutine(routine)}
           />
-        </Animated.View>
+        </CardEnter>
       );
     };
     return items.map(renderItem);

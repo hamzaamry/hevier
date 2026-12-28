@@ -86,6 +86,7 @@ export const REORDER_LIST_MOTION = {
 // app/(tabs)/workout/index.tsx, components/routines/
 export const ROUTINE_LIST_MOTION = {
   enterMs: 420, // a card slides in
+  enterFrom: 25, // from this far below
   stepMs: 45, // each card a little after the one above
   maxSteps: 6, // cards further down don't wait longer
   leaveMs: 120, // a folded folder's cards fade out

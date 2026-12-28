@@ -287,7 +287,11 @@ export function useRoutineDrag({
 // One item of the list: slides out of the way while a card is dragged past
 // it. A card can be lifted; the lifted one is hidden (its copy follows the finger).
 // Memoized: give it stable children (see the Workout tab) and it only redraws when its own item does.
-const FOLD = LinearTransition.duration(ROUTINE_LIST_MOTION.foldMs);
+// Reanimated drops a slide's last frame, so it must be almost still by then; and its first can come before 0.
+const FOLD = LinearTransition.duration(ROUTINE_LIST_MOTION.foldMs).easing((t) => {
+  'worklet';
+  return 1 - (1 - Math.max(t, 0)) ** 4;
+});
 export const DragItem = memo(function DragItem({
   drag,
   index,
