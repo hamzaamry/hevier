@@ -3,7 +3,7 @@ import { BackHandler, StyleSheet, useWindowDimensions } from 'react-native';
 import { BarlowCondensed_300Light_Italic } from '@expo-google-fonts/barlow-condensed/300Light_Italic';
 import { BarlowCondensed_900Black_Italic } from '@expo-google-fonts/barlow-condensed/900Black_Italic';
 import { useFonts } from 'expo-font';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import Animated, { Easing, interpolate, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
@@ -53,13 +53,16 @@ export default function Recap() {
   const close = useCallback(() => leave(() => router.back()), [leave, router]);
   const start = useCallback(() => leave(() => router.dismissTo('/workout')), [leave, router]);
 
-  useEffect(() => {
-    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
-      close();
-      return true;
-    });
-    return () => sub.remove();
-  }, [close]);
+  // Only while it is the screen in front: a notification can open another one over it.
+  useFocusEffect(
+    useCallback(() => {
+      const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+        close();
+        return true;
+      });
+      return () => sub.remove();
+    }, [close])
+  );
 
   useEffect(() => {
     let left = false;
