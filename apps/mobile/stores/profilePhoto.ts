@@ -13,6 +13,7 @@ import { STORAGE_FOLDERS } from '@/constants/storage';
 
 let photo: string | null = null; // file uri
 let loaded = false;
+let read = false; // until then, "no photo" isn't known
 const listeners = new Set<() => void>();
 
 function set(uri: string | null) {
@@ -25,8 +26,15 @@ function subscribe(l: () => void) {
   if (!loaded) {
     loaded = true;
     getProfilePhoto()
-      .then((file) => file && set(fileOf(file).uri))
-      .catch((e) => console.warn('[photo] load failed', e));
+      .then((file) => {
+        read = true;
+        set(photo ?? (file && fileOf(file).uri));
+      })
+      .catch((e) => {
+        console.warn('[photo] load failed', e);
+        read = true;
+        set(photo);
+      });
   }
   return () => {
     listeners.delete(l);
@@ -35,6 +43,10 @@ function subscribe(l: () => void) {
 
 export function useProfilePhoto(): string | null {
   return useSyncExternalStore(subscribe, () => photo);
+}
+
+export function useProfilePhotoRead(): boolean {
+  return useSyncExternalStore(subscribe, () => read);
 }
 
 function fileOf(name: string) {
