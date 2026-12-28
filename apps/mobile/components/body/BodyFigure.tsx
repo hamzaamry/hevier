@@ -41,7 +41,7 @@ export function volumeView(hard: Map<MuscleGroup, number>): { shades: Map<Muscle
     if (zone > 0) shades.set(muscle, ZONE_COLORS[zone - 1]);
   }
   // Highest zone on top.
-  const legend = ZONES.map((z, i) => ({ color: ZONE_COLORS[i], label: z.label, range: z.range })).reverse();
+  const legend = ZONES.map((z, i) => ({ color: ZONE_COLORS[i], label: z.label })).reverse();
   return { shades, legend };
 }
 

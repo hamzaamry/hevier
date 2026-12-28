@@ -1,14 +1,14 @@
 import { hardSets } from './effort';
 import { between } from '@/lib/stats/stats';
 import { setVolumeKg } from '@/lib/volume';
-import { RADAR_EDGE_SETS, RADAR_RING_STEP, ZONES } from '@/constants/training';
+import { RADAR_EDGE_SETS, RADAR_RING_STEP } from '@/constants/training';
 import { weeksBetween } from '@/lib/date';
 import { RADAR_MUSCLES } from '@/constants/muscles';
 import type { RadarMuscle } from '@/types/muscles';
 import type { PeriodLoad, PeriodSummary, StatSet } from '@/types/stats';
 
 // Statistics → Muscle distribution (Chart): hard sets per week (secondary
-// muscles at half, as the body map) for each muscle on its own axis, on a fixed scale with rings at the zone limits.
+// muscles at half, as the body map) for each muscle on its own axis, on a fixed scale.
 
 
 export function periodLoad(sets: StatSet[], weights: number[], from: Date, to: Date): PeriodLoad {
@@ -24,10 +24,7 @@ export function periodLoad(sets: StatSet[], weights: number[], from: Date, to: D
   return { perWeek, total };
 }
 
-// The zone limits as rings (3 and 4 a week). The outer edge is RADAR_EDGE_SETS,
-// pushed out in RADAR_RING_STEP steps only when a muscle goes past it.
-export const RINGS = ZONES.slice(1).map((z) => z.from);
-
+// The outer edge is RADAR_EDGE_SETS, pushed out in RADAR_RING_STEP steps only when a muscle goes past it.
 export function radarScale(...loads: PeriodLoad[]): number {
   const top = Math.max(0, ...loads.flatMap((l) => Object.values(l.perWeek)));
   return Math.max(RADAR_EDGE_SETS, Math.ceil(top / RADAR_RING_STEP) * RADAR_RING_STEP);
