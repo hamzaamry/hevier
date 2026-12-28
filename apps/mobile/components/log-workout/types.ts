@@ -3,6 +3,12 @@ import type { EditorSet } from '@/types/routine';
 import type { ExerciseType } from '@/types/exercise';
 import type { WorkoutSettings } from '@/types/workoutSettings';
 import type { WeightUnit } from '@/lib/format/weightUnit';
+import type { Climb, SetWin } from '@/types/progress';
+import type { SetFieldKey } from '@/types/setFields';
+import type { ReactNode } from 'react';
+import type { TextStyle, View } from 'react-native';
+import type { SharedValue } from 'react-native-reanimated';
+import type { FireProps } from '@/components/workout/types';
 
 // Props and local types of the Log Workout pieces (components/log-workout/).
 
@@ -21,6 +27,8 @@ export interface ExerciseActions {
   deleteSet: (exerciseKey: string, setKey: string) => void;
   addSet: (exerciseKey: string) => void;
   repsLeftInfo: () => void;
+  // The row the big show's number leaves and falls back into.
+  lift: (row: View | null) => void;
 }
 
 // A set's ▶ stopwatch.
@@ -54,6 +62,12 @@ export interface LogExerciseProps {
   timer: SetTimer | null;
   actions: ExerciseActions;
   hideRest?: boolean; // inside a superset, only its last exercise shows the rest timer
+  // The show of one of its sets, and whether its number is up on the screen.
+  win: SetWin | null;
+  lifting: boolean;
+  // Its set waiting for the tick, which burns if it would be a record; null: another exercise's, or no fire.
+  inHand: string | null;
+  lively: boolean;
 }
 
 export interface SetRowProps {
@@ -65,7 +79,14 @@ export interface SetRowProps {
   previous: EditorSet | undefined;
   perHand: boolean;
   unit?: WeightUnit;
-  medal: boolean;
+  // It beat a record: the row goes blue, with the flame.
+  record: boolean;
+  // Boxes on fire before the tick.
+  burning: { fields: SetFieldKey[]; clip: FireProps['clip'] } | null;
+  // Which way and how much a hit on another row pushes this one: -1 just above, 1 just below, 0.5 the next.
+  push: number;
+  // Shows and sparks on (Live Personal Record Notification, no reduced motion).
+  lively: boolean;
   // ▶ beside a lone TIME box.
   showPlay: boolean;
   timerStartedAt: number | null;
@@ -100,4 +121,69 @@ export interface ExerciseMenuSheetProps {
 export interface RepsLeftInfoSheetProps {
   visible: boolean;
   onDismiss: () => void;
+}
+
+export interface SetShowProps extends Pick<SetRowProps, 'type' | 'set' | 'badge' | 'perHand' | 'unit'> {
+  win: SetWin;
+  lifting: boolean;
+  onLift: ExerciseActions['lift'];
+}
+
+export interface StrikeProps extends Pick<SetRowProps, 'type' | 'set' | 'badge' | 'perHand' | 'unit'> {
+  gain: string;
+  climb: Climb;
+}
+
+export interface FlyingProps {
+  clock: SharedValue<number>;
+  from: number;
+  ms: number;
+  distance: number;
+  label: string;
+}
+
+export interface RecordFireProps extends Pick<SetRowProps, 'set' | 'badge'> {
+  named: string;
+  landing: boolean;
+}
+
+// The row the big number left, and where it was on the page.
+export interface LiftedRow {
+  view: View;
+  x: number;
+  y: number;
+}
+
+export interface HeaviestShowProps {
+  climb: Climb;
+  row: LiftedRow;
+  // Where the row is on the page.
+  measure: (row: View, done: (x: number, y: number) => void) => void;
+  onLanded: () => void;
+  onSkip: () => void;
+}
+
+export interface AfterProps {
+  ms: number;
+  children: ReactNode;
+}
+
+export interface WheelsProps {
+  value: SharedValue<number>;
+  digits: number;
+  decimals: number;
+  size: number;
+  color: string;
+}
+
+export interface WheelProps extends Pick<WheelsProps, 'value' | 'decimals' | 'size'> {
+  place: number;
+  text: TextStyle;
+}
+
+export interface DigitProps {
+  wheel: SharedValue<{ at: number; leading: boolean }>;
+  digit: number;
+  size: number;
+  text: TextStyle;
 }

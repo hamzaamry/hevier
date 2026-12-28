@@ -77,12 +77,30 @@ export const RECAP_MOTION = {
   fadeMs: 200, // and fades out on closing
 };
 
-// components/workout/PrToast.tsx
-export const PR_TOAST_MOTION = {
-  shownMs: 4000, // stays this long before sliding back up
-  hideMs: 220, // slide back up
-  dropSpring: { friction: 6, tension: 90 }, // drops in from above
-  medalSpring: { friction: 4, tension: 120 }, // the medal pops in when the set is ticked
+// components/log-workout/: the show of a set better than last time (Strike), a record (RecordFire)
+// and heavier than ever (HeaviestShow). The fire's own timing is baked: scripts/design/bake-fire.ts.
+export const WIN_MOTION = {
+  growMs: 150, // last time's number grows in its box
+  windUpMs: 110, // before the "+1" leaves
+  flyMs: 210,
+  flyAgainMs: 150, // the next reps
+  hitMs: 130, // a hit with another behind it
+  lastHitMs: 330,
+  settleMs: 300, // the number back into its box
+  flareMs: 700, // a time or distance: only a flare
+  nameAtMs: 220, // the row names the record
+  gatherAtMs: 1000, // the fire runs together over the set number
+  gatherMs: 280,
+  iconMs: 300, // and drops in as the flame
+  liftMs: 300, // the number leaves the row
+  holdMs: 320, // slow motion on the old best
+  pushMs: 860, // runs past it
+  landMs: 450,
+  dropMs: 230, // falls back into the row
+  flashMs: 67, // the row white, when it lands
+  shakeMs: 420,
+  slideMs: 240, // "+1 rep" into PREVIOUS
+  glowMs: 2200, // one breath of the flame's glow
 };
 
 // components/ui/ReorderList.tsx: the dragged row settles into its slot.

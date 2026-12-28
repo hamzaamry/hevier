@@ -2,7 +2,7 @@ import { useEffect, useState, useSyncExternalStore } from 'react';
 
 import { clearActiveWorkout, loadActiveWorkout, saveActiveWorkout } from '@/db/activeWorkout/draft';
 import { startWorkout } from '@/db/activeWorkout/start';
-import { setRecords } from '@/lib/stats/records';
+import { hitCount, setProgress } from '@/lib/workout/progress';
 import { getWorkoutSettings, restOf } from '@/db/workoutSettings';
 import { DEFAULT_WORKOUT_SETTINGS } from '@/constants/defaults';
 import type { WorkoutSettings } from '@/types/workoutSettings';
@@ -12,7 +12,9 @@ import { CLOCK_TICKS } from '@/constants/motion';
 import { secondsSince } from '@/lib/date';
 import { endsSuperset } from '@/lib/workout/supersets';
 import { clock } from '@/lib/format/duration';
-import type { ActiveWorkout, WorkoutSource, PrEvent } from '@/types/workout';
+import type { SetWin } from '@/types/progress';
+import type { ActiveWorkout, WorkoutSource } from '@/types/workout';
+import { perHandOn } from '@/stores/perHand';
 import { weightUnitOf } from '@/stores/weightUnits';
 
 // One shared copy of the workout in progress, for the Log Workout screen and
@@ -170,25 +172,36 @@ function setSetDone(exerciseKey: string, setKey: string, done: boolean, rest: nu
   });
 }
 
+// The show of the set just ticked in Log Workout. Kept here, not in the screen, so it
+// arrives in the same render as the tick.
+let win: SetWin | null = null;
+let wins = 0;
+let combo = 0;
 
-const prListeners = new Set<(pr: PrEvent) => void>();
+export function peekWin() {
+  return win;
+}
 
-export function onPr(listener: (pr: PrEvent) => void) {
-  prListeners.add(listener);
-  return () => {
-    prListeners.delete(listener);
-  };
+export function useWin(): SetWin | null {
+  return useSyncExternalStore(subscribe, peekWin);
+}
+
+export function endWin(id: number) {
+  if (win?.id !== id) return;
+  win = null;
+  emit();
 }
 
 // What ✓ does: ticks (or unticks) the set with the real settings, then the
-// rest timer (none for a workout logged for a past day) and, for a record,
-// the chime and buzz (and the toast when `toast`), if PR alerts are on.
+// rest timer (none for a workout logged for a past day) and, if PR alerts are
+// on, the show of a better set. Outside Log Workout (`show` false) only a
+// record's chime and buzz.
 // `done`: 'toggle' flips it; true only ticks a set still open.
 async function markSet(
   exerciseKey: string,
   setKey: string,
   done: boolean | 'toggle',
-  toast: boolean,
+  show: boolean,
   freshSettings: boolean
 ) {
   await ensureLoaded();
@@ -201,13 +214,18 @@ async function markSet(
   // A superset rests only after its last exercise: the ones before flow into
   // the next one without the timer.
   const rest = current.backdated || !endsSuperset(current.exercises, exerciseKey) ? null : restOf(exercise.restSeconds, settings);
-  if (next && settings.prAlert) {
-    const sets = exercise.sets.map((s) => (s.key === set.key ? { ...s, done: true } : s));
-    const records = setRecords(exercise.type, exercise.bests ?? null, sets, set.key, weightUnitOf(exercise.exerciseId));
-    if (records.length > 0) {
-      if (toast) for (const l of prListeners) l({ name: exercise.name, catalogueId: exercise.catalogueId, records, gym: exercise.recordsGym ?? null });
-      celebratePr();
-    }
+  const progress =
+    next && settings.prAlert
+      ? setProgress(exercise, setKey, perHandOn(exercise.exerciseId), weightUnitOf(exercise.exerciseId))
+      : null;
+  if (!show) {
+    if (progress?.records.length) celebratePr();
+  } else if (progress && (progress.gain || progress.records.length)) {
+    win = { ...progress, id: ++wins, setKey, combo };
+    combo += progress.records.length ? 1 : hitCount(progress.gain?.climb ?? null);
+  } else {
+    win = null;
+    if (next) combo = 0;
   }
   setSetDone(exerciseKey, setKey, next, rest);
 }
@@ -218,7 +236,7 @@ export function toggleSetDone(exerciseKey: string, setKey: string) {
 }
 
 // Complete Set in the notification: settings read again, as the app may
-// have been closed since they changed. The toast is only in the app.
+// have been closed since they changed.
 export function completeSet(exerciseKey: string, setKey: string) {
   return markSet(exerciseKey, setKey, true, false, true);
 }
@@ -277,6 +295,7 @@ export async function beginWorkout(source: WorkoutSource, day?: Date) {
   // Writes still queued for the old workout must not land on the new one.
   await writes;
   current = await startWorkout(source, new Date(), day);
+  combo = 0;
   loaded = true;
   emit();
 }

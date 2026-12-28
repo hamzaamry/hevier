@@ -1,5 +1,9 @@
 import { StyleSheet } from 'react-native';
 import { LOG_WORKOUT_SIZES, ROUTINE_EDITOR_SIZES } from '@/constants/sizes';
+import { SET_FIELDS } from '@/constants/setFields';
+import type { ExerciseType } from '@/types/exercise';
+import type { SetFieldKey } from '@/types/setFields';
+import { slotsOf } from './fields';
 import type { SetTableLayout } from './types';
 
 // The columns of a set table, in dp from the screen edge. Log Workout's
@@ -40,4 +44,11 @@ export const SET_COLUMNS = { log: LOG, editor: EDITOR };
 export function valueColumn(layout: SetTableLayout, index: number, count: number) {
   const c = SET_COLUMNS[layout];
   return index === 0 ? c.middle : count === 1 ? c.wide : c.right;
+}
+
+// The middle of a value box in Log Workout, in dp from the screen edge.
+export function boxCenter(type: ExerciseType, field: SetFieldKey): number {
+  const fields = SET_FIELDS[type];
+  const { left, width } = StyleSheet.flatten(valueColumn('log', slotsOf(fields).findIndex((f) => f?.field === field), fields.length));
+  return Number(left) + Number(width) / 2;
 }

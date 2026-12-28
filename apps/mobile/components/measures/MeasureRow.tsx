@@ -104,7 +104,7 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.separator,
   },
   checkDone: {
-    backgroundColor: COLORS.done,
+    backgroundColor: COLORS.primary,
   },
   header: {
     height: BODY_SIZES.stepButtonHeight,

@@ -1,8 +1,5 @@
 import { parseClock, parseNumber } from '@/lib/format/setFormat';
-import { clock } from '@/lib/format/duration';
 import { RECORD_LABELS } from '@/constants/labels';
-import { round2 } from '@/lib/format/weight';
-import { shownWeight, unitSuffix, type WeightUnit } from '@/lib/format/weightUnit';
 import type { ActiveSet } from '@/types/workout';
 import type { ExerciseType } from '@/types/exercise';
 import type { Bests, HistorySet, Measures, RecordKind, SetRecord, WorkoutRecord } from '@/types/records';
@@ -10,7 +7,7 @@ import { setVolumeKg } from '@/lib/volume';
 
 // Personal records while logging:
 // a completed set that beats the exercise's history, and every set completed
-// before it in this workout, gets a medal and a toast ("Best 1RM - 106.67 kg").
+// before it in this workout, gets a flame and its show (lib/workout/progress.ts).
 // Warm-up sets never set a record and never raise the bar.
 
 // Estimated one-rep max (Epley), 106.67 for 80kg x 10.
@@ -62,20 +59,18 @@ function raise(bests: Bests, m: Measures) {
   }
 }
 
-// Which records each exercise type can set, in the order the toast lists them.
+// More than rounding noise: the estimated 1RM of 20 kg x 14 comes out a hair above 27.5 kg x 2.
+function beats(value: number, best: number) {
+  return value - best > 1e-6;
+}
+
+// Which records each exercise type can set, in the order the row names them.
 const KINDS: Record<ExerciseType, RecordKind[]> = {
   weight_reps: ['weight', 'oneRm', 'volume'],
   reps_only: ['reps'],
   duration: ['duration'],
   distance_duration: ['distance'],
 };
-
-function valueLabel(kind: RecordKind, n: number, unit: WeightUnit) {
-  if (kind === 'reps') return String(n);
-  if (kind === 'duration') return clock(n);
-  if (kind === 'distance') return `${round2(n)} km`;
-  return `${shownWeight(n, false, unit)} ${unitSuffix(unit)}`;
-}
 
 function measureSet(s: ActiveSet): Measures {
   return measure(parseNumber(s.weight), parseNumber(s.reps), parseClock(s.time), parseNumber(s.km));
@@ -87,8 +82,7 @@ export function setRecords(
   type: ExerciseType,
   history: Bests | null,
   sets: ActiveSet[],
-  setKey: string,
-  unit: WeightUnit = 'kg'
+  setKey: string
 ): SetRecord[] {
   if (!history) return [];
   const index = sets.findIndex((s) => s.key === setKey);
@@ -102,8 +96,8 @@ export function setRecords(
     const value = m[kind];
     const best = bar[FIELD[kind]];
     // A record needs something to beat: no history of this measure, no record.
-    if (value === undefined || best === null || value <= best) continue;
-    records.push({ kind, label: RECORD_LABELS[kind], value: valueLabel(kind, value, unit) });
+    if (value === undefined || best === null || !beats(value, best)) continue;
+    records.push({ kind, label: RECORD_LABELS[kind], value, best });
   }
   return records;
 }
@@ -115,7 +109,7 @@ export function workoutRecordCounts(sets: HistorySet[]): Map<string, number> {
   return workoutRecords(sets).counts;
 }
 
-// The same, plus which sets beat a record (the medals on the workout page)
+// The same, plus which sets beat a record (the flames on the workout page)
 // and each workout's records (the posters after Save).
 export function workoutRecords(sets: HistorySet[]): {
   counts: Map<string, number>;
@@ -148,7 +142,7 @@ export function workoutRecords(sets: HistorySet[]): {
       if (history) {
         for (const kind of KINDS[type]) {
           const best = bar[FIELD[kind]];
-          if (m[kind] !== undefined && best !== null && m[kind]! > best) {
+          if (m[kind] !== undefined && best !== null && beats(m[kind]!, best)) {
             broken.add(kind);
             recordSets[k] = true;
           }

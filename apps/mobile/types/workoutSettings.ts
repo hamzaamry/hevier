@@ -6,7 +6,7 @@ export interface WorkoutSettings {
   keepAwake: boolean; // the screen stays on in Log Workout
   repsLeft: boolean; // the "Reps left?" row after the last set
   inlineTimer: boolean; // ▶ on timed sets
-  prAlert: boolean; // the PR toast, chime and buzz when a set beats a record
+  prAlert: boolean; // the show, sounds and buzz of a set better than last time
 }
 
 // Workout Settings: a setting with its toggle and what it does.

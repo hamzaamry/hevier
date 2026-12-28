@@ -6,7 +6,7 @@ import { fakeDb, freshDb, raw } from '@/db/testDb';
 vi.mock('@/db/client', () => ({ getDb: async () => fakeDb }));
 vi.mock('expo-crypto', () => ({ randomUUID: () => 'id' }));
 
-const { getExerciseBests, getExerciseBestsFor, getRecordsGymFor } = await import('./bests');
+const { getExerciseBests, getExerciseBestsFor } = await import('./bests');
 
 // A cable exercise (records per gym) and a barbell one (records everywhere).
 function workout(id: string, day: string, weightLp: number, gymId: string | null = null) {
@@ -61,12 +61,5 @@ describe('bests per gym', () => {
     workout('w3', '2026-11-02', 85, 'A'); // a visit to A while at B
     expect((await getExerciseBests('lp', on(11, 12)))?.weightKg).toBe(85);
     expect((await getExerciseBests('lp', on(11, 5)))?.weightKg).toBe(90); // at B: the visit doesn't count
-  });
-
-  it('getRecordsGymFor: empty map without changes; cable → gym name; barbell absent', async () => {
-    workout('w1', '2026-10-01', 100);
-    expect((await getRecordsGymFor(['lp', 'bp'], on(11, 5))).size).toBe(0);
-    gyms(['2026-10-30', 'A']);
-    expect([...(await getRecordsGymFor(['lp', 'bp'], on(11, 5)))]).toEqual([['lp', 'Gym A']]);
   });
 });

@@ -44,8 +44,9 @@ vi.mock('@/db/workoutSettings', () => {
     restOf: (rest: number | null, s: WorkoutSettings) => rest ?? s.defaultRestSeconds,
   };
 });
-vi.mock('@/lib/stats/records', () => ({
-  setRecords: () => (db.records ? [{ kind: 'weight' }] : []),
+vi.mock('@/lib/workout/progress', () => ({
+  setProgress: () => ({ gain: null, records: db.records ? [{ kind: 'weight' }] : [] }),
+  hitCount: () => 1,
 }));
 vi.mock('@/lib/prFeedback', () => ({
   celebratePr: () => {
@@ -53,8 +54,8 @@ vi.mock('@/lib/prFeedback', () => ({
   },
 }));
 vi.mock('@/lib/workoutMedia', () => ({ deleteMediaFiles: () => {} }));
-// The PR toast asks for the exercise's weight unit (stores/weightUnits.ts): kg here.
 vi.mock('@/stores/weightUnits', () => ({ weightUnitOf: () => 'kg' }));
+vi.mock('@/stores/perHand', () => ({ perHandOn: () => false }));
 
 function workout(over: Partial<ActiveWorkout> = {}): ActiveWorkout {
   return {
@@ -161,18 +162,33 @@ describe('activeWorkoutStore', () => {
     expect(s.peekActiveWorkout()!.restEndsAt).toBeNull();
   });
 
-  it('a record celebrates (and toasts) only with PR alerts on', async () => {
+  it('Complete Set in the notification: a record buzzes, only with PR alerts on', async () => {
     let s = await store();
     db.records = 1;
-    const toasts: string[] = [];
-    s.onPr((pr) => toasts.push(pr.name));
-    await s.toggleSetDone('e1', 's1');
+    await s.completeSet('e1', 's1');
     expect(db.celebrated).toBe(1);
-    expect(toasts).toEqual(['Squat']);
     s = await store();
     db.records = 1;
     db.settings = { defaultRestSeconds: null, keepAwake: false, repsLeft: true, inlineTimer: true, prAlert: false };
+    await s.completeSet('e1', 's1');
+    expect(db.celebrated).toBe(0);
+  });
+
+  it('✓ on a better set starts its show, each a note higher; a plain ✓ or unticking ends it', async () => {
+    const s = await store();
+    db.records = 1;
     await s.toggleSetDone('e1', 's1');
+    expect(s.peekWin()).toMatchObject({ setKey: 's1', combo: 0 });
+    await s.toggleSetDone('e1', 's2');
+    expect(s.peekWin()).toMatchObject({ setKey: 's2', combo: 1 });
+    // The first show ending late doesn't end the second.
+    s.endWin(s.peekWin()!.id - 1);
+    expect(s.peekWin()).not.toBeNull();
+    await s.toggleSetDone('e1', 's2');
+    expect(s.peekWin()).toBeNull();
+    db.records = 0;
+    await s.toggleSetDone('e1', 's2');
+    expect(s.peekWin()).toBeNull();
     expect(db.celebrated).toBe(0);
   });
 

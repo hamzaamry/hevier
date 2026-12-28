@@ -15,8 +15,3 @@ export function selectSetsOfExercises(idCount: number): string {
   JOIN exercises e ON e.id = we.exercise_id
   WHERE we.exercise_id IN (${marks(idCount)})`;
 }
-
-// The equipment of some exercises; one ? per id.
-export function selectEquipmentOf(idCount: number): string {
-  return `SELECT id, equipment FROM exercises WHERE id IN (${marks(idCount)})`;
-}

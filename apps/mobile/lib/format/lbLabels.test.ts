@@ -4,6 +4,7 @@ import { KG_PER_LB } from '@/constants/weight';
 import { previousLabel, setValue, weightBoxText } from '@/lib/format/setFormat';
 import { formatTick, formatValue, metricsFor, personalRecords, setLabel } from '@/lib/stats/exerciseMetrics';
 import { epley1RM, setRecords } from '@/lib/stats/records';
+import { recordGain } from '@/lib/workout/progress';
 import { notificationContent } from '@/lib/workoutNotification';
 import type { ExerciseSession } from '@/types/exercise';
 import type { Bests } from '@/types/records';
@@ -81,13 +82,11 @@ describe("the exercise page's chart and records in pounds", () => {
   });
 });
 
-describe('the PR toast in pounds', () => {
-  it('labels the new records in lb', () => {
+describe('a live record in pounds', () => {
+  it('says how much it went up in lb', () => {
     const bests: Bests = { weightKg: 150, oneRmKg: epley1RM(150, 8), volumeKg: 1200, reps: 8, durationSeconds: null, distanceKm: null };
-    const s = { key: 'k', setType: 'normal' as const, weight: String(KG_420), reps: '9', km: '', time: '', done: true };
-    const labels = setRecords('weight_reps', bests, [s], 'k', 'lb').map((r) => r.value);
-    expect(labels[0]).toBe('420 lb');
-    expect(labels.every((v) => v.endsWith(' lb'))).toBe(true);
+    const s = { key: 'k', setType: 'normal' as const, weight: String(KG_420), reps: '1', km: '', time: '', done: true };
+    expect(setRecords('weight_reps', bests, [s], 'k').map((r) => recordGain(r, false, 'lb'))).toEqual(['+89.31 lb', '+1.12 lb']);
   });
 });
 

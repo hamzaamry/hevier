@@ -76,7 +76,7 @@ export interface StatProps {
   size?: StatSize;
   // Blue value (the Duration you can tap).
   blue?: boolean;
-  // Drawn before the value (the records medal).
+  // Drawn before the value (the records flame).
   icon?: ReactNode;
   onPress?: () => void;
   // Its width in the row.

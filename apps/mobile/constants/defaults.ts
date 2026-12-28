@@ -11,7 +11,7 @@ export const DEFAULT_WORKOUT_SETTINGS: WorkoutSettings = {
   keepAwake: false, // the screen may sleep in Log Workout
   repsLeft: true, // ask "Reps left?" after the last set
   inlineTimer: true, // ▶ on timed sets
-  prAlert: true, // toast, chime and buzz on a new record
+  prAlert: true, // the show of a better set
 };
 
 // The period and metric each chart opens on (labels from lib/training/periods.ts PERIODS

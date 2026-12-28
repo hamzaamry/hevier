@@ -288,7 +288,7 @@ describe('active workout', () => {
     expect(rows('SELECT end_time FROM workouts WHERE id = ?', [id])).toEqual([{ end_time: '2026-10-14T18:50:00.000Z' }]);
   });
 
-  it('starts with each exercise\'s bests from the history, for the PR medals', async () => {
+  it('starts with each exercise\'s bests from the history, for the records', async () => {
     raw.exec(`
       INSERT INTO workouts (id, title, start_time) VALUES ('w1', 'LOWER A', '2026-10-01T18:00:00Z');
       INSERT INTO workout_exercises (id, workout_id, exercise_id, order_index) VALUES ('we1', 'w1', 'squat', 0);

@@ -1,6 +1,7 @@
 import { unitSwitchFor } from '@/stores/weightUnits';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
+import Animated, { useAnimatedStyle, useReducedMotion } from 'react-native-reanimated';
 import { Stack, useFocusEffect, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Plus } from 'phosphor-react-native/src/icons/Plus';
@@ -8,22 +9,26 @@ import { Plus } from 'phosphor-react-native/src/icons/Plus';
 import {
   adjustRest,
   discardActiveWorkout,
-  onPr,
+  endWin,
   peekActiveWorkout,
+  peekWin,
   reloadWorkoutSettings,
   stopSetTimer,
   toggleSetDone,
   useActiveWorkout,
   useUntil,
+  useWin,
 } from '@/stores/activeWorkoutStore';
 import { ClockSheet } from '@/components/workout/ClockSheet';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { DurationSheet } from '@/components/workout/DurationSheet';
-import { PrToast } from '@/components/workout/PrToast';
 import { ReorderExercises } from '@/components/workout/ReorderExercises';
 import { useKeyboardHeight } from '@/hooks/useKeyboardHeight';
 import { ExerciseMenuSheet } from '@/components/log-workout/ExerciseMenuSheet';
+import { HeaviestShow } from '@/components/log-workout/HeaviestShow';
 import { LogExercise } from '@/components/log-workout/LogExercise';
+import { page } from '@/components/log-workout/stage';
+import { useWinFeel } from '@/components/log-workout/useWinFeel';
 import { SupersetBlocks } from '@/components/workout/SupersetBlocks';
 import { LogHeader } from '@/components/log-workout/LogHeader';
 import { RepsLeftInfoSheet } from '@/components/log-workout/RepsLeftInfoSheet';
@@ -39,7 +44,7 @@ import {
   updateExercise,
   updateSet,
 } from '@/components/log-workout/workoutOps';
-import type { ExerciseActions } from '@/components/log-workout/types';
+import type { ExerciseActions, LiftedRow } from '@/components/log-workout/types';
 import { RestTimerSheet } from '@/components/set-table/RestTimerSheet';
 import { SupersetPickerSheet } from '@/components/set-table/SupersetMenu';
 import { SetTypeSheet } from '@/components/set-table/SetTypeSheet';
@@ -54,7 +59,10 @@ import { KEEP_AWAKE_TAGS } from '@/constants/storage';
 import { restOf } from '@/db/workoutSettings';
 import { useKeepAwake } from '@/hooks/useKeepAwake';
 import { hasCompletedSets, workoutStats } from '@/lib/workout/activeWorkout';
-import type { PrToastData } from '@/types/records';
+import { setInHand } from '@/lib/workout/progress';
+import { loadWinSounds } from '@/lib/prFeedback';
+import { openSheets } from '@/modules/pixel-fire';
+import { FIRE_CLIPS } from '@/constants/fireClips';
 import type { WorkoutSettings } from '@/types/workoutSettings';
 
 // Log Workout: the workout in progress. It is a
@@ -75,7 +83,6 @@ export default function LogWorkout() {
   const [dialog, setDialog] = useState<'discard' | 'empty' | null>(null);
   const [durationOpen, setDurationOpen] = useState(false);
   const [clockOpen, setClockOpen] = useState(false);
-  const [prToast, setPrToast] = useState<PrToastData | null>(null);
   const [reordering, setReordering] = useState(false);
   // Finish already tapped: a second tap would open Save Workout twice.
   const leaving = useRef(false);
@@ -90,8 +97,34 @@ export default function LogWorkout() {
   );
   useKeepAwake(settings.keepAwake, KEEP_AWAKE_TAGS.logWorkout);
 
-  // A record on ✓ or on a ▶ stopwatch's ■ (the store decides, PR alerts on).
-  useEffect(() => onPr((pr) => setPrToast({ id: Date.now(), ...pr })), []);
+  // The show of a better set, on ✓ or on a ▶ stopwatch's ■ (the store decides, PR alerts on).
+  const win = useWin();
+  const still = useReducedMotion();
+  const show = still ? null : win;
+  useWinFeel(win, still);
+  // Heavier than ever: the number is up on the screen until it lands back in this row.
+  const [landed, setLanded] = useState<number | null>(null);
+  const [liftedRow, setLiftedRow] = useState<LiftedRow | null>(null);
+  const lifting = !!show?.heaviest && landed !== show.id;
+  const root = useRef<View>(null);
+  const scrollY = useRef(0);
+  // Where a row is on the page, without the page's own moves. If it can't tell, the big show is over.
+  const measure = useCallback((row: View, done: (x: number, y: number) => void) => {
+    const giveUp = () => setLanded(peekWin()?.id ?? null);
+    if (!root.current) return giveUp();
+    // measureLayout leaves the scrolling out.
+    row.measureLayout(root.current, (x, y) => done(x, y - scrollY.current), giveUp);
+  }, []);
+  const [edited, setEdited] = useState<string | null>(null);
+  const cam = useAnimatedStyle(() => ({
+    transform: [{ translateX: page.x.get() }, { translateY: page.y.get() }, { scale: page.scale.get() }],
+  }));
+  const winId = win?.id;
+  useEffect(() => () => (winId === undefined ? undefined : endWin(winId)), [winId]);
+  useEffect(() => {
+    openSheets(Object.values(FIRE_CLIPS).map((c) => c.sheet));
+    loadWinSounds();
+  }, []);
 
   // Rows call these with their keys; the same functions on every render, so
   // typing in one set redraws only that set's exercise and row.
@@ -102,7 +135,10 @@ export default function LogWorkout() {
       open: (exerciseId) => router.push(`/exercises/${exerciseId}`),
       menu: setExerciseMenu,
       setMenu: (exercise, set) => setSetMenu({ exercise, set }),
-      setChange: updateSet,
+      setChange: (exerciseKey, setKey, change) => {
+        setEdited(setKey);
+        updateSet(exerciseKey, setKey, change);
+      },
       toggleDone: (exerciseKey, setKey) =>
         toggleSetDone(exerciseKey, setKey).catch((e) => console.warn('[logWorkout] ✓ failed', e)),
       play: playSet,
@@ -110,8 +146,9 @@ export default function LogWorkout() {
       deleteSet: removeSet,
       addSet,
       repsLeftInfo: () => setRepsLeftInfo(true),
+      lift: (view) => (view ? measure(view, (x, y) => setLiftedRow({ view, x, y })) : setLiftedRow(null)),
     }),
-    [router]
+    [router, measure]
   );
   const openDuration = useCallback(() => setDurationOpen(true), []);
 
@@ -124,6 +161,8 @@ export default function LogWorkout() {
   const done = workoutStats(workout).sets;
   const totalSets = workout.exercises.reduce((n, e) => n + e.sets.length, 0);
   const setTimer = workout.setTimer ?? null;
+  const inHand = setInHand(workout.exercises, edited);
+  const lively = settings.prAlert && !still;
 
   // Finish opens Save Workout, which saves it (app/save-workout.tsx).
   function finish() {
@@ -142,67 +181,89 @@ export default function LogWorkout() {
     setMenu && workout.exercises.find((e) => e.key === setMenu.exercise)?.sets.find((s) => s.key === setMenu.set);
 
   return (
-    <Screen style={{ paddingBottom: keyboard }}>
+    <Screen>
       <Stack.Screen options={{ headerShown: false }} />
-      <LogHeader
-        workout={workout}
-        progress={totalSets ? done / totalSets : 0}
-        onBack={() => router.back()}
-        onClock={() => setClockOpen(true)}
-        onFinish={finish}
-      />
+      <Animated.View ref={root} collapsable={false} style={[styles.page, { paddingBottom: keyboard }, cam]}>
+        <LogHeader
+          workout={workout}
+          progress={totalSets ? done / totalSets : 0}
+          onBack={() => router.back()}
+          onClock={() => setClockOpen(true)}
+          onFinish={finish}
+        />
 
-      {/* Duration · Volume · Sets stay pinned under the header while the exercises scroll. */}
-      <WorkoutStatsRow workout={workout} onDuration={openDuration} />
-      <Divider />
+        {/* Duration · Volume · Sets stay pinned under the header while the exercises scroll. */}
+        <WorkoutStatsRow workout={workout} onDuration={openDuration} />
+        <Divider />
 
-      <ScrollView contentContainerStyle={{ paddingBottom: resting ? 120 : 48 }} keyboardShouldPersistTaps="handled">
-        <SupersetBlocks
-          exercises={workout.exercises}
-          keyOf={(e) => e.key}
-          renderExercise={(exercise, hideRest) => (
-            <LogExercise
-              hideRest={hideRest}
-              exercise={exercise}
-              settings={settings}
-              // Only the exercise whose set is counting down gets the ▶ timer.
-              timer={setTimer && exercise.sets.some((s) => s.key === setTimer.setKey) ? setTimer : null}
-              actions={actions}
+        <ScrollView
+          contentContainerStyle={{ paddingBottom: resting ? 120 : 48 }}
+          keyboardShouldPersistTaps="handled"
+          onScroll={(e) => {
+            scrollY.current = e.nativeEvent.contentOffset.y;
+          }}
+          scrollEventThrottle={16}>
+          <SupersetBlocks
+            exercises={workout.exercises}
+            keyOf={(e) => e.key}
+            renderExercise={(exercise, hideRest) => (
+              <LogExercise
+                hideRest={hideRest}
+                exercise={exercise}
+                settings={settings}
+                // Only the exercise whose set is counting down gets the ▶ timer.
+                timer={setTimer && exercise.sets.some((s) => s.key === setTimer.setKey) ? setTimer : null}
+                actions={actions}
+                win={show && exercise.sets.some((s) => s.key === show.setKey) ? show : null}
+                lifting={lifting && exercise.sets.some((s) => s.key === show?.setKey)}
+                inHand={exercise.sets.some((s) => s.key === inHand) ? inHand : null}
+                lively={lively}
+              />
+            )}
+          />
+
+          <Button
+            label="Add Exercise"
+            size="compact"
+            icon={<Plus size={ICON_SIZES.lg} color={COLORS.text} />}
+            style={styles.addExercise}
+            onPress={() => router.push('/add-exercise')}
+          />
+          <View style={styles.bottomRow}>
+            <Button
+              label="Settings"
+              variant="secondary"
+              size="compact"
+              style={styles.settings}
+              onPress={() => router.push('/workout-settings')}
             />
-          )}
-        />
+            <Button
+              label="Discard Workout"
+              variant="secondary"
+              size="compact"
+              danger
+              style={styles.discardButton}
+              onPress={() => setDialog('discard')}
+            />
+          </View>
+        </ScrollView>
 
-        <Button
-          label="Add Exercise"
-          size="compact"
-          icon={<Plus size={ICON_SIZES.lg} color={COLORS.text} />}
-          style={styles.addExercise}
-          onPress={() => router.push('/add-exercise')}
-        />
-        <View style={styles.bottomRow}>
-          <Button
-            label="Settings"
-            variant="secondary"
-            size="compact"
-            style={styles.settings}
-            onPress={() => router.push('/workout-settings')}
-          />
-          <Button
-            label="Discard Workout"
-            variant="secondary"
-            size="compact"
-            danger
-            style={styles.discardButton}
-            onPress={() => setDialog('discard')}
-          />
-        </View>
-      </ScrollView>
+        {resting && (
+          <RestBar restEndsAt={workout.restEndsAt} restTotal={workout.restTotal} insetBottom={insets.bottom} onAdjust={adjustRest} />
+        )}
 
-      {resting && (
-        <RestBar restEndsAt={workout.restEndsAt} restTotal={workout.restTotal} insetBottom={insets.bottom} onAdjust={adjustRest} />
+      </Animated.View>
+
+      {lifting && show?.heaviest && liftedRow && (
+        <HeaviestShow
+          key={show.id}
+          climb={show.heaviest}
+          row={liftedRow}
+          measure={measure}
+          onLanded={() => setLanded(show.id)}
+          onSkip={() => endWin(show.id)}
+        />
       )}
-
-      <PrToast toast={prToast} onDone={() => setPrToast(null)} />
 
       <ClockSheet visible={clockOpen} onDismiss={() => setClockOpen(false)} />
 
@@ -280,6 +341,9 @@ export default function LogWorkout() {
 }
 
 const styles = StyleSheet.create({
+  page: {
+    flex: 1,
+  },
   addExercise: {
     marginTop: SPACE.lg,
     marginHorizontal: LAYOUT.screenMargin,

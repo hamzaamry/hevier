@@ -238,14 +238,17 @@ export const PERIOD_NAV_SIZES = {
   rowHeight: 48,
 };
 
-// components/workout/PrToast.tsx
-export const PR_TOAST_SIZES = {
-  exerciseThumb: 44,
-  toastLeft: 32,
-  toastRight: 32,
-  toastMinHeight: 59.5,
-  closeRight: -14,
-  closeBottom: -11,
+// components/log-workout/: a better set's show.
+export const WIN_SIZES = {
+  number: 44, // the number knocked up over its box
+  flying: 26, // the "+1"
+  knock: 6, // the rows around a hit
+  landKnock: 9, // and around the big one landing
+  shakeX: 3,
+  shakeY: 7,
+  heaviestMax: 150, // the number that fills the screen
+  heaviestAt: 0.42, // how far down the screen
+  fireOverlap: 2, // how far the fire reaches into the row
 };
 
 // components/ui/RoundedSheet.tsx
@@ -401,7 +404,7 @@ export const STATISTICS_SIZES = {
   liftBar: 19,
   liftHeight: 66, // the biggest change
   liftThumb: 24,
-  medal: 16,
+  flame: 16,
 } as const;
 
 // components/ui/SwipeToDelete.tsx

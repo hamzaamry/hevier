@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { Medal } from '@/components/workout/PrToast';
+import { Flame } from '@/components/workout/Flame';
 import { COLORS, LINE_HEIGHTS, STATS_COLORS, TYPE } from '@/constants/theme';
 import { RADIUS, SPACE } from '@/constants/layout';
 import { STATISTICS_SIZES } from '@/constants/sizes';
@@ -15,7 +15,7 @@ import { useAppUnit } from '@/stores/weightUnits';
 import { STATS_STYLES } from './styles';
 import type { MonthCalendarProps } from './types';
 
-// The month's days, a medal on those with a record. Tap one to read it.
+// The month's days, a flame on those with a record. Tap one to read it.
 export function MonthCalendar({ year, month, days }: MonthCalendarProps) {
   const unit = useAppUnit();
   const trained = [...days.keys()].sort((a, b) => b - a);
@@ -65,8 +65,8 @@ export function MonthCalendar({ year, month, days }: MonthCalendarProps) {
                   </Text>
                   {d === day && <View style={styles.ring} />}
                   {done.records > 0 && (
-                    <View style={styles.medal}>
-                      <Medal size={STATISTICS_SIZES.medal} />
+                    <View style={styles.flame}>
+                      <Flame size={STATISTICS_SIZES.flame} onBlue />
                     </View>
                   )}
                 </View>
@@ -127,7 +127,7 @@ const styles = StyleSheet.create({
     borderRadius: RADIUS.round,
     borderColor: COLORS.text,
   },
-  medal: {
+  flame: {
     position: 'absolute',
     right: -SPACE.sm,
     top: -SPACE.xs,

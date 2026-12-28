@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
 
-import { Medal } from '@/components/workout/PrToast';
+import { Flame } from '@/components/workout/Flame';
 import { ExerciseRow } from './ExerciseRow';
 import { COLORS } from '@/constants/theme';
 import { SPACE } from '@/constants/layout';
@@ -16,7 +16,7 @@ export function HeaviestList({ lifts, month, gymOf }: HeaviestListProps) {
   return (
     <View>
       <View style={styles.titleRow}>
-        <Medal size={ICON_SIZES.sm} />
+        <Flame size={ICON_SIZES.sm} />
         <Text style={STATS_STYLES.title} accessibilityRole="header">
           New heaviest weights
         </Text>

@@ -62,7 +62,7 @@ export default function WorkoutSettingsScreen() {
         />
         <ToggleRow
           title="Live Personal Record Notification"
-          description="When enabled, it'll notify you when you achieve a Personal Record upon checking the set."
+          description="When enabled, a set that beats last time or sets a Personal Record burns when you check it."
           value={settings.prAlert}
           onChange={(prAlert) => change({ prAlert })}
         />

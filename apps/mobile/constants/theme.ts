@@ -6,7 +6,7 @@ export const COLORS = {
   black: '#000000', // shadows, see-through overlays (with withAlpha)
   white: '#FFFFFF', // white shapes that aren't text: toggle knob, picture backgrounds, icon strokes
   surface: '#1C1C1E', // cards, inner-page headers, icon circles
-  raised: '#2C2C2E', // things that sit on a surface: PR toast, buttons inside the workout pill
+  raised: '#2C2C2E', // things that sit on a surface: buttons inside the workout pill
   primary: '#008CFF', // buttons, active tab, links
   glassEdge: 'rgba(255, 255, 255, 0.18)', // rim of the floating tab bar and workout pill
   glassLens: 'rgba(0, 140, 255, 0.5)', // blue glass over the open tab
@@ -19,8 +19,7 @@ export const COLORS = {
   warmup: '#F5A623', // warm-up sets (W)
   caution: '#F5A623', // warnings, "partly recovered"
   success: '#34C759', // a rise in a stat, "likely ready"
-  done: '#56BE23', // a ticked set, the running-workout dot
-  doneRow: '#163108', // background of a ticked set row
+  doneRow: '#06213C', // background of a ticked set row
   sheet: '#161618', // bottom sheet background
   separator: '#2C2C2E', // lines between rows, under a scrolled header; dialog buttons; progress track
   track: '#3A3A3C', // empty part of a bar, radar web, chart axes, small grey buttons on a card
@@ -59,11 +58,10 @@ export const STATS_COLORS = {
   recovery: { ready: COLORS.primary, recovering: '#9CCBFA', fatigued: '#33363B' },
 };
 
-// Personal-record medal and toast.
-export const PR_COLORS = {
-  gold: '#E9A90B', // the record line in the toast
-  medal: '#F6D000',
-  ribbon: '#F1B314',
+// The flame of a record: outside, middle, core. White on a blue row, blue on black.
+export const FLAME_COLORS = {
+  onBlack: [COLORS.primary, '#92CCFF', COLORS.white],
+  onBlue: [COLORS.white, '#92CCFF', COLORS.primary],
 };
 
 // Equipment filter icons: dark glyphs on a light disc.

@@ -14,9 +14,3 @@ export interface ExerciseSetRow {
   start_time: string;
   gym_id: string | null;
 }
-
-// selectEquipmentOf
-export interface EquipmentRow {
-  id: string;
-  equipment: string | null;
-}

@@ -2,7 +2,7 @@ import { memo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { ExerciseThumb } from '@/components/exercises/ExerciseThumb';
-import { Medal } from '@/components/workout/PrToast';
+import { Flame } from '@/components/workout/Flame';
 import { usePerHand } from '@/stores/perHand';
 import { setBadges, setValue } from '@/lib/format/setFormat';
 import { SetBadge } from '@/components/set-table/SetBadge';
@@ -14,7 +14,7 @@ import type { WorkoutExerciseBlockProps } from './types';
 import { useWeightUnit } from '@/stores/weightUnits';
 
 // One exercise of a saved workout, as on the routine page, with its sets in a
-// striped table; sets that beat a record get a medal.
+// striped table; sets that beat a record get a flame.
 // Memoized: the menu sheet opening doesn't redraw every set table.
 export const WorkoutExerciseBlock = memo(function WorkoutExerciseBlock({ exercise, onOpen }: WorkoutExerciseBlockProps) {
   const badges = setBadges(exercise.sets.map((s) => s.setType));
@@ -39,7 +39,7 @@ export const WorkoutExerciseBlock = memo(function WorkoutExerciseBlock({ exercis
         <View key={i} style={[styles.setRow, i % 2 === 0 && styles.striped]}>
           <SetBadge setType={set.setType} label={badges[i]} style={styles.setCell} />
           <Text style={styles.value}>{setValue(exercise.type, set, perHand, unit)}</Text>
-          {set.record && <Medal size={ICON_SIZES.md} />}
+          {set.record && <Flame size={ICON_SIZES.md} />}
         </View>
       ))}
     </View>
