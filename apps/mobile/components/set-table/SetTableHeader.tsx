@@ -17,12 +17,7 @@ export const SetTableHeader = memo(function SetTableHeader({ fields, perHand, un
     <View style={[styles.header, style]}>
       <Text style={[styles.cell, c.set]}>SET</Text>
       <Text style={[styles.cell, c.previous]}>PREVIOUS</Text>
-      {slotsOf(fields).map((f, i) => (
-        <View key={i} style={[valueColumn(layout, i, fields.length), styles.label]}>
-          {f?.field === 'weight' && <Barbell size={ICON_SIZES.xs} color={COLORS.textSecondary} style={styles.unitIcon} />}
-          <Text style={styles.cell}>{f?.field === 'weight' ? weightColumnLabel(perHand, unit) : f?.label}</Text>
-        </View>
-      ))}
+      <SetTableLabels fields={fields} perHand={perHand} unit={unit} layout={layout} />
       {layout === 'log' && (
         <View style={[c.check, styles.label]}>
           <Check size={ICON_SIZES.md} color={COLORS.textSecondary} />
@@ -31,6 +26,16 @@ export const SetTableHeader = memo(function SetTableHeader({ fields, perHand, un
     </View>
   );
 });
+
+// KG  REPS alone, for a superset's round.
+export function SetTableLabels({ fields, perHand, unit = 'kg', layout }: Omit<SetTableHeaderProps, 'style'>) {
+  return slotsOf(fields).map((f, i) => (
+    <View key={i} style={[valueColumn(layout, i, fields.length), styles.label]}>
+      {f?.field === 'weight' && <Barbell size={ICON_SIZES.xs} color={COLORS.textSecondary} style={styles.unitIcon} />}
+      <Text style={styles.cell}>{f?.field === 'weight' ? weightColumnLabel(perHand, unit) : f?.label}</Text>
+    </View>
+  ));
+}
 
 const styles = StyleSheet.create({
   header: {

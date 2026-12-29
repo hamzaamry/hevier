@@ -102,3 +102,11 @@ export function burningFields(type: ExerciseType, { gain }: SetProgress): SetFie
 export function hitCount(climb: Climb | null): number {
   return climb?.field === 'reps' ? Math.min(4, Math.max(1, Math.floor(climb.to - climb.from))) : 1;
 }
+
+// The set in hand burns if ticking it would be a record: the bigger the jump, the bigger the fire.
+export function burningOf(exercise: ActiveExercise, setKey: string, perHand: boolean, unit: WeightUnit) {
+  const next = setProgress(exercise, setKey, perHand, unit);
+  if (!next.records.length) return null;
+  const clip = next.jump > 0.09 ? ('boxLarge' as const) : next.jump > 0.04 ? ('boxMedium' as const) : ('boxSmall' as const);
+  return { fields: burningFields(exercise.type, next), clip };
+}

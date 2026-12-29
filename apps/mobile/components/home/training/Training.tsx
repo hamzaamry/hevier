@@ -11,14 +11,12 @@ import { SCROLL_EVENTS, TRAINING_MOTION as M } from '@/constants/motion';
 import { TAB_BAR_SIZES, TRAINING_SIZES as S } from '@/constants/sizes';
 import { COLORS, FONTS } from '@/constants/theme';
 import { useTabBarBottom } from '@/hooks/useTabBarSpace';
-import { exerciseUnit } from '@/lib/format/weightUnit';
+import { useWeightShown } from '@/hooks/useWeightShown';
 import { homeTextWidth } from '@/lib/home/layout';
 import { ADD, leftLine, scoreLine, trainingOf, trainingPlaces } from '@/lib/home/training';
 import { elapsedSeconds, endOfLastSet, hasCompletedSets, pauseTimer, resumeTimer } from '@/lib/workout/activeWorkout';
 import { discardActiveWorkout, peekActiveWorkout, updateActiveWorkout, useActiveWorkout, useActiveWorkoutSelect, useNow, useUntil } from '@/stores/activeWorkoutStore';
-import { usePerHandOn } from '@/stores/perHand';
 import { setTabBarAway } from '@/stores/tabBarStore';
-import { useUnitSettings } from '@/stores/weightUnits';
 import type { Training as TrainingData } from '@/types/training';
 import type { ActiveWorkout } from '@/types/workout';
 import { Gap } from './Gap';
@@ -76,12 +74,8 @@ function Page({ workout, focused }: { workout: ActiveWorkout; focused: boolean }
     [resting, go, restEndsAt, restTotal]
   );
 
-  const perHand = usePerHandOn();
-  const units = useUnitSettings();
-  const training = useMemo(
-    () => trainingOf(workout, (id) => ({ perHand: perHand.has(id), unit: exerciseUnit(id, units) })),
-    [workout, perHand, units]
-  );
+  const shownOf = useWeightShown();
+  const training = useMemo(() => trainingOf(workout, shownOf), [workout, shownOf]);
   const { blocks, next } = training;
   const [folded, setFolded] = useState(false);
   const gap = rest ? S.rest : left ? S.leftOpen : 0;

@@ -15,6 +15,7 @@ import { Screen } from '@/components/ui/Screen';
 import { SCREEN_STYLES } from '@/components/ui/screenStyles';
 import { MuscleSplit } from '@/components/workout-page/MuscleSplit';
 import { WorkoutExerciseBlock } from '@/components/workout-page/WorkoutExerciseBlock';
+import { SupersetSummary } from '@/components/superset/SupersetSummary';
 import { SupersetBlocks } from '@/components/workout/SupersetBlocks';
 import { shared } from '@/components/workout-page/styles';
 import { COLORS, LINE_HEIGHTS, TYPE } from '@/constants/theme';
@@ -131,10 +132,10 @@ export default function WorkoutScreen() {
           {split.length > 0 && <MuscleSplit split={split} />}
           <Text style={shared.section}>Workout</Text>
           <SupersetBlocks
-            padded
             exercises={workout.exercises}
             keyOf={(e) => e.id}
             renderExercise={(e) => <WorkoutExerciseBlock exercise={e} onOpen={openExercise} />}
+            renderSuperset={(members) => <SupersetSummary exercises={members} done onOpen={openExercise} />}
           />
         </ScrollView>
       )}

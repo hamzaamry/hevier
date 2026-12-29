@@ -1,5 +1,6 @@
 import { kgPerBoxUnit, shownWeight, unitSuffix, type WeightUnit } from './weightUnit';
 import { clock } from '@/lib/format/duration';
+import { plural } from '@/lib/format/text';
 import type { ExerciseType } from '@/types/exercise';
 import type { SetText, SetType, SetValues } from '@/types/workout';
 
@@ -103,6 +104,29 @@ export function setValue(type: ExerciseType, s: SetValues, perHand = false, unit
   if (type === 'duration') return clock(s.durationSeconds) || '-';
   return `${s.distanceKm ?? 0}km - ${clock(s.durationSeconds) || '0:00'}`;
 }
+
+export interface WeightShown {
+  perHand: boolean;
+  unit: WeightUnit;
+}
+
+// Where the unit is said elsewhere: "27.5 × 12", "12 reps", "01:30", "2km - 15:00", '' for nothing.
+export function shortSet(type: ExerciseType, s: SetValues, { perHand, unit }: WeightShown): string {
+  if (!hasValues(s)) return '';
+  if (type === 'duration' || type === 'distance_duration') return setValue(type, s);
+  if (type === 'weight_reps' && s.weightKg) {
+    const weight = shownWeight(s.weightKg, perHand, unit);
+    return s.reps ? `${weight} × ${s.reps}` : `${weight} ${unitSuffix(unit)}`;
+  }
+  return s.reps ? `${s.reps} ${plural(s.reps, 'rep')}` : '';
+}
+
+export function valuesOf(set: SetText): SetValues {
+  return { weightKg: parseNumber(set.weight), reps: parseNumber(set.reps), distanceKm: parseNumber(set.km), durationSeconds: parseClock(set.time) };
+}
+
+export const hasValues = (s: SetValues) => !!(s.weightKg || s.reps || s.distanceKm || s.durationSeconds);
+export const typedSet = (type: ExerciseType, set: SetText, shown: WeightShown) => shortSet(type, valuesOf(set), shown);
 
 // A saved set's numbers as the text boxes show them ("" for none). The TIME
 // box can start empty instead (Warm Up from a routine starts at 00:00).

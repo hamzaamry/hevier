@@ -26,6 +26,7 @@ import { useKeyboardHeight } from '@/hooks/useKeyboardHeight';
 import { ExerciseMenuSheet } from '@/components/log-workout/ExerciseMenuSheet';
 import { HeaviestShow } from '@/components/log-workout/HeaviestShow';
 import { LogExercise } from '@/components/log-workout/LogExercise';
+import { LogSuperset } from '@/components/log-workout/LogSuperset';
 import { page } from '@/components/log-workout/stage';
 import { useWinFeel } from '@/components/log-workout/useWinFeel';
 import { SupersetBlocks } from '@/components/workout/SupersetBlocks';
@@ -52,7 +53,7 @@ import { Divider } from '@/components/ui/Divider';
 import { Screen } from '@/components/ui/Screen';
 import { COLORS } from '@/constants/theme';
 import { LAYOUT, SPACE } from '@/constants/layout';
-import { ICON_SIZES } from '@/constants/sizes';
+import { ICON_SIZES, LOG_WORKOUT_SIZES, SUPERSET_SIZES } from '@/constants/sizes';
 import { DEFAULT_WORKOUT_SETTINGS } from '@/constants/defaults';
 import { KEEP_AWAKE_TAGS } from '@/constants/storage';
 import { REST_MOTION } from '@/constants/motion';
@@ -68,6 +69,9 @@ import type { WorkoutSettings } from '@/types/workoutSettings';
 // Log Workout: the workout in progress. It is a
 // draft saved on every change: ⌄ (or Back) just leaves it running.
 // The pieces are in components/log-workout/.
+
+// The rest of its round, below the next set's row.
+const ROOM_UNDER_NEXT = 2 * LOG_WORKOUT_SIZES.setRowHeight + SUPERSET_SIZES.nameHeight;
 
 export default function LogWorkout() {
   const router = useRouter();
@@ -166,6 +170,15 @@ export default function LogWorkout() {
     nextRow.current?.measureLayout(root.current, (_x, y) => scroll.current?.scrollTo({ y: Math.max(0, y - windowHeight * 0.4), animated: true }));
   }, [windowHeight]);
 
+  // A round that opened under the rest bar or the keyboard comes up.
+  const keepNextInSight = () => {
+    if (!root.current) return;
+    const bottom = windowHeight - Math.max(keyboard, restUp ? restBarHeight(insets.bottom) : 0);
+    nextRow.current?.measureLayout(root.current, (_x, y) => {
+      if (y - scrollY.current > bottom - ROOM_UNDER_NEXT) showNextSet();
+    });
+  };
+
   if (!workout) {
     return <Screen />;
   }
@@ -173,6 +186,7 @@ export default function LogWorkout() {
   const done = workoutStats(workout).sets;
   const totalSets = workout.exercises.reduce((n, e) => n + e.sets.length, 0);
   const setTimer = workout.setTimer ?? null;
+  const rest = restUp && restEndsAt !== null ? { endsAt: restEndsAt, total: workout.restTotal ?? 1 } : null;
   const inHand = setInHand(workout.exercises, edited, workout.lastTicked);
   const next = nextSet(workout.exercises, workout.lastTicked)?.set.key ?? null;
   const lively = settings.prAlert && !still;
@@ -220,9 +234,8 @@ export default function LogWorkout() {
           <SupersetBlocks
             exercises={workout.exercises}
             keyOf={(e) => e.key}
-            renderExercise={(exercise, hideRest) => (
+            renderExercise={(exercise) => (
               <LogExercise
-                hideRest={hideRest}
                 exercise={exercise}
                 settings={settings}
                 // Only the exercise whose set is counting down gets the ▶ timer.
@@ -235,6 +248,23 @@ export default function LogWorkout() {
                 next={exercise.sets.some((s) => s.key === next) ? next : null}
                 go={go && exercise.sets.some((s) => s.key === next)}
                 nextRow={nextRow}
+              />
+            )}
+            renderSuperset={(members) => (
+              <LogSuperset
+                exercises={members}
+                settings={settings}
+                timer={setTimer}
+                actions={actions}
+                win={show}
+                lifting={lifting}
+                inHand={inHand}
+                lively={lively}
+                next={next}
+                rest={rest}
+                go={go}
+                nextRow={nextRow}
+                onOpened={keepNextInSight}
               />
             )}
           />

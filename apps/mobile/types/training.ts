@@ -7,6 +7,17 @@ export interface TrainingSet {
   record: boolean;
   done: boolean;
   who: string; // the exercise, in a superset
+  in?: InRound; // a superset
+}
+
+// Where a set is in its superset: its round, A or B of how many, and whether that round is done and holds a record.
+export interface InRound {
+  round: number;
+  member: number;
+  letter: string;
+  of: number;
+  done: boolean;
+  record: boolean;
 }
 
 // An exercise, or a superset: its sets in the order they are done.
@@ -39,6 +50,7 @@ export interface Training {
 
 // Where a row is, and how much of it shows.
 export interface Place {
+  x: number; // of its text
   y: number; // its middle
   k: number; // scale of its text
   o: number;

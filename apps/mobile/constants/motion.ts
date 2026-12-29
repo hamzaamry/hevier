@@ -133,6 +133,13 @@ export const REST_MOTION = {
   slideStep: 5, // seconds
 };
 
+// components/superset/, components/log-workout/LogSuperset.tsx
+export const ROUND_MOTION = {
+  doneMs: 650, // a finished round stays open, all blue
+  foldMs: 420, // it closes and the next one opens
+  lineMs: 390, // the blue from A down to B
+};
+
 // components/ui/ReorderList.tsx: the dragged row settles into its slot.
 export const REORDER_LIST_MOTION = {
   settleSpring: { speed: 30, bounciness: 0 },

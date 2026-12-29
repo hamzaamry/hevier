@@ -11,7 +11,7 @@ import { deleteMediaFiles } from '@/lib/workoutMedia';
 import { CLOCK_TICKS } from '@/constants/motion';
 import { secondsSince } from '@/lib/date';
 import { pausedSoFar } from '@/lib/workout/activeWorkout';
-import { endsSuperset } from '@/lib/workout/supersets';
+import { restAfter } from '@/lib/workout/supersets';
 import { clock } from '@/lib/format/duration';
 import type { SetWin } from '@/types/progress';
 import type { ActiveWorkout, WorkoutSource } from '@/types/workout';
@@ -218,9 +218,9 @@ async function markSet(
   if (!current || !exercise || !set) return;
   const next = done === 'toggle' ? !set.done : done;
   if (next === set.done) return;
-  // A superset rests only after its last exercise: the ones before flow into
-  // the next one without the timer.
-  const rest = current.backdated || !endsSuperset(current.exercises, exerciseKey) ? null : restOf(exercise.restSeconds, settings);
+  // A superset rests only between its rounds.
+  const resting = current.backdated ? null : restAfter(current.exercises, setKey);
+  const rest = resting && restOf(resting.restSeconds, settings);
   const progress =
     next && settings.prAlert
       ? setProgress(exercise, setKey, perHandOn(exercise.exerciseId), weightUnitOf(exercise.exerciseId))

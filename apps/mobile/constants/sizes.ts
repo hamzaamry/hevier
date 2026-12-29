@@ -200,6 +200,24 @@ export const LOG_WORKOUT_SIZES = {
   addExerciseHeight: 40.4,
 };
 
+// components/superset/: everything is centred on the set column, where the line runs.
+export const SUPERSET_SIZES = {
+  line: 2.5,
+  badge: 32,
+  badgeTop: 3,
+  nameHeight: 36,
+  textLeft: 62,
+  lastWidth: 108, // "Last 27.5 × 12"
+  lastWidthEditor: 154,
+  roundTitle: 34,
+  roundRow: 36, // a closed round
+  roundLabel: 62, // "Round 2"
+  roundDot: 10,
+  gap: 30, // between two rounds
+  gapDot: 3.2,
+  gapDots: 4,
+};
+
 // components/log-workout/RestBar.tsx
 export const REST_BAR_SIZES = {
   laneHeight: 84,
@@ -597,6 +615,9 @@ export const TRAINING_SIZES = {
   faded: 0.45, // and of a set to come
   dot: 4.5,
   nextDot: 8,
+  letterDot: 15, // A and B, in a superset
+  letter: 18, // from a small A to its set
+  roundText: 0.32, // a superset's other rounds: all its sets in one row
   tip: 4,
   ring: 24,
   flameBox: [18, 24],

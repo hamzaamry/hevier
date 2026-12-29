@@ -17,7 +17,7 @@ function lengthOf(win: SetWin) {
 }
 
 // What plays over the set just ticked. While its weight is up on the whole screen (`lifting`) the row waits.
-export function SetShow({ win, lifting, type, set, badge, perHand, unit, onLift }: SetShowProps) {
+export function SetShow({ win, lifting, type, set, badge, perHand, unit, onLift, inRound }: SetShowProps) {
   const row = useRef<View>(null);
   // Before the first picture, or the number would blink out of its box.
   useLayoutEffect(() => {
@@ -37,7 +37,7 @@ export function SetShow({ win, lifting, type, set, badge, perHand, unit, onLift 
       ) : win.records.length ? (
         <RecordFire set={set} badge={badge} named={win.named} landing={!!win.heaviest} />
       ) : gain?.climb ? (
-        <Strike type={type} set={set} badge={badge} perHand={perHand} unit={unit} gain={gain.label} climb={gain.climb} />
+        <Strike type={type} set={set} badge={badge} perHand={perHand} unit={unit} gain={gain.label} climb={gain.climb} inRound={inRound} />
       ) : (
         gain && <Fire clip="flare" x={boxCenter(type, gain.fields[0])} y={SPACE.sm} />
       )}

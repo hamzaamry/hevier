@@ -9,6 +9,7 @@ import { COLORS, FONTS } from '@/constants/theme';
 import { homeTextWidth } from '@/lib/home/layout';
 import { fit } from '@/lib/home/training';
 import { placeOf } from './glide';
+import type { InRound } from '@/types/training';
 import type { BlockRowProps, RowProps, SetLineProps, UnderProps } from './types';
 
 const GROWS = 1.15; // how much the phone's big text setting may grow the small texts
@@ -53,19 +54,35 @@ export const SetLine = memo(function SetLine({ set, next, resting, go, glide, sc
   const value = next?.value ?? set.value;
   const width = homeTextWidth(value, S.value, S.valueSpacing);
   const row = useAnimatedStyle(() => ({ transform: [{ translateY: placeOf(glide, set.key).y * s }] }));
+  const paired = !!set.in;
   const text = useAnimatedStyle(() => {
-    const { k, o } = placeOf(glide, set.key);
-    return { opacity: o, transform: [{ scale: k }] };
+    const at = placeOf(glide, set.key);
+    return { opacity: at.o, transform: [{ translateX: (at.x + (paired ? S.letter * (1 - lettered(at.r)) : 0)) * s }, { scale: at.k }] };
   });
+  // Beside the set; in a superset under it, as it is big.
   const tail = useAnimatedStyle(() => {
     const { k, tail: opacity } = placeOf(glide, set.key);
-    return { opacity, transform: [{ translateX: (width * k + AFTER) * s }] };
+    return { opacity, transform: [{ translateX: paired ? 0 : (width * k + AFTER) * s }] };
   });
-  const said = [value, set.who, set.gain, set.record && 'Record'].filter(Boolean).join(', ');
+  // The small A before its set, once the round is one row.
+  const letter = useAnimatedStyle(() => {
+    const at = placeOf(glide, set.key);
+    return { opacity: at.o * (1 - lettered(at.r)), transform: [{ translateX: at.x * s }] };
+  });
+  const said = [set.in && `Round ${set.in.round + 1}`, value, set.who, set.gain, set.record && 'Record'].filter(Boolean).join(', ');
   return (
     <Animated.View style={[styles.row, { top: -MID * s, height: 2 * MID * s }, row]} accessible accessibilityLabel={next ? `Next: ${value}. ${next.under}` : said}>
       {next && go && <Ring scale={s} />}
-      <Dot id={set.key} flame={set.record} full={set.done} lit={!!next} glide={glide} scale={s} lively={lively} />
+      {set.in ? (
+        <LetterDot id={set.key} at={set.in} record={set.record} done={set.done} lit={!!next} glide={glide} scale={s} lively={lively} />
+      ) : (
+        <Dot id={set.key} flame={set.record} full={set.done} lit={!!next} glide={glide} scale={s} lively={lively} />
+      )}
+      {set.in && (
+        <Animated.Text allowFontScaling={false} style={[styles.small, { left: S.textX * s, top: (MID - 10) * s, fontSize: 15 * s, lineHeight: 20 * s }, set.done && styles.letterDone, letter]}>
+          {set.in.letter}
+        </Animated.Text>
+      )}
       <Animated.Text
         allowFontScaling={false}
         numberOfLines={1}
@@ -77,7 +94,7 @@ export const SetLine = memo(function SetLine({ set, next, resting, go, glide, sc
         ]}>
         {value}
       </Animated.Text>
-      <Animated.View style={[styles.tail, { left: S.textX * s, top: (MID - 11) * s, height: 22 * s, gap: 8 * s }, tail]}>
+      <Animated.View style={[styles.tail, { left: S.textX * s, top: (MID - 11 + (paired ? S.underMiddle - S.nextMiddle : 0)) * s, height: 22 * s, gap: 8 * s }, tail]}>
         {!!set.gain && (
           <Text maxFontSizeMultiplier={GROWS} style={[styles.gain, { fontSize: 16 * s }]}>
             {set.gain}
@@ -111,12 +128,12 @@ export function Under({ text, late, glide, scale: s }: UnderProps) {
   );
 }
 
-function Dot({ id, flame, full, lit, glide, scale: s, lively }: RowProps & { id: string; flame: boolean; full: boolean; lit?: boolean }) {
+function Dot({ id, flame, full, lit, fixed, glide, scale: s, lively }: RowProps & { id: string; flame: boolean; full: boolean; lit?: boolean; fixed?: boolean }) {
   const r = lit ? S.nextDot : S.dot;
   const [w, h] = flame ? S.flameBox : [2 * r, 2 * r];
   const style = useAnimatedStyle(() => {
     const at = placeOf(glide, id);
-    return { opacity: at.dot, transform: [{ scale: flame ? 1 : at.r / r }] };
+    return fixed ? { opacity: 1 } : { opacity: at.dot, transform: [{ scale: flame ? 1 : at.r / r }] };
   });
   return (
     <Animated.View
@@ -129,6 +146,48 @@ function Dot({ id, flame, full, lit, glide, scale: s, lively }: RowProps & { id:
       ]}>
       {flame && (lively ? <LiveFlame onBlack /> : <Flame />)}
     </Animated.View>
+  );
+}
+
+// How much of a superset's dot is the big one with its letter: 1 in the round you're on, 0 in the others.
+function lettered(r: number) {
+  'worklet';
+  return Math.max(0, Math.min(1, (r - S.dot) / (S.letterDot - S.dot)));
+}
+
+// A superset's set: A or B in a big dot. When its round is one row, the first one is the round's plain dot.
+function LetterDot({ id, at, record, done, lit, glide, scale: s, lively }: RowProps & { id: string; at: InRound; record: boolean; done: boolean; lit: boolean }) {
+  const big = useAnimatedStyle(() => {
+    const { r, dot } = placeOf(glide, id);
+    return { opacity: dot * lettered(r), transform: [{ scale: 0.5 + 0.5 * lettered(r) }] };
+  });
+  const small = useAnimatedStyle(() => {
+    const { r, dot } = placeOf(glide, id);
+    return { opacity: dot * (1 - lettered(r)) };
+  });
+  const r = S.letterDot;
+  return (
+    <>
+      <Animated.View style={[StyleSheet.absoluteFill, small]} pointerEvents="none">
+        <Dot id={id} flame={at.record} full={at.done} fixed glide={glide} scale={s} lively={lively} />
+      </Animated.View>
+      <Animated.View
+        style={[
+          styles.dot,
+          { left: (S.lineX - r) * s, top: (MID - r) * s, width: 2 * r * s, height: 2 * r * s, borderRadius: r * s },
+          !record && { borderWidth: S.line * s, borderColor: lit ? COLORS.white : done ? COLORS.primary : COLORS.textSecondary },
+          !record && (lit ? styles.lit : done && styles.full),
+          big,
+        ]}>
+        {record ? (
+          lively ? <LiveFlame onBlack /> : <Flame />
+        ) : (
+          <Text allowFontScaling={false} style={[styles.letter, { fontSize: 15 * s }, lit && styles.letterLit, done && styles.letterOn]}>
+            {at.letter}
+          </Text>
+        )}
+      </Animated.View>
+    </>
   );
 }
 
@@ -198,6 +257,23 @@ const styles = StyleSheet.create({
   },
   full: {
     backgroundColor: COLORS.primary,
+  },
+  lit: {
+    backgroundColor: COLORS.white,
+  },
+  letter: {
+    fontFamily: FONTS.bold,
+    color: COLORS.textSecondary,
+    includeFontPadding: false,
+  },
+  letterLit: {
+    color: COLORS.black,
+  },
+  letterOn: {
+    color: COLORS.white,
+  },
+  letterDone: {
+    color: COLORS.primary,
   },
   ring: {
     position: 'absolute',

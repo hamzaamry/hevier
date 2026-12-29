@@ -1,6 +1,6 @@
 import { parseClock, parseNumber, previousLabel, setBadges } from '@/lib/format/setFormat';
 import { shownWeight, unitSuffix, type WeightUnit } from '@/lib/format/weightUnit';
-import { supersetBlocks } from '@/lib/workout/supersets';
+import { roundsOf, supersetBlocks } from '@/lib/workout/supersets';
 import type { NextSet } from '@/types/progress';
 import type { ActiveExercise, ActiveSet } from '@/types/workout';
 import { setGain } from './progress';
@@ -14,8 +14,7 @@ type Grouped = Pick<ActiveExercise, 'sets' | 'supersetId'>;
 export function doneOrder<T extends Grouped>(exercises: T[]): NextSet<T>[] {
   return supersetBlocks(exercises).flatMap((block) => {
     if (!block.supersetId) return block.exercises.flatMap((exercise) => exercise.sets.map((set) => ({ exercise, set })));
-    const rounds = Math.max(...block.exercises.map((e) => e.sets.length));
-    return Array.from({ length: rounds }, (_, i) => block.exercises.filter((e) => e.sets[i]).map((exercise) => ({ exercise, set: exercise.sets[i] }))).flat();
+    return roundsOf(block.exercises).flat();
   });
 }
 

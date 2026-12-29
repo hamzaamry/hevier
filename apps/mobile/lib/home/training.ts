@@ -1,44 +1,21 @@
+import { SPACE } from '@/constants/layout';
 import { TRAINING_SIZES as S } from '@/constants/sizes';
 import { clock } from '@/lib/format/duration';
 import { minutesLabel, timeAgo } from '@/lib/format/feed';
-import { parseClock, parseNumber, setBadges, setValue } from '@/lib/format/setFormat';
+import { parseNumber, setBadges, shortSet, typedSet, valuesOf, type WeightShown } from '@/lib/format/setFormat';
 import { plural } from '@/lib/format/text';
-import { shownWeight, unitSuffix, type WeightUnit } from '@/lib/format/weightUnit';
 import { homeTextWidth } from '@/lib/home/layout';
 import { shortName, shortNames } from '@/lib/home/next';
 import { setRecords } from '@/lib/stats/records';
-import { doneOrder, nextSet } from '@/lib/workout/nextSet';
+import { nextSet } from '@/lib/workout/nextSet';
 import { setGain } from '@/lib/workout/progress';
-import { supersetBlocks } from '@/lib/workout/supersets';
-import type { ExerciseType } from '@/types/exercise';
-import type { Place, Places, Training, TrainingBlock, TrainingLayout, TrainingNext } from '@/types/training';
-import type { ActiveExercise, ActiveSet, ActiveWorkout, SetValues } from '@/types/workout';
+import { letterOf, roundsOf, supersetBlocks } from '@/lib/workout/supersets';
+import type { Place, Places, Training, TrainingBlock, TrainingLayout, TrainingNext, TrainingSet } from '@/types/training';
+import type { ActiveExercise, ActiveSet, ActiveWorkout } from '@/types/workout';
 
 // Home during a workout: what its line says, and where everything on it sits.
 
 export const ADD = 'add'; // the row after the last set of a workout without a routine
-
-export interface WeightShown {
-  perHand: boolean;
-  unit: WeightUnit;
-}
-
-// "27.5 × 12", "12 reps", "01:30", "2km - 15:00"
-function short(type: ExerciseType, s: SetValues, { perHand, unit }: WeightShown): string {
-  if (type === 'duration' || type === 'distance_duration') return setValue(type, s);
-  if (type === 'weight_reps' && s.weightKg) {
-    const weight = shownWeight(s.weightKg, perHand, unit);
-    return s.reps ? `${weight} × ${s.reps}` : `${weight} ${unitSuffix(unit)}`;
-  }
-  return s.reps ? `${s.reps} ${plural(s.reps, 'rep')}` : '';
-}
-
-function valuesOf(set: ActiveSet): SetValues {
-  return { weightKg: parseNumber(set.weight), reps: parseNumber(set.reps), distanceKm: parseNumber(set.km), durationSeconds: parseClock(set.time) };
-}
-
-const hasValues = (s: SetValues) => !!(s.weightKg || s.reps || s.distanceKm || s.durationSeconds);
-const typed = (type: ExerciseType, set: ActiveSet, shown: WeightShown) => (hasValues(valuesOf(set)) ? short(type, valuesOf(set), shown) : '');
 
 function setName({ sets }: ActiveExercise, set: ActiveSet): string {
   if (set.setType === 'warmup') return 'Warm up';
@@ -49,18 +26,18 @@ function setName({ sets }: ActiveExercise, set: ActiveSet): string {
 function toBeat(exercise: ActiveExercise, set: ActiveSet, shown: WeightShown, who: string): Pick<TrainingNext, 'value' | 'under'> {
   const { type, sets } = exercise;
   const index = sets.indexOf(set);
-  const planned = typed(type, set, shown);
+  const planned = typedSet(type, set, shown);
   const before = exercise.previous[index];
   if (set.setType === 'warmup') {
-    const last = before && hasValues(before) ? short(type, before, shown) : '';
+    const last = before ? shortSet(type, before, shown) : '';
     return { value: planned || last || setName(exercise, set), under: who ? `${who}, warm-up.` : 'Warm-up set.' };
   }
-  const last = before && before.setType !== 'warmup' && hasValues(before) ? short(type, before, shown) : '';
+  const last = before && before.setType !== 'warmup' ? shortSet(type, before, shown) : '';
   const done = sets[index - 1];
   const least = last ? (before.weightKg ?? 0) : parseNumber(set.weight);
   if (type === 'weight_reps' && done?.done && done.setType !== 'warmup' && least !== null && (parseNumber(done.weight) ?? 0) > least) {
     const said = who || 'You just did this';
-    return { value: typed(type, done, shown), under: last ? `${said}. Last time: ${last}.` : `${said}.` };
+    return { value: typedSet(type, done, shown), under: last ? `${said}. Last time: ${last}.` : `${said}.` };
   }
   if (last) return { value: last, under: who ? `${who}, last time.` : 'Last time. Beat it.' };
   const name = setName(exercise, set);
@@ -79,10 +56,14 @@ function metaOf({ type, sets }: ActiveExercise): string {
 
 export function trainingOf(workout: ActiveWorkout, shownOf: (exerciseId: string) => WeightShown): Training {
   const names = new Map(workout.exercises.map((e, i, all) => [e.key, shortNames(all.map((x) => x.name))[i]]));
+  const coming = nextSet(workout.exercises, workout.lastTicked);
   let better = 0;
   let records = 0;
   const blocks = supersetBlocks(workout.exercises).map(({ exercises }): TrainingBlock => {
-    const sets = doneOrder(exercises).map(({ exercise, set }) => {
+    const superset = exercises.length > 1;
+    const rounds = roundsOf(exercises);
+    const open = rounds.findIndex((r) => r.some((s) => s.set === coming?.set));
+    const setOf = ({ exercise, set, member }: (typeof rounds)[number][number], round: number): TrainingSet => {
       const shown = shownOf(exercise.exerciseId);
       const gain = set.done ? setGain(exercise.type, exercise.previous[exercise.sets.indexOf(set)], set, shown.perHand, shown.unit) : null;
       const record = set.done && setRecords(exercise.type, exercise.bests ?? null, exercise.sets, set.key).length > 0;
@@ -90,17 +71,23 @@ export function trainingOf(workout: ActiveWorkout, shownOf: (exerciseId: string)
       if (record) records++;
       return {
         key: set.key,
-        value: typed(exercise.type, set, shown) || (set.done ? 'Done' : setName(exercise, set)),
+        value: typedSet(exercise.type, set, shown) || (set.done ? 'Done' : setName(exercise, set)),
         gain: gain?.label ?? '',
         record,
         done: set.done,
-        who: exercises.length > 1 ? names.get(exercise.key)! : '',
+        who: superset ? names.get(exercise.key)! : '',
+        ...(superset ? { in: { round, member, letter: letterOf(member), of: exercises.length, done: false, record: false } } : {}),
       };
+    };
+    const sets = rounds.flatMap((r, i) => {
+      const round = r.map((s) => setOf(s, i));
+      for (const { in: at } of round) if (at) Object.assign(at, { done: round.every((s) => s.done), record: round.some((s) => s.record) });
+      return round;
     });
     return {
       key: `exercise-${exercises[0].key}`,
-      name: exercises.length > 1 ? 'Superset' : names.get(exercises[0].key)!,
-      meta: exercises.length > 1 ? exercises.map((e) => names.get(e.key)).join(', ') : metaOf(exercises[0]),
+      name: !superset ? names.get(exercises[0].key)! : open < 0 ? 'Superset' : `Round ${open + 1} of ${rounds.length}`,
+      meta: superset ? exercises.map((e) => names.get(e.key)).join(', ') : metaOf(exercises[0]),
       past: sets.length > 0 && sets.every((s) => s.done),
       record: sets.some((s) => s.record),
       sets,
@@ -109,7 +96,6 @@ export function trainingOf(workout: ActiveWorkout, shownOf: (exerciseId: string)
 
   const total = blocks.reduce((n, b) => n + b.sets.length, 0);
   const done = blocks.reduce((n, b) => n + b.sets.filter((s) => s.done).length, 0);
-  const coming = nextSet(workout.exercises, workout.lastTicked);
   let next: TrainingNext | null = null;
   if (coming) {
     const { exercise, set } = coming;
@@ -146,7 +132,7 @@ export function leftLine({ startTime, lastTickedAt }: ActiveWorkout, now: Date):
 // How much a text of `size` shrinks to fit beside the line; past half it is cut instead.
 export const fit = (text: string, size: number, spacing: number) => Math.max(0.5, Math.min(1, S.room / homeTextWidth(text, size, spacing)));
 
-const hidden = (y: number): Place => ({ y, k: S.small, o: 0, dot: 0, r: S.dot, tail: 0 });
+const hidden = (y: number): Place => ({ x: 0, y, k: S.small, o: 0, dot: 0, r: S.dot, tail: 0 });
 
 // Where everything sits, on a 360 wide phone. `gap`: the room the rest (or Finish and Discard)
 // opens before the next set. `folded`: all of it goes into the top of the line, on Finish.
@@ -160,7 +146,7 @@ export function trainingPlaces({ blocks, next }: Training, gap: number, folded =
     y += gap;
   };
   const nextRow = (value: string) => {
-    return { y: y + S.nextMiddle, k: fit(value, S.value, S.valueSpacing), o: 1, dot: 1, r: S.nextDot, tail: 0 };
+    return { x: 0, y: y + S.nextMiddle, k: fit(value, S.value, S.valueSpacing), o: 1, dot: 1, r: S.nextDot, tail: 0 };
   };
 
   blocks.forEach((block, b) => {
@@ -171,6 +157,7 @@ export function trainingPlaces({ blocks, next }: Training, gap: number, folded =
     if (above) open();
     const wide = fit(block.name, S.name, S.nameSpacing);
     places[block.key] = {
+      x: 0,
       y: y + (current ? S.nameMiddle : S.foldedMiddle),
       k: current ? wide : Math.min(S.foldedName, wide),
       o: current || block.past ? 1 : S.coming,
@@ -180,8 +167,26 @@ export function trainingPlaces({ blocks, next }: Training, gap: number, folded =
     };
     const base = y + S.foldedMiddle;
     y += current ? S.nameHeight : S.folded;
+    const round = block.sets.find((set) => set.key === next?.key)?.in?.round;
     for (const set of block.sets) {
-      if (!current) {
+      if (current && set.in) {
+        // A superset: the sets of the round you're on are big, with their letters on the line; another round is one row.
+        const { member, of } = set.in;
+        const o = set.done ? 1 : S.faded;
+        if (set.in.round === round) {
+          const mine = set.key === next.key;
+          if (mine && !above) open();
+          places[set.key] = { ...nextRow(mine ? next.value : set.value), o: mine ? 1 : o, r: S.letterDot, tail: mine ? 0 : o };
+          if (mine) places.under = { ...hidden(y + S.underMiddle), o: 1 };
+          y += S.next;
+        } else {
+          const first = block.sets.find((s) => s.in?.round === set.in?.round) === set;
+          if (first) y += S.set;
+          const wide = S.room / of;
+          const k = Math.min(S.roundText, (wide - S.letter - SPACE.sm) / homeTextWidth(set.value, S.value, S.valueSpacing));
+          places[set.key] = { x: member * wide, y: y - S.set + S.setMiddle, k, o, dot: first ? 1 : 0, r: S.dot, tail: 0 };
+        }
+      } else if (!current) {
         places[set.key] = hidden(base);
       } else if (set.key === next.key) {
         if (!above) open();
@@ -190,7 +195,7 @@ export function trainingPlaces({ blocks, next }: Training, gap: number, folded =
         y += S.next;
       } else {
         const o = set.done ? 1 : S.faded;
-        places[set.key] = { y: y + S.setMiddle, k: S.small, o, dot: 1, r: S.dot, tail: o };
+        places[set.key] = { x: 0, y: y + S.setMiddle, k: S.small, o, dot: 1, r: S.dot, tail: o };
         y += S.set;
       }
     }

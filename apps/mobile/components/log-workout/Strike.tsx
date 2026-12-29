@@ -21,7 +21,7 @@ const IN_BOX = FONT_SIZES.body / S.number;
 
 // Better than last time: each extra rep flies out of PREVIOUS into the box and knocks last time's number up.
 // It covers the ticked row, which already shows the end.
-export function Strike({ type, set, badge, perHand, unit, gain, climb }: StrikeProps) {
+export function Strike({ type, set, badge, perHand, unit, gain, climb, inRound }: StrikeProps) {
   const [plan] = useState(() => strikePlan(climb));
   const [wheels] = useState(() => wheelsFor(climb));
   const clock = useShowClock(plan.endAt);
@@ -68,7 +68,7 @@ export function Strike({ type, set, badge, perHand, unit, gain, climb }: StrikeP
       <View style={[styles.cell, SET_COLUMNS.log.set]}>
         <SetBadge setType={set.setType} label={badge} />
       </View>
-      <Animated.Text style={[styles.better, SET_COLUMNS.log.previous, better]} numberOfLines={1} adjustsFontSizeToFit>
+      <Animated.Text style={[styles.better, SET_COLUMNS.log[inRound ? 'last' : 'previous'], better]} numberOfLines={1} adjustsFontSizeToFit>
         {gain}
       </Animated.Text>
       {type === 'weight_reps' && (

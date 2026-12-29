@@ -11,6 +11,7 @@ import { Screen } from '@/components/ui/Screen';
 import { SCREEN_STYLES } from '@/components/ui/screenStyles';
 import { RoutineChart } from '@/components/routine-page/RoutineChart';
 import { RoutineExerciseBlock } from '@/components/routine-page/RoutineExerciseBlock';
+import { SupersetSummary } from '@/components/superset/SupersetSummary';
 import { SupersetBlocks } from '@/components/workout/SupersetBlocks';
 import { COLORS, LINE_HEIGHTS, TYPE } from '@/constants/theme';
 import { HIT_SLOPS, RADIUS, SPACE } from '@/constants/layout';
@@ -62,11 +63,11 @@ export default function RoutineScreen() {
           </View>
 
           <SupersetBlocks
-            padded
             exercises={page.exercises}
             keyOf={(exercise) => exercise.id}
-            renderExercise={(exercise, hideRest) => (
-              <RoutineExerciseBlock exercise={exercise} onOpen={openExercise} hideRest={hideRest} />
+            renderExercise={(exercise) => <RoutineExerciseBlock exercise={exercise} onOpen={openExercise} />}
+            renderSuperset={(members) => (
+              <SupersetSummary exercises={members} done={false} rest={members[members.length - 1].restSeconds} onOpen={openExercise} />
             )}
           />
         </ScrollView>

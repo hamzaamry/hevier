@@ -1,5 +1,6 @@
 import { ArrowsClockwise } from 'phosphor-react-native/src/icons/ArrowsClockwise';
 import { X } from 'phosphor-react-native/src/icons/X';
+import { PerHandMenuItem } from '@/components/set-table/PerHandMenuItem';
 import { SupersetMenuItem } from '@/components/set-table/SupersetMenu';
 import { UnitMenuItem } from '@/components/set-table/UnitMenuItem';
 import { BottomSheet, SheetItem, sheetIcon } from '@/components/ui/BottomSheet';
@@ -41,6 +42,7 @@ export function EditorExerciseMenu({
         onAdd={onAddToSuperset}
         onRemove={onRemoveFromSuperset}
       />
+      <PerHandMenuItem exercise={exercises.find((e) => e.key === exerciseKey)} onDismiss={onDismiss} />
       <UnitMenuItem unitSwitch={unitSwitch} onDismiss={onDismiss} />
       <SheetItem
         icon={<X {...sheetIcon} size={ICON_SIZES.lg} color={COLORS.danger} />}

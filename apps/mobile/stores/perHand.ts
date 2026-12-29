@@ -19,7 +19,8 @@ function load() {
   getPerHand()
     .then((p) => {
       eligible = new Set(p.eligible);
-      on = new Set(p.on);
+      // One that is no longer a two-dumbbell exercise is not per hand.
+      on = new Set(p.on.filter((id) => eligible.has(id)));
       changed();
     })
     .catch((e) => console.warn('[perHand] load failed', e));

@@ -8,6 +8,7 @@ import type { SetFieldKey } from '@/types/setFields';
 import type { ReactNode, RefObject } from 'react';
 import type { TextStyle, View } from 'react-native';
 import type { SharedValue } from 'react-native-reanimated';
+import type { Columns } from '@/components/superset/types';
 import type { FireProps } from '@/components/workout/types';
 
 // Props and local types of the Log Workout pieces (components/log-workout/).
@@ -61,7 +62,6 @@ export interface LogExerciseProps {
   settings: WorkoutSettings;
   timer: SetTimer | null;
   actions: ExerciseActions;
-  hideRest?: boolean; // inside a superset, only its last exercise shows the rest timer
   // The show of one of its sets, and whether its number is up on the screen.
   win: SetWin | null;
   lifting: boolean;
@@ -74,11 +74,35 @@ export interface LogExerciseProps {
   nextRow: RefObject<View | null>;
 }
 
+export interface LogSupersetProps extends Pick<LogExerciseProps, 'settings' | 'timer' | 'actions' | 'win' | 'lifting' | 'inHand' | 'lively' | 'next' | 'go' | 'nextRow'> {
+  exercises: ActiveExercise[];
+  rest: { endsAt: number; total: number } | null; // running
+  onOpened: () => void; // a round opened by itself
+}
+
+export interface LogRoundSetProps extends Pick<LogSupersetProps, 'settings' | 'timer' | 'actions' | 'win' | 'lifting' | 'inHand' | 'lively' | 'next' | 'go' | 'nextRow'> {
+  exercise: ActiveExercise;
+  index: number; // of its set, and of the round
+  letter: string;
+  first: boolean;
+  last: boolean;
+  beforeDone: boolean;
+  columns: Columns | null;
+  push: number;
+}
+
+export interface EffortChipsProps {
+  exercise: ActiveExercise;
+  settings: WorkoutSettings;
+  actions: ExerciseActions;
+  letter?: string; // in a superset
+}
+
 export interface SetRowProps {
   exerciseKey: string;
   type: ExerciseType;
   set: ActiveSet;
-  // W, F or its number.
+  // W, F or its number ('' in a superset's round, which has letters).
   badge: string;
   previous: EditorSet | undefined;
   perHand: boolean;
@@ -98,6 +122,7 @@ export interface SetRowProps {
   go: boolean;
   // Set on the next set's row, for the rest bar to scroll to.
   rowRef?: RefObject<View | null>;
+  inRound?: { linked: boolean }; // `linked`: the line goes on to the round's next exercise
   actions: ExerciseActions;
 }
 
@@ -122,7 +147,7 @@ export interface ExerciseMenuSheetProps {
   exerciseKey: string | null;
   // The workout's exercises: Add To Superset when there is another to pair with,
   // Remove From Superset when this one is paired.
-  exercises: { key: string; supersetId: string | null }[];
+  exercises: { key: string; exerciseId: string; supersetId: string | null }[];
   unitSwitch?: { exerciseId: string; unit: WeightUnit } | null;
   onDismiss: () => void;
   onReorder: () => void;
@@ -140,9 +165,11 @@ export interface SetShowProps extends Pick<SetRowProps, 'type' | 'set' | 'badge'
   win: SetWin;
   lifting: boolean;
   onLift: ExerciseActions['lift'];
+  inRound?: boolean;
 }
 
 export interface StrikeProps extends Pick<SetRowProps, 'type' | 'set' | 'badge' | 'perHand' | 'unit'> {
+  inRound?: boolean;
   gain: string;
   climb: Climb;
 }

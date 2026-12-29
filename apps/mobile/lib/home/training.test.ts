@@ -94,8 +94,9 @@ describe('trainingOf', () => {
       { lastTicked: 'b1' }
     );
     expect(t.blocks).toHaveLength(1);
-    expect(t.blocks[0]).toMatchObject({ name: 'Superset', meta: 'Curl, Dip' });
+    expect(t.blocks[0]).toMatchObject({ name: 'Round 2 of 2', meta: 'Curl, Dip' });
     expect(t.blocks[0].sets.map((s) => s.key)).toEqual(['a1', 'b1', 'a2', 'b2']);
+    expect(t.blocks[0].sets.map((s) => `${s.in?.letter}${s.in?.round} ${s.in?.done}`)).toEqual(['A0 true', 'B0 true', 'A1 false', 'B1 false']);
     expect(t.next).toMatchObject({ key: 'a2', value: '20 × 7', under: 'Curl, last time.' });
   });
 
@@ -134,6 +135,21 @@ describe('trainingPlaces', () => {
     expect(open.height).toBe(shut.height + S.rest);
     const { places } = trainingPlaces(at(3, 0), S.rest);
     expect(places.rest.y).toBeLessThan(places['exercise-B'].y);
+  });
+
+  it('a superset: the round you are on is big, any other is one row', () => {
+    const pair = { supersetId: 's' };
+    const t = of([lift('A', sets('a', 1), [], pair), lift('B', sets('b', 1).slice(0, 2), [], pair), lift('C', sets('c', 0))], { lastTicked: 'b0' });
+    const { places } = trainingPlaces(t, 0);
+    expect(places.a0.y).toBe(places.b0.y);
+    expect(places.b0.x).toBeGreaterThan(places.a0.x);
+    expect([places.a0.dot, places.b0.dot]).toEqual([1, 0]);
+    expect(places.b1.y).toBe(places.a1.y + S.next);
+    expect([places.a1.r, places.b1.r]).toEqual([S.letterDot, S.letterDot]);
+    expect(places.a2.y).toBeGreaterThan(places.b1.y);
+    expect(places['exercise-C'].y).toBeGreaterThan(places.a2.y);
+    expect(trainingPlaces(t, S.rest).places.a0.y).toBe(places.a0.y);
+    expect(trainingPlaces(t, S.rest).places.a1.y).toBe(places.a1.y + S.rest);
   });
 
   it('the page stays where it is when the rest is over', () => {

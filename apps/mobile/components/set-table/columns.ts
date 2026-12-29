@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { LOG_WORKOUT_SIZES, ROUTINE_EDITOR_SIZES } from '@/constants/sizes';
+import { LOG_WORKOUT_SIZES, ROUTINE_EDITOR_SIZES, SUPERSET_SIZES } from '@/constants/sizes';
 import { SET_FIELDS } from '@/constants/setFields';
 import type { ExerciseType } from '@/types/exercise';
 import type { SetFieldKey } from '@/types/setFields';
@@ -16,6 +16,8 @@ const LOG = StyleSheet.create({
     width: LOG_WORKOUT_SIZES.previousColWidth,
     textAlign: 'center',
   },
+  // "Last 10 × 12", under the name in a superset's round.
+  last: { position: 'absolute', left: SUPERSET_SIZES.textLeft, width: SUPERSET_SIZES.lastWidth, textAlign: 'left' },
   middle: { position: 'absolute', left: LOG_WORKOUT_SIZES.middleColLeft, width: LOG_WORKOUT_SIZES.middleColWidth },
   right: { position: 'absolute', left: LOG_WORKOUT_SIZES.rightColLeft, width: LOG_WORKOUT_SIZES.rightColWidth },
   // A lone box (TIME) is wider.
@@ -31,6 +33,7 @@ const EDITOR = StyleSheet.create({
     width: ROUTINE_EDITOR_SIZES.previousColWidth,
     textAlign: 'center',
   },
+  last: { position: 'absolute', left: SUPERSET_SIZES.textLeft, width: SUPERSET_SIZES.lastWidthEditor, textAlign: 'left' },
   middle: { position: 'absolute', left: ROUTINE_EDITOR_SIZES.middleColLeft, width: ROUTINE_EDITOR_SIZES.box },
   right: { position: 'absolute', left: ROUTINE_EDITOR_SIZES.rightColLeft, width: ROUTINE_EDITOR_SIZES.box },
   // A lone box keeps the right-hand slot's width here.
