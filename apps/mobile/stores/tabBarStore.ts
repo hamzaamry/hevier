@@ -7,6 +7,7 @@ import { TAB_BAR_MOTION } from '@/constants/motion';
 
 let shrunk = false;
 let overWhite = false; // the page is white under it (the end of Home)
+let away = false; // slid off the screen: Finish on Home
 const listeners = new Set<() => void>();
 
 function set(next: boolean) {
@@ -31,6 +32,12 @@ export function setTabBarOverWhite(next: boolean) {
   for (const l of listeners) l();
 }
 
+export function setTabBarAway(next: boolean) {
+  if (next === away) return;
+  away = next;
+  for (const l of listeners) l();
+}
+
 export function isTabBarShrunk() {
   return shrunk;
 }
@@ -48,4 +55,8 @@ export function useTabBarShrunk() {
 
 export function useTabBarOverWhite() {
   return useSyncExternalStore(subscribe, () => overWhite);
+}
+
+export function useTabBarAway() {
+  return useSyncExternalStore(subscribe, () => away);
 }

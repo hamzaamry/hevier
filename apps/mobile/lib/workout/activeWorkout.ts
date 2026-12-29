@@ -124,6 +124,19 @@ export function resumeTimer(workout: ActiveWorkout, now: number): ActiveWorkout 
   return { ...workout, pausedAt: null, pausedSeconds: (workout.pausedSeconds ?? 0) + paused };
 }
 
+// All its pauses so far, in seconds, with the one still running.
+export function pausedSoFar({ pausedAt, pausedSeconds }: ActiveWorkout, now: number): number {
+  return (pausedSeconds ?? 0) + (pausedAt ? (now - pausedAt) / 1000 : 0);
+}
+
+// Where to stop the clock of a workout left open, so it lasts until its last set; null: leave it.
+// Pauses since then (a look at Save Workout) are taken off the end, not off the training.
+export function endOfLastSet({ startTime, lastTickedAt, lastTickedPaused, pausedAt, pausedSeconds }: ActiveWorkout): number | null {
+  if (!lastTickedAt || pausedAt) return null;
+  const end = lastTickedAt + ((pausedSeconds ?? 0) - (lastTickedPaused ?? 0)) * 1000;
+  return end - (pausedSeconds ?? 0) * 1000 > Date.parse(startTime) ? end : null;
+}
+
 // The Duration sheet sets one of Duration / Start time and the other follows.
 // Earlier pauses are folded into the new start, so what was picked is what shows.
 // A workout logged for a past day moves whole instead: same length, new start
@@ -135,7 +148,7 @@ export function setStartTime(workout: ActiveWorkout, start: number, now: number)
     return { ...workout, startTime: new Date(from).toISOString(), pausedAt: from + length, pausedSeconds: 0 };
   }
   const until = workout.pausedAt ?? now;
-  return { ...workout, startTime: new Date(Math.min(start, until)).toISOString(), pausedSeconds: 0 };
+  return { ...workout, startTime: new Date(Math.min(start, until)).toISOString(), pausedSeconds: 0, lastTickedPaused: 0 };
 }
 
 // For a past day: same start, new end (pulled back to now at the latest).

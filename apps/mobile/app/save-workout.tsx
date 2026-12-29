@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import { Stack, useRouter } from 'expo-router';
+import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { CalendarDots } from 'phosphor-react-native/src/icons/CalendarDots';
 import { MapPin } from 'phosphor-react-native/src/icons/MapPin';
 import { X } from 'phosphor-react-native/src/icons/X';
@@ -29,6 +29,7 @@ import { openGymPicker } from '@/stores/gymPickRequest';
 import type { GymTimeline } from '@/types/gym';
 import { volumeLabel } from '@/lib/format/weight';
 import { useAppUnit } from '@/stores/weightUnits';
+import { Rise } from '@/components/ui/Rise';
 import { Screen } from '@/components/ui/Screen';
 import { Divider } from '@/components/ui/Divider';
 import { SCREEN_STYLES } from '@/components/ui/screenStyles';
@@ -44,6 +45,7 @@ import { useSaveGuard } from '@/hooks/useSaveGuard';
 export default function SaveWorkout() {
   const unit = useAppUnit();
   const router = useRouter();
+  const off = useLocalSearchParams<{ from?: string }>().from !== 'home'; // from Log Workout the whole page slides in
   const workout = useActiveWorkout();
   const now = useNow(false);
   const [timeOpen, setTimeOpen] = useState(false);
@@ -76,80 +78,89 @@ export default function SaveWorkout() {
       <Stack.Screen options={{ headerShown: false }} />
       <InnerHeader title="Save Workout" right={<HeaderPillButton label="Save" onPress={onSave} />} />
       <ScrollView contentContainerStyle={SCREEN_STYLES.content} keyboardShouldPersistTaps="handled">
-        <View style={styles.titleRow}>
+        <Rise place={0} off={off}>
+          <View style={styles.titleRow}>
+            <TextInput
+              style={styles.title}
+              value={workout.title}
+              onChangeText={(title) => updateActiveWorkout((w) => ({ ...w, title }))}
+              placeholder="Workout title"
+              placeholderTextColor={COLORS.textSecondary}
+            />
+            {workout.title.length > 0 && (
+              <Pressable style={styles.clear} onPress={() => updateActiveWorkout((w) => ({ ...w, title: '' }))} hitSlop={HIT_SLOPS.md}>
+                <X size={ICON_SIZES.xs} weight="bold" color={COLORS.text} />
+              </Pressable>
+            )}
+          </View>
+        </Rise>
+        <Rise place={1} off={off}>
+          <View style={styles.stats}>
+            <Stat
+              label="Duration"
+              value={elapsedLabel(elapsedSeconds(workout, now))}
+              size="large"
+              blue
+              onPress={() => setTimeOpen(true)}
+              style={styles.stat}
+            />
+            <Stat label="Volume" value={volumeLabel(stats.volumeKg, unit)} size="large" style={styles.stat} />
+            <Stat label="Sets" value={String(stats.sets)} size="large" style={styles.stat} />
+          </View>
+          <Divider />
+        </Rise>
+        <Rise place={2} off={off}>
+          <View style={styles.media}>
+            <MediaStrip
+              media={workout.media ?? []}
+              onAdd={async () => {
+                try {
+                  const picked = await pickMedia();
+                  if (picked) updateActiveWorkout((w) => ({ ...w, media: [...(w.media ?? []), ...picked] }));
+                } catch (e) {
+                  console.warn('[media] pick failed', e);
+                }
+              }}
+              onRemove={(file) => {
+                deleteMediaFiles([file]);
+                updateActiveWorkout((w) => ({ ...w, media: (w.media ?? []).filter((m) => m.file !== file) }));
+              }}
+            />
+          </View>
+        </Rise>
+        <Rise place={3} off={off}>
+          <Text style={styles.label}>Description</Text>
           <TextInput
-            style={styles.title}
-            value={workout.title}
-            onChangeText={(title) => updateActiveWorkout((w) => ({ ...w, title }))}
-            placeholder="Workout title"
+            style={styles.description}
+            value={workout.description ?? ''}
+            onChangeText={(description) => updateActiveWorkout((w) => ({ ...w, description }))}
+            placeholder="How did your workout go? Leave some notes here..."
             placeholderTextColor={COLORS.textSecondary}
+            multiline
           />
-          {workout.title.length > 0 && (
-            <Pressable style={styles.clear} onPress={() => updateActiveWorkout((w) => ({ ...w, title: '' }))} hitSlop={HIT_SLOPS.md}>
-              <X size={ICON_SIZES.xs} weight="bold" color={COLORS.text} />
-            </Pressable>
-          )}
-        </View>
-
-        <View style={styles.stats}>
-          <Stat
-            label="Duration"
-            value={elapsedLabel(elapsedSeconds(workout, now))}
-            size="large"
-            blue
+          <Divider />
+        </Rise>
+        <Rise place={4} off={off}>
+          <FormRow
+            icon={<CalendarDots size={ICON_SIZES.xxl} color={COLORS.text} />}
+            label="Date"
+            value={dateTimeLabel(start)}
             onPress={() => setTimeOpen(true)}
-            style={styles.stat}
           />
-          <Stat label="Volume" value={volumeLabel(stats.volumeKg, unit)} size="large" style={styles.stat} />
-          <Stat label="Sets" value={String(stats.sets)} size="large" style={styles.stat} />
-        </View>
-        <Divider />
-
-        <View style={styles.media}>
-          <MediaStrip
-            media={workout.media ?? []}
-            onAdd={async () => {
-              try {
-                const picked = await pickMedia();
-                if (picked) updateActiveWorkout((w) => ({ ...w, media: [...(w.media ?? []), ...picked] }));
-              } catch (e) {
-                console.warn('[media] pick failed', e);
-              }
-            }}
-            onRemove={(file) => {
-              deleteMediaFiles([file]);
-              updateActiveWorkout((w) => ({ ...w, media: (w.media ?? []).filter((m) => m.file !== file) }));
-            }}
+        </Rise>
+        <Rise place={5} off={off}>
+          <FormRow
+            icon={<MapPin size={ICON_SIZES.xxl} color={COLORS.text} />}
+            label={GYM_LABELS.formGym}
+            value={gymValue}
+            onPress={() => openGymPicker(router, (gym) => updateActiveWorkout((w) => ({ ...w, gym })))}
           />
-        </View>
-
-        <Text style={styles.label}>Description</Text>
-        <TextInput
-          style={styles.description}
-          value={workout.description ?? ''}
-          onChangeText={(description) => updateActiveWorkout((w) => ({ ...w, description }))}
-          placeholder="How did your workout go? Leave some notes here..."
-          placeholderTextColor={COLORS.textSecondary}
-          multiline
-        />
-        <Divider />
-
-        <FormRow
-          icon={<CalendarDots size={ICON_SIZES.xxl} color={COLORS.text} />}
-          label="Date"
-          value={dateTimeLabel(start)}
-          onPress={() => setTimeOpen(true)}
-        />
-        <FormRow
-          icon={<MapPin size={ICON_SIZES.xxl} color={COLORS.text} />}
-          label={GYM_LABELS.formGym}
-          value={gymValue}
-          onPress={() => openGymPicker(router, (gym) => updateActiveWorkout((w) => ({ ...w, gym })))}
-        />
-
-        <Pressable style={styles.discard} onPress={() => setDiscarding(true)} hitSlop={HIT_SLOPS.md}>
-          <Text style={styles.discardLabel}>Discard Workout</Text>
-        </Pressable>
+        </Rise>
+        <Rise place={6} off={off}>
+          <Pressable style={styles.discard} onPress={() => setDiscarding(true)} hitSlop={HIT_SLOPS.md}>
+            <Text style={styles.discardLabel}>Discard Workout</Text>
+          </Pressable>
+        </Rise>
       </ScrollView>
 
       <DurationSheet workout={workout} visible={timeOpen} onDismiss={() => setTimeOpen(false)} noPause />

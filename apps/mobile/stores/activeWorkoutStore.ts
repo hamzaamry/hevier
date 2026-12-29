@@ -10,6 +10,7 @@ import { celebratePr } from '@/lib/prFeedback';
 import { deleteMediaFiles } from '@/lib/workoutMedia';
 import { CLOCK_TICKS } from '@/constants/motion';
 import { secondsSince } from '@/lib/date';
+import { pausedSoFar } from '@/lib/workout/activeWorkout';
 import { endsSuperset } from '@/lib/workout/supersets';
 import { clock } from '@/lib/format/duration';
 import type { SetWin } from '@/types/progress';
@@ -161,6 +162,7 @@ function workoutSettings(): Promise<WorkoutSettings> {
 // rest: seconds, null/0 = off.
 function setSetDone(exerciseKey: string, setKey: string, done: boolean, rest: number | null) {
   updateActiveWorkout((w) => {
+    const now = Date.now();
     const exercise = w.exercises.find((e) => e.key === exerciseKey);
     const left = w.routineId === null || w.exercises.some((e) => e.sets.some((s) => !s.done && s.key !== setKey));
     return {
@@ -168,10 +170,10 @@ function setSetDone(exerciseKey: string, setKey: string, done: boolean, rest: nu
       exercises: w.exercises.map((e) =>
         e.key === exerciseKey ? { ...e, sets: e.sets.map((s) => (s.key === setKey ? { ...s, done } : s)) } : e
       ),
-      ...(done ? { lastTicked: setKey } : {}),
+      ...(done ? { lastTicked: setKey, lastTickedAt: now, lastTickedPaused: pausedSoFar(w, now) } : {}),
       ...(done && !left ? { restEndsAt: null, restTotal: null } : {}),
       ...(done && left && rest
-        ? { restEndsAt: Date.now() + rest * 1000, restTotal: rest, restExercise: exercise?.name ?? null }
+        ? { restEndsAt: now + rest * 1000, restTotal: rest, restExercise: exercise?.name ?? null }
         : {}),
     };
   });

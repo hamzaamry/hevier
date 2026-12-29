@@ -562,3 +562,50 @@ export const BODY_SIZES = {
   sparkDot: 4.5,
   logThumb: 34, // a photo on a History card
 };
+
+// components/home/Training.tsx and lib/home/training.ts, on a 360 wide phone.
+export const TRAINING_SIZES = {
+  left: 22,
+  header: 96, // under the status bar
+  title: 36,
+  titleMin: 22,
+  line: 2.5,
+  lineX: 30,
+  textX: 58,
+  room: 280, // for the texts
+  top: 14, // from the header to the list
+  above: 60, // of the exercise before stays in sight
+  name: 30,
+  nameSpacing: -0.03,
+  nameMiddle: 22,
+  nameHeight: 48,
+  nameGap: 14, // under an open exercise's sets
+  folded: 60,
+  foldedMiddle: 16,
+  foldedName: 0.7,
+  meta: 23, // from a name's middle to its reps
+  value: 56, // the next set
+  valueSpacing: -0.05,
+  small: 0.4, // the others
+  set: 36,
+  setMiddle: 16,
+  next: 96,
+  nextMiddle: 34,
+  underMiddle: 74,
+  coming: 0.55, // opacity of an exercise to come
+  comingMeta: 0.7,
+  faded: 0.45, // and of a set to come
+  dot: 4.5,
+  nextDot: 8,
+  tip: 4,
+  ring: 24,
+  flameBox: [18, 24],
+  rest: 136, // the gap between two sets while resting
+  leftOpen: 60, // with Finish and Discard in it
+  gapTop: 4,
+  restTime: 66,
+  restButton: 36,
+  go: 96, // Continue
+  goRight: 18,
+  goGap: 18, // over the tab bar
+};

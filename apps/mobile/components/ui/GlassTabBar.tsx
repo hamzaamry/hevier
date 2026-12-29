@@ -26,7 +26,7 @@ import { TAB_BAR_MOTION } from '@/constants/motion';
 import { TAB_BAR_SIZES } from '@/constants/sizes';
 import { COLORS, TYPE, withAlpha } from '@/constants/theme';
 import { useTabBarBottom } from '@/hooks/useTabBarSpace';
-import { openTabBar, useTabBarOverWhite, useTabBarShrunk } from '@/stores/tabBarStore';
+import { openTabBar, useTabBarAway, useTabBarOverWhite, useTabBarShrunk } from '@/stores/tabBarStore';
 import type { GlassTabBarProps, TabButtonProps, TabFaceProps } from './types';
 
 const TABS = [
@@ -53,6 +53,7 @@ export function GlassTabBar({ page }: GlassTabBarProps) {
   const selected = Math.max(0, TABS.findIndex((t) => getTrigger(t.name)?.isFocused));
   const shrunk = useTabBarShrunk();
   const overWhite = useTabBarOverWhite();
+  const away = useTabBarAway();
   const bottom = useTabBarBottom();
   const { width: screen } = useWindowDimensions();
 
@@ -94,6 +95,11 @@ export function GlassTabBar({ page }: GlassTabBarProps) {
     small.set(withSpring(shrunk ? 1 : 0, TAB_BAR_MOTION.shrink));
   }, [shrunk, small]);
 
+  const gone = useSharedValue(0);
+  useEffect(() => {
+    gone.set(withTiming(away ? 1 : 0, { duration: TAB_BAR_MOTION.awayMs }));
+  }, [away, gone]);
+
   const landed = useCallback((index: number) => switchTab(TABS[index].name, {}), [switchTab]);
 
   const slide = useMemo(
@@ -127,6 +133,7 @@ export function GlassTabBar({ page }: GlassTabBarProps) {
   const barStyle = useAnimatedStyle(() => ({
     left: lerp((screen - WIDTH) / 2, SPACE.lg, small.get()),
     width: lerp(WIDTH, HEIGHT, small.get()),
+    transform: [{ translateY: gone.get() * (HEIGHT + bottom) }],
   }));
   // The lens thins a little as it stretches, and swells past the bar while held.
   const lens = useDerivedValue(() => {
@@ -154,7 +161,8 @@ export function GlassTabBar({ page }: GlassTabBarProps) {
   return (
     <>
       {!overWhite && <View style={[styles.fade, { height: bottom + HEIGHT + SPACE.xxl }]} pointerEvents="none" />}
-      <WorkoutPill page={page} small={small} />
+      {/* Home shows the workout itself. */}
+      <WorkoutPill page={page} small={small} hidden={selected === 0} />
       <GestureDetector gesture={slide}>
         <Animated.View style={[styles.bar, { bottom }, barStyle]}>
           <Glass page={page} />

@@ -27,13 +27,13 @@ export function Flame({ size = ICON_SIZES.xl, onBlue }: FlameProps) {
   );
 }
 
-// The same flame burning, on a blue row while training.
-export function LiveFlame() {
+// The same flame burning, while training: on a blue row, or on Home's black.
+export function LiveFlame({ onBlack }: { onBlack?: boolean }) {
   const still = useReducedMotion();
-  if (still || !PixelFire) return <Flame onBlue />;
+  if (still || !PixelFire) return <Flame onBlue={!onBlack} />;
   return (
     <View style={styles.live}>
-      <Fire clip="flame" x={11} y={14} />
+      <Fire clip={onBlack ? 'flameOnBlack' : 'flame'} x={11} y={14} />
     </View>
   );
 }

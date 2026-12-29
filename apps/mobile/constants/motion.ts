@@ -47,6 +47,21 @@ export const HOME_MOTION = {
   floodStaysMs: 700, // until Log Workout covers it
 };
 
+// components/home/Training.tsx
+export const TRAINING_MOTION = {
+  glide: { stiffness: 90, damping: 19, mass: 1 }, // everything on the page; no bounce
+  settledMs: 1000, // it is over
+  backMs: 220, // Home shows what changed once Log Workout has slid away
+  restAtMs: 340, // the rest and the line under the set wait for the old set to move up
+  restMs: 250,
+  goMs: 1500, // how long it says Go
+  ringMs: 700,
+  finishLineMs: 1100, // the line runs to its end
+  leaveMs: 480, // Finish travels up to Save
+  backAgainMs: 380,
+  leftOpenMs: 45 * 60_000, // since the last set: "Still training?"
+};
+
 // components/launch/Climb.tsx: one clock, in ms from the moment Android's still logo is gone.
 export const LAUNCH_MOTION = {
   frameMaxMs: 34, // what one slow frame can move it on
@@ -184,6 +199,7 @@ export const TAB_BAR_MOTION = {
   swell: { stiffness: 380, damping: 24, mass: 1 },
   shrink: { stiffness: 230, damping: 24, mass: 1 }, // the bar to one button and back
   split: { stiffness: 210, damping: 21, mass: 1 }, // the workout pill leaves the bar
+  awayMs: 380, // off the screen, on Finish
   splitDelayMs: 250, // after Log Workout has slid away
   thinning: 0.085, // height lost per dp the lens is stretched
   hopDelayMs: 90,

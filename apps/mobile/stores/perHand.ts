@@ -41,6 +41,11 @@ export function usePerHand(exerciseId: string): boolean | null {
   return useSyncExternalStore(subscribe, () => (eligible.has(exerciseId) ? on.has(exerciseId) : null));
 }
 
+// All of them, for a screen about many exercises (Home during a workout).
+export function usePerHandOn(): Set<string> {
+  return useSyncExternalStore(subscribe, () => on);
+}
+
 // For code outside components (the workout notification).
 export function perHandOn(exerciseId: string): boolean {
   return on.has(exerciseId);

@@ -11,7 +11,7 @@ import { setGain } from './progress';
 type Grouped = Pick<ActiveExercise, 'sets' | 'supersetId'>;
 
 // Every set in the order they are done: a superset goes round, one set of each exercise at a time.
-function inOrder<T extends Grouped>(exercises: T[]): NextSet<T>[] {
+export function doneOrder<T extends Grouped>(exercises: T[]): NextSet<T>[] {
   return supersetBlocks(exercises).flatMap((block) => {
     if (!block.supersetId) return block.exercises.flatMap((exercise) => exercise.sets.map((set) => ({ exercise, set })));
     const rounds = Math.max(...block.exercises.map((e) => e.sets.length));
@@ -28,7 +28,7 @@ function lastDone<T extends Grouped>(all: NextSet<T>[], ticked?: string) {
 // The set after the last ticked one, so a set skipped earlier doesn't take
 // over; when nothing is left after it, the first set still open.
 export function nextSet<T extends Grouped>(exercises: T[], ticked?: string): NextSet<T> | null {
-  const all = inOrder(exercises);
+  const all = doneOrder(exercises);
   return all.slice(lastDone(all, ticked) + 1).find((s) => !s.set.done) ?? all.find((s) => !s.set.done) ?? null;
 }
 
@@ -84,7 +84,7 @@ export function restWords(
   const name = set.setType === 'warmup' ? 'Warm-up set' : set.setType === 'failure' ? 'Failure set' : `Set ${badges[index]}`;
   const title = setValues(exercise, set, perHand, unit, true);
 
-  const all = inOrder(exercises);
+  const all = doneOrder(exercises);
   const before = all[lastDone(all, ticked)]?.exercise;
   if (before && before !== exercise) return { title: title || name, line: exercise.name };
 
