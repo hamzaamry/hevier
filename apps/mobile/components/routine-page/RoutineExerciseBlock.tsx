@@ -39,7 +39,7 @@ const COLUMN_STYLES = [
 
 // One exercise of the routine: its picture and name (tap: the exercise page),
 // the rest timer, then the planned sets.
-export const RoutineExerciseBlock = memo(function RoutineExerciseBlock({ exercise, onOpen, hideRest }: RoutineExerciseBlockProps) {
+export const RoutineExerciseBlock = memo(function RoutineExerciseBlock({ exercise, onOpen }: RoutineExerciseBlockProps) {
   const unit = useWeightUnit(exercise.exerciseId);
   const perHand = !!usePerHand(exercise.exerciseId);
   const columns: PlannedColumn[] =
@@ -47,7 +47,7 @@ export const RoutineExerciseBlock = memo(function RoutineExerciseBlock({ exercis
       ? [{ label: weightColumnLabel(perHand, unit), value: (s) => plannedWeight(s.weightKg, perHand, unit) }, COLUMNS.weight_reps[0]]
       : COLUMNS[exercise.type];
   const badges = setBadges(exercise.sets.map((s) => s.setType));
-  const showRest = !!exercise.restSeconds && !hideRest;
+  const showRest = !!exercise.restSeconds;
   return (
     <View style={styles.exercise}>
       <Pressable style={styles.exerciseTitle} onPress={() => onOpen(exercise.exerciseId)}>

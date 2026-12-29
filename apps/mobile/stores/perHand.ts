@@ -19,7 +19,8 @@ function load() {
   getPerHand()
     .then((p) => {
       eligible = new Set(p.eligible);
-      on = new Set(p.on);
+      // One that is no longer a two-dumbbell exercise is not per hand.
+      on = new Set(p.on.filter((id) => eligible.has(id)));
       changed();
     })
     .catch((e) => console.warn('[perHand] load failed', e));
@@ -39,6 +40,11 @@ function subscribe(l: () => void) {
 // null: no switch for this exercise (not two dumbbells).
 export function usePerHand(exerciseId: string): boolean | null {
   return useSyncExternalStore(subscribe, () => (eligible.has(exerciseId) ? on.has(exerciseId) : null));
+}
+
+// All of them, for a screen about many exercises (Home during a workout).
+export function usePerHandOn(): Set<string> {
+  return useSyncExternalStore(subscribe, () => on);
 }
 
 // For code outside components (the workout notification).

@@ -4,7 +4,7 @@ import { parseClock } from '@/lib/format/setFormat';
 import { MS_PER_SECOND } from '@/constants/time';
 import { patchSet, removeByKey, updateByKey } from '@/components/set-table/draftOps';
 import { nextSetLike } from '@/lib/workout/activeWorkout';
-import { orderKeepingSupersets, normalizeSupersets, pairExercises, unpairExercise } from '@/lib/workout/supersets';
+import { addRound, orderKeepingSupersets, normalizeSupersets, pairExercises, unpairExercise } from '@/lib/workout/supersets';
 import type { ActiveExercise, ActiveSet } from '@/types/workout';
 
 // Changes to the live workout, by exercise / set key. Module-level on purpose:
@@ -27,6 +27,10 @@ export function removeSet(exerciseKey: string, setKey: string) {
 // Add Set copies the set above it.
 export function addSet(exerciseKey: string) {
   updateExercise(exerciseKey, (e) => ({ ...e, sets: [...e.sets, nextSetLike(e.sets)] }));
+}
+
+export function addSupersetRound(supersetId: string) {
+  void updateActiveWorkout((w) => ({ ...w, exercises: addRound(w.exercises, supersetId, nextSetLike) }));
 }
 
 export function removeExercise(exerciseKey: string) {

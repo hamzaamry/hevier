@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { endsSuperset, normalizeSupersets, orderKeepingSupersets, pairExercises, supersetBlocks, unpairExercise } from './supersets';
+import { addRound, normalizeSupersets, orderKeepingSupersets, pairExercises, restAfter, roundsOf, supersetBlocks, unpairExercise } from './supersets';
 
 const exercise = (key: string, supersetId: string | null = null) => ({ key, supersetId });
 const order = (list: { key: string }[]) => list.map((e) => e.key);
@@ -40,12 +40,28 @@ describe('supersets', () => {
     ]);
   });
 
-  it('knows which exercise of the pair ends it, for the rest timer', () => {
-    const list = [exercise('a', 'g'), exercise('b', 'g'), exercise('c')];
-    expect(endsSuperset(list, 'a')).toBe(false);
-    expect(endsSuperset(list, 'b')).toBe(true);
-    expect(endsSuperset(list, 'c')).toBe(true);
-    expect(endsSuperset([exercise('a', 'g')], 'a')).toBe(true); // a group of one is none
+  const withSets = (key: string, sets: number, supersetId: string | null = null) => ({
+    ...exercise(key, supersetId),
+    sets: Array.from({ length: sets }, (_, i) => ({ key: `${key}${i + 1}` })),
+  });
+
+  it('goes round: one set of each, and an exercise with fewer sets sits out the last rounds', () => {
+    const rounds = roundsOf([withSets('a', 3, 'g'), withSets('b', 1, 'g'), withSets('c', 3, 'g')]);
+    expect(rounds.map((r) => r.map((s) => `${s.set.key} ${s.member}`))).toEqual([['a1 0', 'b1 1', 'c1 2'], ['a2 0', 'c2 2'], ['a3 0', 'c3 2']]);
+    expect(roundsOf([withSets('a', 0, 'g'), withSets('b', 0, 'g')])).toEqual([]);
+  });
+
+  it('rests after each round, on the last exercise\'s timer, even when that one sits it out', () => {
+    const list = [withSets('a', 2, 'g'), withSets('b', 1, 'g'), withSets('c', 2)];
+    expect(['a1', 'b1', 'a2', 'c1', 'x'].map((key) => restAfter(list, key)?.key ?? null)).toEqual([null, 'b', 'b', 'c', null]);
+    expect(restAfter([withSets('a', 2, 'g')], 'a1')?.key).toBe('a'); // a group of one is none
+  });
+
+  it('Add Round follows the last round', () => {
+    const add = (list: ReturnType<typeof withSets>[]) => addRound(list, 'g', () => ({ key: 'new' })).map((e) => e.sets.length);
+    expect(add([withSets('a', 2, 'g'), withSets('b', 2, 'g'), withSets('c', 2)])).toEqual([3, 3, 2]);
+    expect(add([withSets('a', 3, 'g'), withSets('b', 1, 'g')])).toEqual([4, 1]);
+    expect(add([withSets('a', 0, 'g'), withSets('b', 0, 'g')])).toEqual([1, 1]);
   });
 
   it('keeps a superset together when the order is changed', () => {

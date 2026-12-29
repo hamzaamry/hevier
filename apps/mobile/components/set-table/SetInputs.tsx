@@ -7,7 +7,7 @@ import { WIN_MOTION } from '@/constants/motion';
 import { SET_TABLE_SIZES, SIZES } from '@/constants/sizes';
 import { SET_FIELDS } from '@/constants/setFields';
 import { WeightInput } from '@/components/workout/WeightInput';
-import { previousLabel, typeClock } from '@/lib/format/setFormat';
+import { previousLabel, shortSet, typeClock } from '@/lib/format/setFormat';
 import { SET_COLUMNS, valueColumn } from './columns';
 import { slotsOf } from './fields';
 import type { PreviousCellProps, SetInputsProps } from './types';
@@ -22,26 +22,30 @@ export function PreviousCell({
   gain,
   slide,
   bright,
+  inRound,
 }: PreviousCellProps) {
-  const last = previousLabel(type, previous, perHand, unit);
+  const last = inRound ? lastTime(previous && shortSet(type, previous, { perHand, unit: unit ?? 'kg' })) : previousLabel(type, previous, perHand, unit);
+  const column = SET_COLUMNS[layout][inRound ? 'last' : 'previous'];
   if (gain) {
     return (
       <Animated.Text
         key="gain"
-        style={[styles.previous, SET_COLUMNS[layout].previous, styles.gain, slide && SLIDE_IN]}
+        style={[styles.previous, column, styles.gain, slide && SLIDE_IN]}
         numberOfLines={1}
         adjustsFontSizeToFit
-        accessibilityLabel={`${gain}, last time ${last}`}>
+        accessibilityLabel={`${gain}, last time ${previousLabel(type, previous, perHand, unit)}`}>
         {gain}
       </Animated.Text>
     );
   }
   return (
-    <Text key="last" style={[styles.previous, SET_COLUMNS[layout].previous, bright && styles.bright]} numberOfLines={1}>
+    <Text key="last" style={[styles.previous, column, bright && styles.bright]} numberOfLines={1} adjustsFontSizeToFit={inRound}>
       {last}
     </Text>
   );
 }
+
+const lastTime = (set: string | undefined) => (set ? `Last ${set}` : '');
 
 const SLIDE_IN = {
   animationName: { from: { opacity: 0, transform: [{ translateY: 22 }] }, to: { opacity: 1, transform: [{ translateY: 0 }] } },

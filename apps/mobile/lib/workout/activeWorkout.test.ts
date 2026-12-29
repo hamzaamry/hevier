@@ -6,7 +6,7 @@ import type { ActiveExercise, ActiveSet, ActiveWorkout } from '@/types/workout';
 
 let nextId = 0;
 vi.mock('expo-crypto', () => ({ randomUUID: () => `id${++nextId}` }));
-const { elapsedSeconds, needsBodyWeight, newSet, nextSetLike, shouldAskRating, shouldAskRepsLeft, workoutStats } = await import('./activeWorkout');
+const { elapsedSeconds, endOfLastSet, needsBodyWeight, newSet, nextSetLike, pausedSoFar, pauseTimer, resumeTimer, setDuration, shouldAskRating, shouldAskRepsLeft, workoutStats } = await import('./activeWorkout');
 
 const set = (from: Partial<ActiveSet>) => newSet(from);
 const exercise = (name: string, sets: ActiveSet[]) => ({ key: name, name, sets }) as unknown as ActiveExercise;
@@ -27,6 +27,34 @@ describe('nextSetLike', () => {
 describe('elapsedSeconds', () => {
   it('is 0 when the start time cannot be read', () => {
     expect(elapsedSeconds({ startTime: 'garbage' } as ActiveWorkout, Date.now())).toBe(0);
+  });
+});
+
+describe('endOfLastSet', () => {
+  const at = (time: string) => Date.parse(`2026-12-29T${time}:00.000Z`);
+  const left = (more: Partial<ActiveWorkout> = {}) =>
+    ({ startTime: '2026-12-29T17:00:00.000Z', lastTickedAt: at('17:50'), lastTickedPaused: 300, pausedSeconds: 300, exercises: [], ...more }) as unknown as ActiveWorkout;
+  const lasted = (w: ActiveWorkout) => elapsedSeconds(pauseTimer(w, endOfLastSet(w)!), at('23:00')) / 60;
+
+  it('the workout lasts until its last set, whatever was paused since', () => {
+    expect(lasted(left())).toBe(45);
+    expect(lasted(left({ pausedSeconds: 300 + 69 * 60 }))).toBe(45);
+  });
+
+  it('a set ticked during a pause: that pause is not training', () => {
+    const paused = left({ pausedAt: at('17:10'), pausedSeconds: 0 });
+    const ticked = { ...paused, lastTickedPaused: pausedSoFar(paused, at('17:50')) };
+    expect(lasted(resumeTimer(ticked, at('18:00')))).toBe(10);
+  });
+
+  it('follows a Duration set by hand', () => {
+    const w = left({ lastTickedPaused: 1200, pausedSeconds: 1200 });
+    expect(lasted(setDuration(w, 30 * 60, at('17:50')))).toBe(30);
+  });
+
+  it('leaves the clock alone when paused, or when the start was moved past that set', () => {
+    expect(endOfLastSet(left({ pausedAt: at('18:00') }))).toBeNull();
+    expect(endOfLastSet(left({ startTime: '2026-12-29T18:30:00.000Z' }))).toBeNull();
   });
 });
 

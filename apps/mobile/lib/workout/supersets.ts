@@ -59,13 +59,37 @@ export function supersetBlocks<T extends Grouped>(exercises: T[]): SupersetBlock
   return blocks;
 }
 
-// The last exercise of a superset ends it, so the rest timer starts after it;
-// the ones before it flow straight into the next.
-export function endsSuperset(exercises: SupersetMember[], key: Key): boolean {
-  const supersetId = exercises.find((e) => e.key === key)?.supersetId;
-  if (!supersetId) return true;
-  const members = exercises.filter((e) => e.supersetId === supersetId);
-  return members.length < 2 || members.at(-1)?.key === key;
+type WithSets = { sets: unknown[] };
+
+export interface RoundSet<T extends WithSets> {
+  exercise: T;
+  set: T['sets'][number];
+  member: number; // which exercise of the superset: 0 is A
+}
+
+// A superset's rounds: one set of each exercise. One with fewer sets sits out the last rounds.
+export function roundsOf<T extends WithSets>(members: T[]): RoundSet<T>[][] {
+  const rounds = Math.max(0, ...members.map((e) => e.sets.length));
+  return Array.from({ length: rounds }, (_, i) =>
+    members.flatMap((exercise, member) => (i < exercise.sets.length ? [{ exercise, set: exercise.sets[i], member }] : []))
+  );
+}
+
+export const letterOf = (member: number) => String.fromCharCode(65 + member);
+
+// The exercise whose rest timer starts after this set: its own, or in a superset the last one's,
+// once the round is over. null: straight on to the next exercise.
+export function restAfter<T extends Grouped & { sets: { key: Key }[] }>(exercises: T[], setKey: Key): T | null {
+  const block = supersetBlocks(exercises).find((b) => b.exercises.some((e) => e.sets.some((s) => s.key === setKey)));
+  if (!block) return null;
+  const round = roundsOf(block.exercises).find((r) => r.some((s) => s.set.key === setKey));
+  return !block.supersetId || round?.at(-1)?.set.key === setKey ? block.exercises.at(-1)! : null;
+}
+
+// Add Round: one more set for each exercise of the last round.
+export function addRound<T extends Grouped & WithSets>(exercises: T[], supersetId: string, next: (sets: T['sets']) => T['sets'][number]): T[] {
+  const most = Math.max(...exercises.filter((e) => e.supersetId === supersetId).map((e) => e.sets.length));
+  return exercises.map((e) => (e.supersetId === supersetId && e.sets.length === most ? { ...e, sets: [...e.sets, next(e.sets)] } : e));
 }
 
 // Reorder Exercises: a superset moves as one block, at the place of whichever of

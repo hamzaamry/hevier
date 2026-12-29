@@ -51,6 +51,10 @@ export function useWeightUnit(exerciseId: string): WeightUnit {
   return useSyncExternalStore(subscribe, () => exerciseUnit(exerciseId, settings));
 }
 
+export function useUnitSettings(): UnitSettings {
+  return useSyncExternalStore(subscribe, () => settings);
+}
+
 export function weightUnitOf(exerciseId: string): WeightUnit {
   if (!ready) void load();
   return exerciseUnit(exerciseId, settings);

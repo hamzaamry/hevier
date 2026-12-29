@@ -1,12 +1,11 @@
 import { useEffect, useState } from 'react';
-import { AppState, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
   Easing,
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
-  withSequence,
   withSpring,
   withTiming,
 } from 'react-native-reanimated';
@@ -15,11 +14,11 @@ import { usePerHand } from '@/stores/perHand';
 import { useWeightUnit } from '@/stores/weightUnits';
 import { COLORS, TYPE } from '@/constants/theme';
 import { LAYOUT, RADIUS, SPACE } from '@/constants/layout';
-import { CLOCK_TICKS, REST_MOTION as M } from '@/constants/motion';
+import { REST_MOTION as M } from '@/constants/motion';
 import { REST_BAR_SIZES } from '@/constants/sizes';
 import { clock } from '@/lib/format/duration';
-import { secondsUntil } from '@/lib/date';
 import { tap } from '@/lib/prFeedback';
+import { restTime, runOut, useCountBump, useSecondsLeft, useWoken } from '@/hooks/useRest';
 import { nextSet, restWords } from '@/lib/workout/nextSet';
 import type { RestBarProps, RestTimeProps } from './types';
 
@@ -79,13 +78,7 @@ function Lane({ exercises, lastTicked, restEndsAt, restTotal, go, onShowSet }: R
   const sliding = go || !slide ? null : slide.at;
   const seconds = sliding ?? left;
 
-  // Android draws nothing behind another app: the blue starts again from where it should be.
-  const [woken, setWoken] = useState(0);
-  useEffect(() => {
-    const sub = AppState.addEventListener('change', (s) => s === 'active' && setWoken((n) => n + 1));
-    return () => sub.remove();
-  }, []);
-
+  const woken = useWoken();
   const fill = useSharedValue(1 - left / restTotal);
   useEffect(() => {
     if (sliding !== null) {
@@ -93,15 +86,7 @@ function Lane({ exercises, lastTicked, restEndsAt, restTotal, go, onShowSet }: R
     } else if (go) {
       fill.set(1);
     } else if (!still) {
-      // Glides to its new place, then on to the end.
-      const ms = Math.max(0, restEndsAt - Date.now());
-      const glide = Math.min(M.glideMs, ms);
-      fill.set(
-        withSequence(
-          withTiming(1 - (ms - glide) / 1000 / restTotal, { duration: glide }),
-          withTiming(1, { duration: ms - glide, easing: Easing.linear })
-        )
-      );
+      fill.set(runOut(restEndsAt, restTotal));
     }
   }, [sliding, go, still, restEndsAt, restTotal, fill, woken]);
   useEffect(() => {
@@ -109,15 +94,7 @@ function Lane({ exercises, lastTicked, restEndsAt, restTotal, go, onShowSet }: R
   }, [still, sliding, left, restTotal, fill]);
   const filled = useAnimatedStyle(() => ({ transform: [{ translateX: (Math.min(1, Math.max(0, fill.get())) - 1) * width }] }));
 
-  // 5, 4, 3, 2, 1, Go: each lands with a bump, the last three in the hand too (Go has the chime's own buzz).
-  const bump = useSharedValue(1);
-  const last = sliding === null && (go || left <= M.countFrom);
-  useEffect(() => {
-    if (!last) return;
-    if (!still) bump.set(withSequence(withTiming(M.bump, { duration: M.bumpMs }), withSpring(1, M.settle)));
-    if (!go && left > 0 && left <= M.buzzFrom) tap();
-  }, [last, go, left, still, bump]);
-  const bumped = useAnimatedStyle(() => ({ transform: [{ scale: bump.get() }] }));
+  const bumped = useCountBump(left, go, sliding === null);
 
   // From where the finger is, not from the blue edge: early in a rest that one is in Android's back swipe.
   const pan = Gesture.Pan()
@@ -145,7 +122,6 @@ function Lane({ exercises, lastTicked, restEndsAt, restTotal, go, onShowSet }: R
     });
   const gesture = Gesture.Exclusive(pan, press);
 
-  const time = go ? 'Go' : seconds <= M.countFrom ? String(seconds) : clock(seconds).replace(/^0/, '');
   return (
     <GestureDetector gesture={gesture}>
       <View
@@ -166,22 +142,10 @@ function Lane({ exercises, lastTicked, restEndsAt, restTotal, go, onShowSet }: R
             </Text>
           )}
         </View>
-        <Animated.Text style={[styles.time, bumped]}>{time}</Animated.Text>
+        <Animated.Text style={[styles.time, bumped]}>{restTime(seconds, go)}</Animated.Text>
       </View>
     </GestureDetector>
   );
-}
-
-// Whole seconds left, turning over in step with the end, so 3, 2, 1 lead into the chime.
-function useSecondsLeft(endsAt: number, total: number) {
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    const ms = endsAt - Date.now();
-    if (ms <= 0) return;
-    const t = setTimeout(() => setNow(Date.now()), (ms % 1000) + CLOCK_TICKS.untilSlackMs);
-    return () => clearTimeout(t);
-  }, [endsAt, now]);
-  return Math.min(total, secondsUntil(endsAt, now));
 }
 
 const styles = StyleSheet.create({

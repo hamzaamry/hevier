@@ -79,6 +79,3 @@ export interface RoutineDragResult {
   scrollRef: ReturnType<typeof useAnimatedRef<Animated.ScrollView>>;
   listRef: ReturnType<typeof useAnimatedRef<View>>;
 }
-
-// CardEnter
-export type CardEnterProps = { place: number; children: ReactNode };

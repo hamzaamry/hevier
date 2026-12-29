@@ -18,6 +18,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ClockStrip } from '@/components/home/ClockStrip';
 import { NextWorkout, nextWorkoutHeight } from '@/components/home/NextWorkout';
 import { OpenerView } from '@/components/home/Opener';
+import { Training } from '@/components/home/training/Training';
 import { WorkoutRow, WorkoutsEnd, WorkoutsTitle } from '@/components/home/Workouts';
 import { Button } from '@/components/ui/Button';
 import { useWorkoutMenu } from '@/components/workout/WorkoutMenu';
@@ -40,12 +41,13 @@ import { openerLayout } from '@/lib/home/layout';
 import { cardsOf, lastBest, shortNames, usualMinutes } from '@/lib/home/next';
 import { markHomeShown, shouldPlay, wasLaunchPlayed } from '@/lib/home/opening';
 import { idKey } from '@/lib/misc';
-import { getActiveWorkout } from '@/stores/activeWorkoutStore';
+import { getActiveWorkout, useActiveWorkoutSelect } from '@/stores/activeWorkoutStore';
 import { setTabBarOverWhite } from '@/stores/tabBarStore';
 import { useAppUnit } from '@/stores/weightUnits';
 import type { WorkoutCardData } from '@/types/feed';
 import type { Opener } from '@/types/home';
 import type { Cycle } from '@/types/routine';
+import type { ActiveWorkout } from '@/types/workout';
 import type { NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
 
 interface HomeData {
@@ -56,8 +58,19 @@ interface HomeData {
   plays: number; // how many times the opening has played: a new one starts it again
 }
 
-// Home: your strength as a line with START on its tip, the next workout, then every workout.
+// Home: the workout while one runs, else what comes next.
 export default function HomeTab() {
+  const running = useActiveWorkoutSelect(isRunning);
+  const [starting, setStarting] = useState(false); // START's white still covers the page
+  return running && !starting ? <Training /> : <NextUp onStarting={setStarting} />;
+}
+
+function isRunning(workout: ActiveWorkout | null) {
+  return workout !== null;
+}
+
+// Your strength as a line with START on its tip, the next workout, then every workout.
+function NextUp({ onStarting }: { onStarting: (starting: boolean) => void }) {
   const router = useRouter();
   const navigation = useNavigation();
   const { width, height } = useWindowDimensions();
@@ -188,6 +201,7 @@ export default function HomeTab() {
     if (!next) return openWorkoutTab();
     if (starting.current) return;
     starting.current = true;
+    onStarting(true);
     // With a workout running there is a question to answer first.
     if (!still && !(await getActiveWorkout())) {
       flood.set(withTiming(1, { duration: HOME_MOTION.floodMs, easing: Easing.in(Easing.quad) }));
@@ -197,7 +211,8 @@ export default function HomeTab() {
     await wait(HOME_MOTION.floodStaysMs);
     flood.set(0);
     starting.current = false;
-  }, [next, openWorkoutTab, still, flood, start]);
+    onStarting(false);
+  }, [next, openWorkoutTab, still, flood, start, onStarting]);
   const size = layout?.start.size ?? 0;
   const cover = size ? (2.2 * Math.hypot(width, height)) / size : 1;
   const floodStyle = useAnimatedStyle(() => ({
@@ -224,6 +239,7 @@ export default function HomeTab() {
   );
   useEffect(() => {
     setTabBarOverWhite(focused && barOverWhite);
+    return () => setTabBarOverWhite(false); // a workout started from the list takes its place
   }, [focused, barOverWhite]);
 
   const now = data?.now;

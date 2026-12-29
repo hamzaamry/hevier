@@ -7,6 +7,7 @@ import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 import { useNow } from '@/stores/activeWorkoutStore';
 import { Fire } from '@/components/workout/Fire';
 import { Flame, LiveFlame } from '@/components/workout/Flame';
+import { Link } from '@/components/superset/Round';
 import { SwipeToDelete } from '@/components/ui/SwipeToDelete';
 import { SetBadge } from '@/components/set-table/SetBadge';
 import { PreviousCell, SetInputs } from '@/components/set-table/SetInputs';
@@ -41,6 +42,7 @@ export const SetRow = memo(function SetRow({
   timerStartedAt,
   go,
   rowRef,
+  inRound,
   actions,
 }: SetRowProps) {
   const timing = timerStartedAt !== null;
@@ -66,11 +68,15 @@ export const SetRow = memo(function SetRow({
       <SwipeToDelete rowStyle={[styles.row, set.done && styles.rowDone, record && styles.rowRecord]} onDelete={() => actions.deleteSet(exerciseKey, set.key)}>
         {/* Not on the Animated.View: it doesn't follow a ref that moves to another row. */}
         <View ref={rowRef} style={styles.inner}>
-          <Pressable
-            style={[styles.setBox, SET_COLUMNS.log.set, set.done && styles.setBoxDone]}
-            onPress={() => actions.setMenu(exerciseKey, set.key)}>
-            {record ? lively ? <LiveFlame /> : <Flame onBlue /> : <SetBadge setType={set.setType} label={badge} />}
-          </Pressable>
+          {inRound?.linked && <Link on={set.done} step={1} top={-SPACE.xs} height={LOG_WORKOUT_SIZES.setRowHeight} />}
+          {/* In a round the number is the letter above; the flame, W and F sit on the line. */}
+          {(!inRound || record || !!badge) && (
+            <Pressable
+              style={[styles.setBox, SET_COLUMNS.log.set, inRound && styles.setBoxInRound, set.done && styles.setBoxDone, inRound && set.done && styles.rowDone, record && styles.rowRecord]}
+              onPress={() => actions.setMenu(exerciseKey, set.key)}>
+              {record ? lively ? <LiveFlame /> : <Flame onBlue /> : <SetBadge setType={set.setType} label={badge} />}
+            </Pressable>
+          )}
           <PreviousCell
             type={type}
             previous={previous}
@@ -80,6 +86,7 @@ export const SetRow = memo(function SetRow({
             gain={gain?.label}
             slide={lively && typed !== null}
             bright={record}
+            inRound={!!inRound}
           />
           {showPlay && (
             <Pressable
@@ -147,6 +154,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: COLORS.surface,
+  },
+  setBoxInRound: {
+    backgroundColor: COLORS.background,
   },
   setBoxDone: {
     backgroundColor: 'transparent',

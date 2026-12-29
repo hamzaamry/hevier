@@ -23,7 +23,7 @@ import type { PillTimeProps, WorkoutPillProps } from './types';
 // beside it once the bar is shrunk. ^ (or the text) reopens Log Workout; the bin discards it
 // after asking. Shows "Rest 02:45" during a rest. It only follows what it shows (samePill), so
 // typing in a set doesn't redraw it.
-export function WorkoutPill({ page, small }: WorkoutPillProps) {
+export function WorkoutPill({ page, small, hidden }: WorkoutPillProps) {
   const router = useRouter();
   const workout = useActiveWorkoutSelect(wholeWorkout, samePill);
   const [discarding, setDiscarding] = useState(false);
@@ -32,14 +32,14 @@ export function WorkoutPill({ page, small }: WorkoutPillProps) {
   const { width: screen } = useWindowDimensions();
   const bottom = useTabBarBottom();
 
-  // 0 inside the bar, 1 in its place. It leaves the bar once per workout, the first time the
-  // tabs are seen with it running.
+  // 0 inside the bar, 1 in its place. It leaves the bar the first time a tab other than Home is
+  // seen with the workout running.
   const out = useSharedValue(0);
   const seen = useIsFocused();
   const started = workout?.startTime;
   const shownFor = useRef<typeof started>(undefined);
   useEffect(() => {
-    if (started === undefined) {
+    if (started === undefined || hidden) {
       shownFor.current = undefined;
       out.set(0);
     } else if (seen && shownFor.current !== started) {
@@ -47,7 +47,7 @@ export function WorkoutPill({ page, small }: WorkoutPillProps) {
       out.set(0);
       out.set(withDelay(TAB_BAR_MOTION.splitDelayMs, withSpring(1, TAB_BAR_MOTION.split)));
     }
-  }, [seen, started, out]);
+  }, [seen, started, hidden, out]);
 
   const place = useAnimatedStyle(() => {
     const s = small.get();
@@ -65,7 +65,7 @@ export function WorkoutPill({ page, small }: WorkoutPillProps) {
   });
   const inside = useAnimatedStyle(() => ({ opacity: Math.min(1, Math.max(0, (out.get() - 0.5) * 2)) }));
 
-  if (!workout) return null;
+  if (!workout || hidden) return null;
   return (
     <>
       <Animated.View style={[styles.workoutPill, place]}>

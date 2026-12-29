@@ -1,7 +1,6 @@
 import { memo } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { ArrowsLeftRight } from 'phosphor-react-native/src/icons/ArrowsLeftRight';
-import { Info } from 'phosphor-react-native/src/icons/Info';
 import { Plus } from 'phosphor-react-native/src/icons/Plus';
 import { Timer } from 'phosphor-react-native/src/icons/Timer';
 import { togglePerHand, usePerHand } from '@/stores/perHand';
@@ -10,18 +9,15 @@ import { ExerciseBlockHeader } from '@/components/set-table/ExerciseBlockHeader'
 import { OptionRow } from '@/components/set-table/OptionRow';
 import { SetTableHeader } from '@/components/set-table/SetTableHeader';
 import { Button } from '@/components/ui/Button';
-import { COLORS, TYPE } from '@/constants/theme';
-import { HIT_SLOPS, LAYOUT, RADIUS, SPACE } from '@/constants/layout';
+import { COLORS } from '@/constants/theme';
+import { LAYOUT, SPACE } from '@/constants/layout';
 import { ICON_SIZES, LOG_WORKOUT_SIZES } from '@/constants/sizes';
-import { LOG_WORKOUT_LIMITS } from '@/constants/limits';
-import { FOOTBALL_RATING_LABELS } from '@/constants/labels';
-import { FOOTBALL_RATINGS } from '@/constants/cardio';
 import { SET_FIELDS } from '@/constants/setFields';
 import { restOf } from '@/db/workoutSettings';
 import { restLabel } from '@/lib/format/duration';
 import { setRecords } from '@/lib/stats/records';
-import { shouldAskRating, shouldAskRepsLeft } from '@/lib/workout/activeWorkout';
-import { burningFields, setProgress } from '@/lib/workout/progress';
+import { burningOf } from '@/lib/workout/progress';
+import { EffortChips } from './EffortChips';
 import { SetRow } from './SetRow';
 import { SetShow } from './SetShow';
 import type { LogExerciseProps } from './types';
@@ -35,7 +31,6 @@ export const LogExercise = memo(function LogExercise({
   settings,
   timer,
   actions,
-  hideRest,
   win,
   lifting,
   inHand,
@@ -48,14 +43,9 @@ export const LogExercise = memo(function LogExercise({
   // Dumbbell weight per hand (db/perHand/perHand.ts): its own row switches it; null = no switch.
   const perHand = usePerHand(exercise.exerciseId);
   const unit = useWeightUnit(exercise.exerciseId);
-  const last = exercise.sets[exercise.sets.length - 1];
   const badges = setBadges(exercise.sets.map((s) => s.setType));
   const winAt = win ? exercise.sets.findIndex((s) => s.key === win.setKey) : -1;
-  // The set in hand burns if ticking it would be a record: the bigger the jump, the bigger the fire.
-  const next = inHand && lively ? setProgress(exercise, inHand, !!perHand, unit) : null;
-  const burning = next?.records.length
-    ? { fields: burningFields(exercise.type, next), clip: next.jump > 0.09 ? ('boxLarge' as const) : next.jump > 0.04 ? ('boxMedium' as const) : ('boxSmall' as const) }
-    : null;
+  const burning = inHand && lively ? burningOf(exercise, inHand, !!perHand, unit) : null;
   return (
     <View style={styles.exercise}>
       {/* Picture and name open the exercise page, as on the routine page. */}
@@ -69,13 +59,11 @@ export const LogExercise = memo(function LogExercise({
         foldLongNotes
       />
 
-      {!hideRest && (
       <OptionRow
         icon={<Timer size={ICON_SIZES.lg} weight="light" color={COLORS.primary} />}
         label={`Rest Timer: ${restLabel(restOf(exercise.restSeconds, settings))}`}
         onPress={() => actions.rest(exercise.key)}
       />
-      )}
 
       {perHand !== null && (
         <OptionRow
@@ -128,39 +116,7 @@ export const LogExercise = memo(function LogExercise({
         )}
       </View>
 
-      {/* One tap, or ignore it. Tap again to clear. */}
-      {last && shouldAskRepsLeft(fields, last, settings) && (
-        <View style={styles.chips}>
-          <Pressable style={styles.chipsLabel} onPress={actions.repsLeftInfo} hitSlop={HIT_SLOPS.md}>
-            <Text style={styles.hint}>Reps left?</Text>
-            <Info size={ICON_SIZES.sm} color={COLORS.textSecondary} />
-          </Pressable>
-          {LOG_WORKOUT_LIMITS.repsLeftChoices.map((n) => (
-            <Pressable
-              key={n}
-              style={[styles.chip, last.rir === n && styles.chipOn]}
-              onPress={() => actions.setChange(exercise.key, last.key, { rir: last.rir === n ? null : n })}
-              hitSlop={HIT_SLOPS.xs}>
-              <Text style={styles.chipText}>{n === 4 ? '4+' : n}</Text>
-            </Pressable>
-          ))}
-        </View>
-      )}
-
-      {last && shouldAskRating(exercise) && (
-        <View style={styles.chips}>
-          <Text style={[styles.hint, styles.chipsLabel]}>How hard?</Text>
-          {FOOTBALL_RATINGS.map((r) => (
-            <Pressable
-              key={r}
-              style={[styles.chip, styles.ratingChip, last.rating === r && styles.chipOn]}
-              onPress={() => actions.setChange(exercise.key, last.key, { rating: last.rating === r ? null : r })}
-              hitSlop={HIT_SLOPS.xs}>
-              <Text style={styles.chipText}>{FOOTBALL_RATING_LABELS[r]}</Text>
-            </Pressable>
-          ))}
-        </View>
-      )}
+      <EffortChips exercise={exercise} settings={settings} actions={actions} />
 
       <Button
         label="Add Set"
@@ -190,41 +146,6 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     height: LOG_WORKOUT_SIZES.setRowHeight,
-  },
-  chips: {
-    marginTop: SPACE.sm,
-    marginHorizontal: LAYOUT.screenMargin,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: SPACE.sm,
-  },
-  chipsLabel: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: SPACE.xs,
-  },
-  hint: {
-    ...TYPE.callout,
-    color: COLORS.textSecondary,
-  },
-  chip: {
-    width: LOG_WORKOUT_SIZES.repsLeftChipWidth,
-    height: LOG_WORKOUT_SIZES.repsLeftChipHeight,
-    borderRadius: RADIUS.round,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: COLORS.surface,
-  },
-  ratingChip: {
-    width: undefined,
-    paddingHorizontal: SPACE.md,
-  },
-  chipOn: {
-    backgroundColor: COLORS.primary,
-  },
-  chipText: {
-    ...TYPE.callout,
   },
   addSet: {
     marginTop: SPACE.lg,

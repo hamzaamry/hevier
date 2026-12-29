@@ -13,4 +13,5 @@ export const FIRE_CLIPS = {
   trailKg: { sheet: 'trailKg', w: 42, h: 20, frames: 52, columns: 24, ms: 16, loop: false, cell: 4, ax: 8, ay: 2 },
   trailReps: { sheet: 'trailReps', w: 65, h: 20, frames: 52, columns: 15, ms: 16, loop: false, cell: 4, ax: 8, ay: 2 },
   flame: { sheet: 'flame', w: 21, h: 22, frames: 32, columns: 32, ms: 90, loop: true, cell: 2, ax: 10.5, ay: 11 },
+  flameOnBlack: { sheet: 'flameOnBlack', w: 21, h: 22, frames: 32, columns: 32, ms: 90, loop: true, cell: 2, ax: 10.5, ay: 11 },
 };

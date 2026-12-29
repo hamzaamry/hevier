@@ -202,13 +202,12 @@ function trail(name: string, dx: number): Clip {
   return sparks(name, Math.ceil(dx / 4) + 16, 8, 18, throws, 8);
 }
 
-// The flame icon, alive. Drawn for a blue row: white outside, blue core.
+// The flame icon, alive. On a blue row: white outside, blue core; on black the other way round.
 const FLAME = ['....1....', '....11...', '...111...', '...1111..', '.1.11111.', '.1111211.', '11112211.', '111223211', '112233211', '112333211', '.1123321.', '..11111..'];
-function flame(): Clip {
+function flame(name: string, colors: number[]): Clip {
   const LAP = 32;
   const [w, h] = [21, 22]; // room for its light around the 11x14 flame
   const [left, up] = [5, 3];
-  const colors = [0, 7, 5, 3];
   const frames = Array.from({ length: LAP }, (_, i) => {
     const f = new Uint8Array(w * h);
     const turn = (i / LAP) * Math.PI * 2;
@@ -225,7 +224,7 @@ function flame(): Clip {
     if (rise < 0.75 && y >= 0) f[(up + y) * w + left + 5 + Math.round(Math.sin(Math.floor(ember) * 2.1) * 3)] = 7;
     return f;
   });
-  return { name: 'flame', w, h, frames, ms: 90, cell: 2, ax: 10.5, ay: 11, loop: true };
+  return { name, w, h, frames, ms: 90, cell: 2, ax: 10.5, ay: 11, loop: true };
 }
 
 function crc(buf: Uint8Array) {
@@ -282,8 +281,9 @@ const clips = [
   sparks('puff', 40, 16, 12, [{ at: 0, x: 0, y: 0, n: 6, power: 0.65 }], 20),
   trail('trailKg', TO_KG),
   trail('trailReps', TO_REPS),
-  flame(),
-].map((clip) => (clip.name === 'flame' ? clip : trimmed(clip)));
+  flame('flame', [0, 7, 5, 3]),
+  flame('flameOnBlack', [0, 3, 5, 7]),
+].map((clip) => (clip.name.startsWith('flame') ? clip : trimmed(clip)));
 
 mkdirSync(SHEETS, { recursive: true });
 const lines = clips.map(({ name, w, h, frames, ms = STEP, cell, ax, ay, loop }) => {

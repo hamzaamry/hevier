@@ -1,6 +1,6 @@
 import type { ReorderItem } from '@/types/ui';
 import type { ActiveWorkout } from '@/types/workout';
-import type { SharedValue } from 'react-native-reanimated';
+import type { AnimatedProps, SharedValue } from 'react-native-reanimated';
 import type { IconProps } from 'phosphor-react-native';
 import type { ComponentType, ReactElement, ReactNode, RefObject } from 'react';
 import type { KeyboardTypeOptions, StyleProp, View, ViewProps, ViewStyle } from 'react-native';
@@ -250,8 +250,16 @@ export interface TabFaceProps {
   hop: SharedValue<number>; // 1 at the top of the icon's little move
 }
 
+export interface RiseProps {
+  place: number;
+  off?: boolean;
+  exiting?: AnimatedProps<ViewProps>['exiting'];
+  children: ReactNode;
+}
+
 export interface WorkoutPillProps extends GlassProps {
   small: SharedValue<number>;
+  hidden: boolean;
 }
 
 export interface PillTimeProps {

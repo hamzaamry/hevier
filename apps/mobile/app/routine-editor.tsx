@@ -15,6 +15,7 @@ import { useMediaSource } from '@/hooks/useMediaSource';
 import { deleteMediaFiles } from '@/lib/workoutMedia';
 import { EditorExerciseMenu } from '@/components/routine-editor/EditorExerciseMenu';
 import { ExerciseEditor } from '@/components/routine-editor/ExerciseEditor';
+import { SupersetEditor } from '@/components/routine-editor/SupersetEditor';
 import { SupersetBlocks } from '@/components/workout/SupersetBlocks';
 import { WorkoutMetaFields } from '@/components/routine-editor/WorkoutMetaFields';
 import { nextDraftSet, routinePayload, workoutPayload } from '@/components/routine-editor/draft';
@@ -34,7 +35,7 @@ import { ICON_SIZES } from '@/constants/sizes';
 import { saveRoutine } from '@/db/routines/write';
 import { saveWorkoutEdit } from '@/db/workouts/edit';
 import { useRoutineDraft } from '@/hooks/useRoutineDraft';
-import { normalizeSupersets, pairExercises, unpairExercise } from '@/lib/workout/supersets';
+import { addRound, normalizeSupersets, pairExercises, unpairExercise } from '@/lib/workout/supersets';
 
 // The routine editor, built from Log Workout's blocks without the ✓ column;
 // KG/REPS end at the right edge instead. Nothing is written until Update
@@ -171,6 +172,15 @@ export default function RoutineEditor() {
   const restExercise = exercises.find((e) => e.key === restFor);
   const menuSet = setMenu && exercises.find((e) => e.key === setMenu.exercise)?.sets.find((s) => s.key === setMenu.set);
 
+  const editing = {
+    onNotes: setNotes,
+    onRest: editingWorkout ? undefined : setRestFor,
+    onMenu: setExerciseMenu,
+    onSetMenu: openSetMenu,
+    onSetChange: updateSet,
+    onAddSet: addSet,
+  };
+
   return (
     <Screen style={{ paddingBottom: keyboard }}>
       <Stack.Screen options={{ headerShown: false }} />
@@ -219,16 +229,12 @@ export default function RoutineEditor() {
         <SupersetBlocks
           exercises={exercises}
           keyOf={(e) => e.key}
-          renderExercise={(exercise, hideRest) => (
-            <ExerciseEditor
-              hideRest={hideRest}
-              exercise={exercise}
-              onNotes={setNotes}
-              onRest={editingWorkout ? undefined : setRestFor}
-              onMenu={setExerciseMenu}
-              onSetMenu={openSetMenu}
-              onSetChange={updateSet}
-              onAddSet={addSet}
+          renderExercise={(exercise) => <ExerciseEditor exercise={exercise} {...editing} />}
+          renderSuperset={(members) => (
+            <SupersetEditor
+              exercises={members}
+              {...editing}
+              onAddRound={(supersetId) => setExercises((all) => addRound(all, supersetId, nextDraftSet))}
             />
           )}
         />

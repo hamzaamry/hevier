@@ -93,5 +93,6 @@ export interface PreviousCellProps {
   // What the set did better than it ("+1 rep"), shown in its place; `slide`: just typed.
   gain?: string;
   slide?: boolean;
+  inRound?: boolean; // a superset's: "Last 10 × 12" under the name
   bright?: boolean; // on a record's blue row
 }

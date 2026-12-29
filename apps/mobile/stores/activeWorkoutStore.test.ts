@@ -14,6 +14,7 @@ const db = vi.hoisted(() => ({
   celebrated: 0,
 }));
 
+vi.mock('expo-crypto', () => ({ randomUUID: () => 'id' }));
 vi.mock('@/db/activeWorkout/draft', () => ({
   loadActiveWorkout: async () => {
     db.loads++;
@@ -137,6 +138,14 @@ describe('activeWorkoutStore', () => {
     s.endActiveWorkout();
     await flush();
     expect(db.saves.at(-1)).toBeNull();
+  });
+
+  it('✓ during a pause remembers how long it has been paused', async () => {
+    const s = await store(workout({ pausedAt: Date.now() - 600_000, pausedSeconds: 60 }));
+    await s.toggleSetDone('e1', 's1');
+    const w = s.peekActiveWorkout();
+    expect(w?.lastTicked).toBe('s1');
+    expect(w?.lastTickedPaused).toBeCloseTo(660, 0);
   });
 
   it('✓ waits for the settings: no rest when the rest timer is off', async () => {

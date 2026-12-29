@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { AppState, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
-import Animated from 'react-native-reanimated';
+import Animated, { FadeOut } from 'react-native-reanimated';
 import { ArrowsClockwise } from 'phosphor-react-native/src/icons/ArrowsClockwise';
 import { ClipboardText } from 'phosphor-react-native/src/icons/ClipboardText';
 import { Plus } from 'phosphor-react-native/src/icons/Plus';
@@ -10,7 +10,6 @@ import { ActionBar } from '@/components/ui/ActionBar';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { FolderAddIcon } from '@/components/ui/Icons';
 import { NameDialog } from '@/components/ui/NameDialog';
-import { CardEnter } from '@/components/routines/CardEnter';
 import { RoutineCard } from '@/components/routines/RoutineCard';
 import { AddRoutineBox, FolderHeader } from '@/components/routines/RoutineList';
 import { RoutineMenu } from '@/components/routines/RoutineMenu';
@@ -18,6 +17,7 @@ import { DragItem, DragScrollView, useRoutineDrag } from '@/components/routines/
 import { useStartWorkout } from '@/hooks/useStartWorkout';
 import { buildDragItems, routinesById } from '@/lib/routineDrop';
 import { FolderMenuSheet } from '@/components/workout-tab/FolderMenuSheet';
+import { Rise } from '@/components/ui/Rise';
 import { HeaderIconButton, TabHeader } from '@/components/ui/TabHeader';
 import { COLORS, TYPE } from '@/constants/theme';
 import { createFolder, deleteFolder, getRoutineOverview, moveRoutine, renameFolder, setFolderCollapsed } from '@/db/routines/folders';
@@ -35,6 +35,7 @@ import { useScrolledDivider } from '@/hooks/useScrolledDivider';
 import { useTabBarSpace } from '@/hooks/useTabBarSpace';
 import { useAfterSheetClose } from '@/hooks/useAfterSheetClose';
 
+const cardLeaves = FadeOut.duration(ROUTINE_LIST_MOTION.leaveMs);
 const NO_EXTRAS = { history: new Map<string, RoutineHistory>(), nextId: null };
 
 async function loadExtras() {
@@ -218,7 +219,7 @@ export default function WorkoutTab() {
       const place = i - items.findLastIndex((other, j) => j < i && other.kind === 'header') - 1;
       return (
         // Its own view: DragItem already moves the one around it.
-        <CardEnter place={place}>
+        <Rise place={place} exiting={cardLeaves}>
           <RoutineCard
             routine={routine}
             {...cardFacts(routine, extras)}
@@ -226,7 +227,7 @@ export default function WorkoutTab() {
             onStart={() => startRef.current(routine.id)}
             onMore={() => setMenuRoutine(routine)}
           />
-        </CardEnter>
+        </Rise>
       );
     };
     return items.map(renderItem);
