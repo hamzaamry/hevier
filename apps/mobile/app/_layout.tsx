@@ -125,7 +125,7 @@ function HomeWidgets() {
 // A weight typed in a reminder is saved when the app opens, and the reminders to come follow what was logged.
 function BodyReminders() {
   useEffect(() => {
-    syncReminders();
+    void syncReminders();
     const subs = [
       AppState.addEventListener('change', (state) => state !== 'inactive' && syncReminders()),
       // The notifications were pulled down over the app, and closed.
