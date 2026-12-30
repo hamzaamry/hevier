@@ -66,3 +66,36 @@ export interface TrainingBetween {
   durationSeconds: number;
   volumeKg: number;
 }
+
+// Settings → Reminders. Times are minutes after midnight, days those of Date.getDay().
+export interface WeighReminder {
+  on: boolean;
+  days: number[];
+  minutes: number;
+}
+export interface MeasureReminder {
+  on: boolean;
+  weeks: number;
+  day: number;
+  minutes: number;
+}
+export interface Reminders {
+  weigh: WeighReminder;
+  measure: MeasureReminder;
+}
+
+// What the phone needs to remind with the app closed (modules/body-reminders).
+export interface ReminderPlan {
+  items: { kind: 'weigh' | 'measure'; at: string; text?: string }[]; // at: "2027-01-13T08:00", the phone's own time
+  last: { value: number; day: string } | null; // the last weight, in `unit`
+  unit: 'kg' | 'lb';
+  min: number;
+  max: number;
+}
+
+// A weight typed in the notification, not in the database yet.
+export interface WeightReply {
+  value: number;
+  unit: 'kg' | 'lb';
+  at: number;
+}

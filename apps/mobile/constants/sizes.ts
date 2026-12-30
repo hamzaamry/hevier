@@ -387,6 +387,12 @@ export const SETTINGS_SIZES = {
   sectionHeight: 53,
 };
 
+// app/reminders.tsx
+export const REMINDER_SIZES = {
+  day: 40, // a day's circle
+  timeWheel: 72,
+};
+
 // app/statistics/, components/stats/
 export const STATISTICS_SIZES = {
   day: 34, // a day's circle

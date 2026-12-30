@@ -67,3 +67,11 @@ export const PILE_MAX = 30;
 // The Body page's time axis: a longer stretch with nothing logged is drawn this many days wide.
 export const AXIS_MAX_GAP_DAYS = 10;
 export const AXIS_LAST_GAP_DAYS = 6; // up to today, so the last log stays on the screen
+
+// lib/body/reminders.ts. The phone reminds this many times without the app being opened, then stops.
+export const REMINDER_LIMITS = {
+  weighIns: 60,
+  measures: 9,
+  earlyDays: 3, // measured a bit late, the next one still comes on the usual day
+};
+export const REMINDER_WEEKS = [1, 2, 4];

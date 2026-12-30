@@ -55,7 +55,7 @@ function BodyPage({ log, reload }: { log: BodyLog; reload: () => Promise<void> }
   const still = useReducedMotion();
   const appUnit = useAppUnit();
   const params = useLocalSearchParams<{ day?: string; kind?: string; id?: string; at?: string }>();
-  const page = useBodyPage(log, reload, !params.day && !still);
+  const page = useBodyPage(log, reload, !params.at && !still);
   const { today, tab, day, isToday, index, axis, stops, shown, shownRows, drafts, editing, to, done, tape } = page;
   const position = useDayPosition({ axis, stops, day, jump: page.jump, still, onDay: page.openDay });
   const [asking, setAsking] = useState<'leave' | 'cancel' | 'slide' | 'open' | null>(null);
@@ -76,15 +76,15 @@ function BodyPage({ log, reload }: { log: BodyLog; reload: () => Promise<void> }
   const [adding, setAdding] = useState(false); // a photo from the gallery
   const [photoFailed, setPhotoFailed] = useState(false);
 
-  // From History, or a photo that was moved: that one, on its day.
+  // From History, or a photo that was moved: that one, on its day. From a reminder: today.
   const opened = useRef<string | undefined>(undefined);
   const { play } = position;
   const started = useRef(false);
   const openGiven = () => {
-    if (!params.day) return;
+    if (!params.at) return;
     const kind = MEASURE_KINDS.find((k) => k === params.kind);
     if (kind && kind !== 'weight') page.setTape(kind);
-    page.jumpTo(params.day, true, { tab: kind ? tabOf(kind) : 'photos', pinned: params.id });
+    page.jumpTo(params.day ?? today, true, { tab: kind ? tabOf(kind) : 'photos', pinned: params.id });
   };
   const askToOpen = useEffectEvent(() => {
     stopTyping();
@@ -92,12 +92,12 @@ function BodyPage({ log, reload }: { log: BodyLog; reload: () => Promise<void> }
     else openGiven();
   });
   useEffect(() => {
-    if (params.day && params.at !== opened.current) {
+    if (params.at && params.at !== opened.current) {
       opened.current = params.at;
       askToOpen();
     } else if (!started.current) play();
     started.current = true;
-  }, [params.day, params.at, play]);
+  }, [params.at, play]);
 
   const lineKind = tab === 'tape' && tape ? tape : 'weight';
   const line = useMemo(() => lineOf(readingsOf(index, lineKind, page.pinned), axis), [index, lineKind, page.pinned, axis]);
