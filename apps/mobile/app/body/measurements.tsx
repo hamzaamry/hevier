@@ -1,17 +1,13 @@
 import { useEffect, useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import { Stack } from 'expo-router';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { Divider } from '@/components/ui/Divider';
-import { InnerHeader } from '@/components/ui/InnerHeader';
-import { Screen } from '@/components/ui/Screen';
-import { SCREEN_STYLES } from '@/components/ui/screenStyles';
+import { SheetPage } from '@/components/ui/SheetPage';
 import { Toggle } from '@/components/ui/Toggle';
 import { MEASURE_KINDS } from '@/constants/body';
 import { MEASURE_LABELS } from '@/constants/labels';
-import { SPACE } from '@/constants/layout';
 import { SIZES } from '@/constants/sizes';
-import { COLORS, TYPE } from '@/constants/theme';
+import { STATS_COLORS, TYPE } from '@/constants/theme';
 import { getTracked, saveTracked } from '@/db/body/body';
 import type { MeasureKind } from '@/types/body';
 
@@ -33,11 +29,7 @@ export default function MeasurementsScreen() {
   }
 
   return (
-    <Screen>
-      <Stack.Screen options={{ headerShown: false }} />
-      <InnerHeader title="Measurements" />
-      <ScrollView contentContainerStyle={SCREEN_STYLES.content}>
-        <Text style={styles.help}>Turning one off hides it. Its history is kept.</Text>
+    <SheetPage title="Measurements" top={<Text style={styles.help}>Turning one off hides it. Its history is kept.</Text>}>
         {tracked &&
           MEASURE_KINDS.filter((kind) => kind !== 'weight').map((kind) => (
             <View key={kind}>
@@ -48,17 +40,14 @@ export default function MeasurementsScreen() {
               <Divider />
             </View>
           ))}
-      </ScrollView>
-    </Screen>
+    </SheetPage>
   );
 }
 
 const styles = StyleSheet.create({
   help: {
-    marginTop: SPACE.lg,
-    marginBottom: SPACE.xs,
-    ...TYPE.caption,
-    color: COLORS.textSecondary,
+    ...TYPE.body,
+    color: STATS_COLORS.quiet,
   },
   row: {
     height: SIZES.formRowHeight,

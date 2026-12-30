@@ -39,28 +39,11 @@ export const MEASURE_STARTS = {
   calves: 37,
 } as const;
 
-// Where the tape goes on the front body picture (1024 x 1536): the square shown, then the tape's ends.
-export const TAPE_SPOTS = {
-  waist: { x: 352, y: 430, size: 320, from: 402, to: 622, at: 592 },
-  chest: { x: 312, y: 230, size: 400, from: 366, to: 658, at: 415 },
-  arms: { x: 230, y: 365, size: 220, from: 284, to: 374, at: 470 },
-  thighs: { x: 310, y: 680, size: 240, from: 360, to: 494, at: 800 },
-  hips: { x: 322, y: 540, size: 380, from: 368, to: 656, at: 735 },
-  shoulders: { x: 262, y: 160, size: 500, from: 303, to: 721, at: 365 },
-  neck: { x: 392, y: 160, size: 240, from: 465, to: 560, at: 280 },
-  calves: { x: 290, y: 1000, size: 220, from: 348, to: 447, at: 1110 },
-} as const;
-
 // Compare: a measurement counts for a photo when it was logged this close to it.
 export const COMPARE_NEAR_DAYS = 7;
 
 // "Per week" needs at least this many days between the first and last value.
 export const PER_WEEK_MIN_DAYS = 7;
-
-export const BODY_LIMITS = {
-  stripBefore: 3, // thumbnails left of the open photo
-  besideFigure: 4, // measurement cards next to the body; the rest go under it
-};
 
 // Progress photos are saved no bigger than this.
 export const PROGRESS_PHOTO = { maxSide: 2048, quality: 0.8 };
@@ -68,7 +51,7 @@ export const PROGRESS_PHOTO = { maxSide: 2048, quality: 0.8 };
 // The camera: the photo's shape and the timer's choices, in seconds.
 export const PROGRESS_CAMERA = { ratio: '4:3', aspect: 3 / 4, timers: [3, 10, 0], overlayOpacity: 0.4 } as const;
 
-export const BODY_TABS = ['overview', 'photos', 'history'] as const;
+export const BODY_PAGE_TABS = ['scale', 'tape', 'photos'] as const;
 
 export const COMPARE_VIEWS = ['line', 'side'] as const;
 
@@ -77,5 +60,10 @@ export const WEEKS_FROM_DAYS = 14;
 export const MONTHS_FROM_DAYS = 92;
 export const DAYS_PER_MONTH = 365.25 / 12;
 
-// How far the drawn tape hangs in the middle, as a part of its width.
-export const TAPE_SAG = 0.12;
+// The Body page's scale: the unit between two numbers, and how many weigh-ins are piled on it.
+export const SCALE_LABEL_EVERY = { kg: 1, lb: 2 } as const;
+export const PILE_MAX = 30;
+
+// The Body page's time axis: a longer stretch with nothing logged is drawn this many days wide.
+export const AXIS_MAX_GAP_DAYS = 10;
+export const AXIS_LAST_GAP_DAYS = 6; // up to today, so the last log stays on the screen
