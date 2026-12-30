@@ -3,16 +3,15 @@ import { StyleSheet, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 
-import { PROGRESS_CAMERA } from '@/constants/body';
 import { BORDER_WIDTHS, HIT_SLOPS, RADIUS, SPACE } from '@/constants/layout';
-import { BODY_SIZES } from '@/constants/sizes';
+import { BODY_PAGE_SIZES, BODY_SIZES, SHEET_CORNER } from '@/constants/sizes';
 import { COLORS } from '@/constants/theme';
 import { mediaUri } from '@/lib/workoutMedia';
 import { Photo } from './Photo';
 import type { ComparePhotosProps } from './types';
 
 // The older photo on the left of a line, the newer on the right; drag the line across them.
-export function CompareLine({ older, newer }: ComparePhotosProps) {
+export function CompareLine({ older, newer, height }: ComparePhotosProps) {
   const [width, setWidth] = useState(0);
   // The line's place, 0 to 1 of the width.
   const at = useSharedValue(0.5);
@@ -33,7 +32,7 @@ export function CompareLine({ older, newer }: ComparePhotosProps) {
 
   return (
     <GestureDetector gesture={pan}>
-      <View style={styles.box} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
+      <View style={[styles.box, { height }]} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
         <Photo uri={mediaUri(newer.file)} style={StyleSheet.absoluteFill} />
         <Animated.View style={[styles.clip, clip]}>
           <Photo uri={mediaUri(older.file)} style={{ width, height: '100%' }} />
@@ -49,9 +48,9 @@ export function CompareLine({ older, newer }: ComparePhotosProps) {
   );
 }
 
-export function CompareSideBySide({ older, newer }: ComparePhotosProps) {
+export function CompareSideBySide({ older, newer, height }: ComparePhotosProps) {
   return (
-    <View style={styles.sides}>
+    <View style={[styles.sides, { height }]}>
       <Photo uri={mediaUri(older.file)} style={styles.side} />
       <Photo uri={mediaUri(newer.file)} style={styles.side} />
     </View>
@@ -61,7 +60,6 @@ export function CompareSideBySide({ older, newer }: ComparePhotosProps) {
 const styles = StyleSheet.create({
   box: {
     width: '100%',
-    aspectRatio: PROGRESS_CAMERA.aspect,
     overflow: 'hidden',
   },
   clip: {
@@ -82,7 +80,7 @@ const styles = StyleSheet.create({
   },
   handle: {
     position: 'absolute',
-    bottom: SPACE.xl,
+    bottom: SHEET_CORNER + 2 * SPACE.lg + BODY_PAGE_SIZES.posePill, // over the sides' pills
     width: BODY_SIZES.compareHandleWidth,
     height: BODY_SIZES.compareHandleHeight,
     borderRadius: RADIUS.sm,
@@ -103,6 +101,5 @@ const styles = StyleSheet.create({
   },
   side: {
     flex: 1,
-    aspectRatio: PROGRESS_CAMERA.aspect,
   },
 });

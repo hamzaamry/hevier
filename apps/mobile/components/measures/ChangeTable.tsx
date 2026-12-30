@@ -16,7 +16,7 @@ export function ChangeTable({ rows, first, now, lead }: ChangeTableProps) {
         </Text>
         <ColumnTitle {...first} />
         <ColumnTitle {...now} />
-        <Text style={[styles.change, styles.columnTitle]}>Change</Text>
+        <View style={styles.change} />
       </View>
       {rows.map((row) => (
         <View key={row.kind}>

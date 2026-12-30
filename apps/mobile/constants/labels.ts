@@ -291,9 +291,13 @@ export const MEASURE_TIPS = {
 
 export const BODY_TAB_LABELS = { overview: 'Overview', photos: 'Photos', history: 'History' } as const;
 
+export const BODY_PAGE_TAB_LABELS = { scale: 'Scale', tape: 'Tape', photos: 'Photos' } as const;
+
 export const POSE_LABELS = { front: 'Front', side: 'Side', back: 'Back' } as const;
 
 export const DELETE_FAILED = "Couldn't delete. Try again.";
+export const SAVE_FAILED = "Couldn't save. Try again.";
+export const PHOTO_FAILED = "Couldn't save that photo. Try again or pick another.";
 
 // The ? on the Statistics pages: what each one counts.
 export const SETS_HELP = [

@@ -1,10 +1,10 @@
-import type { BODY_TABS, COMPARE_VIEWS, MEASURE_KINDS, MEASURE_UNITS, POSES } from '@/constants/body';
+import type { BODY_PAGE_TABS, COMPARE_VIEWS, MEASURE_KINDS, MEASURE_UNITS, POSES } from '@/constants/body';
 
 export type MeasureKind = (typeof MEASURE_KINDS)[number];
 export type TapeKind = Exclude<MeasureKind, 'weight'>;
 export type MeasureUnit = (typeof MEASURE_UNITS)[number];
 export type Pose = (typeof POSES)[number];
-export type BodyTab = (typeof BODY_TABS)[number];
+export type BodyPageTab = (typeof BODY_PAGE_TABS)[number];
 export type CompareView = (typeof COMPARE_VIEWS)[number];
 
 // One logged value: kg for weight, cm for the rest.
@@ -28,23 +28,19 @@ export interface BodyLog {
   tracked: MeasureKind[]; // weight, then the measurements turned on
 }
 
-// What one Save writes; only what was entered.
-export interface BodyLogDraft {
-  at: Date;
-  values: Partial<Record<MeasureKind, number>>;
-  photos: Partial<Record<Pose, string>>; // file names in media/
+// One value or photo to write, and one already written.
+export type NewBodyRow = { at: string } & ({ kind: MeasureKind; value: number } | { pose: Pose; file: string });
+export type BodyRow = NewBodyRow & { id: string };
+
+// Everything of one day, newest first.
+export interface DayLog {
+  entries: Partial<Record<MeasureKind, MeasureEntry[]>>;
+  photos: Partial<Record<Pose, ProgressPhoto[]>>;
 }
 
-// The rows one Save wrote.
-export interface LoggedTogether {
-  at: string; // ISO time
+// What the page shows of a day: one of each.
+export interface ShownDay {
   entries: Partial<Record<MeasureKind, MeasureEntry>>;
-  photos: Partial<Record<Pose, ProgressPhoto>>;
-}
-
-// The photos of one day, newest of each pose.
-export interface PhotoDay {
-  day: string; // dayKey
   photos: Partial<Record<Pose, ProgressPhoto>>;
 }
 

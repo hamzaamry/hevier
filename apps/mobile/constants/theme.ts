@@ -58,6 +58,9 @@ export const STATS_COLORS = {
   recovery: { ready: COLORS.primary, recovering: '#9CCBFA', fatigued: '#33363B' },
 };
 
+// Over a progress photo, whatever is on it.
+export const PHOTO_COLORS = { button: 'rgba(0, 0, 0, 0.65)' };
+
 // The flame of a record: outside, middle, core. White on a blue row, blue on black.
 export const FLAME_COLORS = {
   onBlack: [COLORS.primary, '#92CCFF', COLORS.white],

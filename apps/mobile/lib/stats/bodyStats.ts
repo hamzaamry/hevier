@@ -1,23 +1,11 @@
-import { DAYS_PER_MONTH, MEASURE_KINDS, MONTHS_FROM_DAYS, PER_WEEK_MIN_DAYS, POSES, WEEKS_FROM_DAYS } from '@/constants/body';
+import { DAYS_PER_MONTH, MONTHS_FROM_DAYS, PER_WEEK_MIN_DAYS, WEEKS_FROM_DAYS } from '@/constants/body';
 import { MEASURE_LABELS } from '@/constants/labels';
 import { DAYS_PER_WEEK } from '@/constants/time';
-import { dateOfDayKey, dayKey, daysBetween } from '@/lib/date';
+import { dateOfDayKey, daysBetween } from '@/lib/date';
 import { measureLabel, shownMeasure, signed, signedChange } from '@/lib/domain/measures';
 import { round2 } from '@/lib/format/weight';
 import { inPeriod } from '@/lib/training/periods';
-import type {
-  BodyLog,
-  ChangeRow,
-  LoggedTogether,
-  MeasureEntry,
-  MeasureKind,
-  MeasureUnit,
-  PeriodStats,
-  PhotoDay,
-  Pose,
-  ProgressPhoto,
-  TrainingBetween,
-} from '@/types/body';
+import type { ChangeRow, MeasureEntry, MeasureKind, MeasureUnit, PeriodStats, Pose, ProgressPhoto, TrainingBetween } from '@/types/body';
 import type { WorkoutSession } from '@/types/workout';
 
 // The numbers on the Body and Compare screens. Entries and photos come newest first.
@@ -67,54 +55,8 @@ export function entryNear(entries: MeasureEntry[], day: string, maxDays = 0): Me
   return best;
 }
 
-// The last value logged before `at`, leaving out the log being edited (`own`).
-export function entryBefore(entries: MeasureEntry[], at: Date, own?: string): MeasureEntry | null {
-  return entries.find((e) => e.id !== own && Date.parse(e.loggedAt) < at.getTime()) ?? null;
-}
-
 export function photosOf(photos: ProgressPhoto[], pose: Pose): ProgressPhoto[] {
   return photos.filter((p) => p.pose === pose);
-}
-
-// The first pose with two photos to put next to each other.
-export function comparablePose(photos: ProgressPhoto[]): Pose | undefined {
-  return POSES.find((pose) => photosOf(photos, pose).length > 1);
-}
-
-export function lastPhotos(photos: ProgressPhoto[], at: Date, own?: LoggedTogether): PhotoDay['photos'] {
-  const before = photos.filter((p) => p.id !== own?.photos[p.pose]?.id && Date.parse(p.takenAt) < at.getTime());
-  return Object.fromEntries(POSES.flatMap((pose) => photosOf(before, pose).slice(0, 1).map((p) => [pose, p])));
-}
-
-export function photoDays(photos: ProgressPhoto[]): PhotoDay[] {
-  const days = new Map<string, PhotoDay>();
-  for (const p of photos) {
-    const day = dayKey(new Date(p.takenAt));
-    const found = days.get(day) ?? { day, photos: {} };
-    found.photos[p.pose] ??= p;
-    days.set(day, found);
-  }
-  return [...days.values()];
-}
-
-// What each Save wrote, newest first: its rows share the exact same time.
-export function bodyLogs(log: BodyLog): LoggedTogether[] {
-  const byTime = new Map<string, LoggedTogether[]>();
-  // The first log of that time that doesn't have this kind or pose yet.
-  const at = (time: string, free: (l: LoggedTogether) => boolean) => {
-    const same = byTime.get(time) ?? [];
-    byTime.set(time, same);
-    let found = same.find(free);
-    if (!found) same.push((found = { at: time, entries: {}, photos: {} }));
-    return found;
-  };
-  for (const kind of MEASURE_KINDS) for (const e of log.entries[kind]) at(e.loggedAt, (l) => !l.entries[kind]).entries[kind] = e;
-  for (const p of log.photos) at(p.takenAt, (l) => !l.photos[p.pose]).photos[p.pose] = p;
-  return [...byTime.values()].flat().sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
-}
-
-export function rowIds(l: LoggedTogether): string[] {
-  return [...Object.values(l.entries), ...Object.values(l.photos)].map((row) => row.id);
 }
 
 // "9 days", "8 weeks", "5 months"

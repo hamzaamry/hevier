@@ -545,26 +545,59 @@ export const TABS_SIZES = {
   lineHeight: 3,
 };
 
+// app/body/index.tsx and its parts: components/measures/ BodyTabs, Timeline, Scale…
+export const BODY_PAGE_SIZES = {
+  tabs: 58,
+  tabLine: 2.5,
+  buttons: 50,
+  smallButton: 62, // −0.1, +0.1
+  dock: 182, // the black sheet with the timeline
+  dayWidth: 26, // one day on the timeline
+  line: 2.5,
+  lineTop: 14, // the highest value on the timeline, from its top
+  lineRise: 52, // down to the lowest one
+  needle: 86,
+  plot: 96,
+  dot: 5, // a reading
+  ring: 8, // the one shown
+  dateGap: 52, // between two dates at least
+  dateWidth: 90,
+  unit: 32, // one kg, or two lb, on the scale
+  scale: 190,
+  scaleLine: 120, // the scale's marks start here
+  scaleMajor: 28,
+  scaleMinor: 14,
+  scaleNeedle: 36,
+  scaleNeedleWidth: 4,
+  scaleLabel: 40,
+  pileDot: 6,
+  pileStep: 13, // between two dots side by side or on top
+  dropFrom: 110, // a saved dot falls this far
+  tapeRow: 78,
+  tapeName: 26, // its name and length, over it
+  tape: 44,
+  tapeHandle: 18,
+  tapeHandleHeight: 50,
+  tapeEnd: 7, // without a handle, on a past day
+  tapeStart: 0.594, // the start line, of the width
+  tapeLow: 64, // the ends stay between these two, from the left
+  tapeHigh: 34, // and from the right
+  tapeUnit: 30, // one cm
+  tapeUnitMin: 9,
+  posePill: 32,
+  photoShadeTop: 210, // under the bar and the tabs
+  photoShadeBar: 130, // under the bar alone
+  photoShadeBottom: 190,
+  photoFrame: 262, // before the first photo
+};
+
 // app/body/, components/measures/
 export const BODY_SIZES = {
   valueColumn: 84, // First, Now
   changeColumn: 54,
   tableRow: 49,
   gap: 2, // between photos
-  previousColumn: 92,
-  nowBox: 84,
-  checkBox: 40,
-  frameHeight: 140, // a pose in Log Measurements
-  tape: 64, // the drawing of where the tape goes
-  tapeLine: 3,
-  rulerHeight: 42,
-  rulerTickGap: 10,
-  rulerMinor: 9,
-  rulerMajor: 22,
-  rulerLabelWidth: 40,
-  stepButtonWidth: 52,
   stepButtonHeight: 40,
-  panelLine: 3,
   shutter: 66,
   shutterInner: 58,
   controlWidth: 88,
@@ -572,13 +605,6 @@ export const BODY_SIZES = {
   compareHandleHeight: 32,
   thumb: 54, // the full-screen photo's strip
   sheetListMaxHeight: 420,
-  figureHeight: 264, // the body on Overview
-  figureTape: 17, // in the picture's px
-  cardHeight: 56, // a measurement on Overview
-  sparkHeight: 74,
-  sparkLine: 2.5,
-  sparkDot: 4.5,
-  logThumb: 34, // a photo on a History card
 };
 
 // components/home/Training.tsx and lib/home/training.ts, on a 360 wide phone.

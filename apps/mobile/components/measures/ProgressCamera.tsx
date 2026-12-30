@@ -8,7 +8,7 @@ import { X } from 'phosphor-react-native/src/icons/X';
 
 import { Button } from '@/components/ui/Button';
 import { POSES, PROGRESS_CAMERA } from '@/constants/body';
-import { POSE_LABELS } from '@/constants/labels';
+import { POSE_LABELS, SAVE_FAILED } from '@/constants/labels';
 import { BORDER_WIDTHS, HIT_SLOPS, LAYOUT, RADIUS, SPACE } from '@/constants/layout';
 import { BODY_SIZES, ICON_SIZES } from '@/constants/sizes';
 import { COLORS, LINE_HEIGHTS, TYPE, withAlpha } from '@/constants/theme';
@@ -16,12 +16,13 @@ import { MS_PER_SECOND } from '@/constants/time';
 import { shortDate } from '@/lib/format/date';
 import { dropCached } from '@/lib/progressPhotos';
 import { mediaUri } from '@/lib/workoutMedia';
+import { DayButtons } from './DayButtons';
 import { Photo } from './Photo';
 import type { CameraActionProps, CameraReviewProps, ProgressCameraProps } from './types';
 
 // The progress photo camera: the last photo of the pose faded over the preview, a timer,
 // then Retake or Use photo, which moves on to the next pose without one.
-export function ProgressCamera({ start, drafts, previous, onUse, onGallery, onClose }: ProgressCameraProps) {
+export function ProgressCamera({ start, taken, previous, onUse, onGallery, onClose }: ProgressCameraProps) {
   const insets = useSafeAreaInsets();
   const camera = useRef<CameraView>(null);
   const [permission, requestPermission, readPermission] = useCameraPermissions();
@@ -100,14 +101,14 @@ export function ProgressCamera({ start, drafts, previous, onUse, onGallery, onCl
     setError(null);
     try {
       await onUse(pose, shot);
-      const empty = POSES.find((p) => p !== pose && !drafts[p]);
+      const empty = POSES.find((p) => p !== pose && !taken[p]);
       if (!empty) return onClose();
       setShot(null);
       setReady(false);
       setPose(empty);
     } catch (e) {
       console.warn('[progress camera] could not keep the photo', e);
-      setError("Couldn't keep the photo. Try again.");
+      setError(SAVE_FAILED);
     } finally {
       setBusy(false);
     }
@@ -225,24 +226,18 @@ function CameraReview({ uri, pose, previous, busy, error, onRetake, onUse }: Cam
   return (
     <>
       <View style={styles.header}>
-        <Text style={styles.title}>{showLast && date ? `${POSE_LABELS[pose]}, ${date}` : `${POSE_LABELS[pose]}, new`}</Text>
+        <Text style={styles.title}>{`${POSE_LABELS[pose]}, ${showLast && date ? date : 'new'}`}</Text>
       </View>
       <Photo uri={showLast && previous ? mediaUri(previous.file) : uri} style={styles.preview} />
-      <View style={styles.controls}>
-        {error && <Text style={styles.error}>{error}</Text>}
-        <View style={styles.reviewButtons}>
-          <Pressable onPress={onRetake} disabled={busy} hitSlop={HIT_SLOPS.xl}>
-            <Text style={TYPE.row}>Retake</Text>
-          </Pressable>
-          {date && (
-            <Pressable onPress={() => setShowLast(!showLast)} hitSlop={HIT_SLOPS.xl}>
-              <Text style={styles.showLast}>{showLast ? 'Show new' : `Show ${date}`}</Text>
-            </Pressable>
-          )}
-          <Pressable onPress={onUse} disabled={busy} hitSlop={HIT_SLOPS.xl}>
-            <Text style={[styles.use, busy && styles.disabled]}>{busy ? 'Saving…' : 'Use photo'}</Text>
-          </Pressable>
-        </View>
+      <View style={styles.review}>
+        {date && <DayButtons buttons={[{ label: showLast ? date : `Hold to see ${date}`, held: showLast, onHold: setShowLast }]} error={null} />}
+        <DayButtons
+          buttons={[
+            { label: 'Retake', onPress: onRetake, disabled: busy },
+            { label: busy ? 'Saving…' : 'Use photo', onPress: onUse, primary: true, disabled: busy },
+          ]}
+          error={error}
+        />
       </View>
     </>
   );
@@ -357,19 +352,9 @@ const styles = StyleSheet.create({
     height: BODY_SIZES.shutterInner / 2,
     borderRadius: RADIUS.sm,
   },
-  reviewButtons: {
-    paddingHorizontal: LAYOUT.screenMargin,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  showLast: {
-    ...TYPE.callout,
-    color: COLORS.iconMuted,
-  },
-  use: {
-    ...TYPE.rowSemibold,
-    color: COLORS.primary,
+  review: {
+    flexGrow: 1,
+    justifyContent: 'center',
   },
   ask: {
     padding: LAYOUT.screenMargin,

@@ -8,6 +8,22 @@ export const SHEET_MOTION = {
   closeMs: 200, // slide down
 };
 
+// app/body/index.tsx: its timeline, scale and tapes
+export const DOUBLE_TAP_MS = 400; // a second tap this soon is the same one
+
+export const BODY_MOTION = {
+  playMs: 1500, // the last days run by once, on opening
+  playStops: 30,
+  skipMs: 200,
+  glideMs: 420, // to a day tapped, or Today
+  settle: { stiffness: 220, damping: 30, mass: 1, overshootClamping: true }, // onto a day, once let go
+  throwSeconds: 0.18, // how much further a thrown line goes
+  morphMs: 280, // from one measurement's line to another's
+  backMs: 220, // a value let go without saving
+  dropMs: 420, // a saved dot falls on the pile
+  fadeMs: 220, // from tab to tab
+};
+
 // app/_layout.tsx: work put off at start-up so Home loads first.
 export const STARTUP_DELAYS = {
   quietSyncMs: 3000, // copy to the PC when the app opens or comes back

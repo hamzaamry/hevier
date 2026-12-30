@@ -53,7 +53,8 @@ export function SheetPage<T>({ title, right, top, children, list }: SheetPagePro
   );
 }
 
-function Grey({ width, height }: { width: number; height: number }) {
+// The still grey behind the top of a page.
+export function Grey({ width, height }: { width: number; height: number }) {
   const [from, middle, to] = STATS_COLORS.top;
   return (
     <Svg style={styles.grey} width={width} height={height}>
