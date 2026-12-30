@@ -1,4 +1,6 @@
 import { PERIOD_LABELS } from '@/constants/labels';
+import { MINUTES_PER_HOUR } from '@/constants/time';
+import type { Reminders } from '@/types/body';
 import type { WorkoutSettings } from '@/types/workoutSettings';
 
 // Every default setting and first choice a screen opens with, in one place.
@@ -12,6 +14,12 @@ export const DEFAULT_WORKOUT_SETTINGS: WorkoutSettings = {
   repsLeft: true, // ask "Reps left?" after the last set
   inlineTimer: true, // ▶ on timed sets
   prAlert: true, // the show of a better set
+};
+
+// Settings → Reminders before the user changes any (db/reminders.ts).
+export const DEFAULT_REMINDERS: Reminders = {
+  weigh: { on: false, days: [0, 1, 2, 3, 4, 5, 6], minutes: 8 * MINUTES_PER_HOUR },
+  measure: { on: false, weeks: 2, day: 0, minutes: 8 * MINUTES_PER_HOUR }, // Sunday
 };
 
 // The period and metric each chart opens on (labels from lib/training/periods.ts PERIODS

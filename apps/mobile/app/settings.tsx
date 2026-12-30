@@ -3,6 +3,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import * as Application from 'expo-application';
 import { Stack, useFocusEffect, useRouter } from 'expo-router';
 import { ArrowsClockwise } from 'phosphor-react-native/src/icons/ArrowsClockwise';
+import { Bell } from 'phosphor-react-native/src/icons/Bell';
 import { CaretRight } from 'phosphor-react-native/src/icons/CaretRight';
 import { Clock } from 'phosphor-react-native/src/icons/Clock';
 import { Desktop } from 'phosphor-react-native/src/icons/Desktop';
@@ -92,6 +93,12 @@ export default function SettingsScreen() {
             {gym ?? GYM_LABELS.notSet}
           </Text>
           <CaretRight size={ICON_SIZES.md} color={COLORS.textSecondary} style={styles.caret} />
+        </Pressable>
+        <Text style={styles.section}>Body</Text>
+        <Pressable style={({ pressed }) => [styles.row, pressed && styles.pressed]} onPress={() => router.push('/reminders')}>
+          <Bell size={ICON_SIZES.xxl} color={COLORS.text} />
+          <Text style={styles.title}>Reminders</Text>
+          <CaretRight size={ICON_SIZES.md} color={COLORS.textSecondary} />
         </Pressable>
         <Text style={styles.section}>Data</Text>
         <Pressable style={({ pressed }) => [styles.row, pressed && styles.pressed]} onPress={() => router.push('/import-hevy')}>

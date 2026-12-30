@@ -17,6 +17,7 @@ import { setTimerDoneHandler } from '@/stores/clockStore';
 import { onPerfRender } from '@/lib/perfProbe';
 import { alertTimerDone } from '@/lib/prFeedback';
 import { refreshHomeWidgets } from '@/lib/refreshHomeWidgets';
+import { syncReminders } from '@/lib/body/syncReminders';
 import { quietSync } from '@/lib/sync/client';
 import { expoIO } from '@/lib/sync/expoIO';
 import { Climb } from '@/components/launch/Climb';
@@ -121,6 +122,20 @@ function HomeWidgets() {
   return null;
 }
 
+// A weight typed in a reminder is saved when the app opens, and the reminders to come follow what was logged.
+function BodyReminders() {
+  useEffect(() => {
+    void syncReminders();
+    const subs = [
+      AppState.addEventListener('change', (state) => state !== 'inactive' && syncReminders()),
+      // The notifications were pulled down over the app, and closed.
+      AppState.addEventListener('focus', () => syncReminders()),
+    ];
+    return () => subs.forEach((sub) => sub.remove());
+  }, []);
+  return null;
+}
+
 export default function RootLayout() {
   const [loaded, error] = useFonts({
     Figtree_400Regular,
@@ -159,6 +174,7 @@ export default function RootLayout() {
       <WorkoutNotification />
       <QuietSync />
       <HomeWidgets />
+      <BodyReminders />
       <UpdateCheck />
       <LibrarySeed />
       <GestureHandlerRootView style={{ flex: 1 }}>

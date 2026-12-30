@@ -312,3 +312,15 @@ export const DISTRIBUTION_HELP = [
   'The Sets box counts every set, warm-ups included.',
   `Push and pull counts every set of presses, dips, push-ups, flyes and front raises against rows, pulldowns, pull-ups, face pulls, rear delt flyes and Y raises, in sets a week. Curls and triceps work are in neither. Within ${Math.round((PUSH_PULL_BALANCED_RATIO - 1) * 100)}% is balanced, and a bit more pull is fine: most coaches aim for at least as much pull as push. A warning shows when push goes past ${PUSH_HEAVY_RATIO}× pull, or pull past ${PULL_HEAVY_RATIO}× push.`,
 ];
+
+// app/reminders.tsx. The days by Date.getDay(), Monday first.
+export const REMINDER_DAYS = [
+  { day: 1, letter: 'M', name: 'Monday' },
+  { day: 2, letter: 'T', name: 'Tuesday' },
+  { day: 3, letter: 'W', name: 'Wednesday' },
+  { day: 4, letter: 'T', name: 'Thursday' },
+  { day: 5, letter: 'F', name: 'Friday' },
+  { day: 6, letter: 'S', name: 'Saturday' },
+  { day: 0, letter: 'S', name: 'Sunday' },
+];
+export const REMINDER_WEEK_LABELS: Record<number, string> = { 1: 'Every week', 2: 'Every 2 weeks', 4: 'Every 4 weeks' };

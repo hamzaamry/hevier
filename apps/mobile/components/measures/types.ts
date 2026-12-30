@@ -213,3 +213,10 @@ export interface PhotoDateSheetProps {
   onPick: (id: string) => void;
   onDismiss: () => void;
 }
+
+export interface TimeOfDaySheetProps {
+  visible: boolean;
+  minutes: number; // after midnight
+  onDone: (minutes: number) => void;
+  onDismiss: () => void;
+}

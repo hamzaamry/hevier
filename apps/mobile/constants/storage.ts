@@ -23,6 +23,7 @@ export const STORAGE_KEYS = {
   updateAuto: 'update.auto', // '0' when the daily update check is off (db/updatePrefs.ts)
   updateLastCheck: 'update.lastCheck', // time of the last good update check, in ms (db/updatePrefs.ts)
   trackedMeasures: 'body.tracked', // measurements shown on the Body screens (db/body/body.ts)
+  reminders: 'body.reminders', // Settings → Reminders (db/reminders.ts)
   launchDay: 'launch.day', // the last day the full launch animation played (hooks/useLaunch.ts)
   postersSeen: 'posters.seen', // when each after-workout poster was last shown, in ms (db/postersSeen.ts)
   routinesUnfiledCollapsed: 'routines.unfiledCollapsed', // the routines list's unfiled section folded
