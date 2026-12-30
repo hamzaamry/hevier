@@ -11,7 +11,7 @@ export interface Axis {
 const apart = (from: string, to: string) => daysBetween(dateOfDayKey(from).getTime(), dateOfDayKey(to).getTime());
 
 export function bodyAxis(logged: string[], today: string): Axis {
-  const days = [...new Set([...logged, today])].sort();
+  const days = [...new Set([...logged, today])].sort((a, b) => a.localeCompare(b));
   const xs = [0];
   const cuts: [number, number][] = [];
   for (let i = 1; i < days.length; i++) {

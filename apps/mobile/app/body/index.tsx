@@ -373,7 +373,7 @@ function BodyPage({ log, reload }: { log: BodyLog; reload: () => Promise<void> }
         confirmLabel="Delete"
         onConfirm={() => {
           setDeleting(false);
-          page.remove();
+          void page.remove();
         }}
         onCancel={() => setDeleting(false)}
       />

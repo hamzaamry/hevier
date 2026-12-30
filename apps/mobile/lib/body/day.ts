@@ -47,12 +47,12 @@ export function heldBy(log: DayLog | undefined, tab: BodyPageTab): number {
 
 // The days holding something for a tab, oldest first.
 export function daysOf(index: DayIndex, tab: BodyPageTab): string[] {
-  return [...index].filter(([, log]) => heldBy(log, tab) > 0).map(([day]) => day).sort();
+  return [...index].filter(([, log]) => heldBy(log, tab) > 0).map(([day]) => day).sort((a, b) => a.localeCompare(b));
 }
 
 // `more`: empty days that stay for now.
 export function stopsOf(index: DayIndex, tab: BodyPageTab, today: string, ...more: (string | null)[]): string[] {
-  return [...new Set([...daysOf(index, tab), today, ...more.filter((d) => d !== null)])].sort();
+  return [...new Set([...daysOf(index, tab), today, ...more.filter((d) => d !== null)])].sort((a, b) => a.localeCompare(b));
 }
 
 // One reading a day for the line, oldest first.
@@ -67,7 +67,7 @@ export function readingsOf(index: DayIndex, kind: MeasureKind, pinned?: string):
 
 // One photo of a side a day, oldest first.
 export function photosByDay(index: DayIndex, pose: Pose, pinned?: string): ProgressPhoto[] {
-  return [...index.keys()].sort().flatMap((day) => shownOf(index, day, pinned).photos[pose] ?? []);
+  return [...index.keys()].sort((a, b) => a.localeCompare(b)).flatMap((day) => shownOf(index, day, pinned).photos[pose] ?? []);
 }
 
 // A side on a day: its own photo, the last one before, and the first ever to hold against it.
